@@ -3,6 +3,14 @@ import { customElement, property } from 'lit/decorators.js';
 
 let switchIdCounter = 0;
 
+/**
+ * @fires {CustomEvent<{ checked: boolean }>} change - Fired when the user toggles the switch. `detail.checked` is the new state.
+ *
+ * @slot - The switch label.
+ * @csspart track - The switch track.
+ * @csspart thumb - The sliding thumb.
+ * @csspart label - The label wrapper.
+ */
 @customElement('mfp-switch')
 export class MfpSwitch extends LitElement {
     static formAssociated = true;

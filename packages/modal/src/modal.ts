@@ -18,6 +18,17 @@ export type ModalSize = 'sm' | 'md' | 'lg';
  *       <mfp-button variant="danger" @click=${confirm}>Delete</mfp-button>
  *     </div>
  *   </mfp-modal>
+ *
+ * @fires {CustomEvent} close - Fired after the dialog closes, however it was closed.
+ * @fires {CustomEvent} cancel - Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open.
+ *
+ * @slot header - The dialog heading.
+ * @slot - The dialog body.
+ * @slot footer - Actions, such as buttons.
+ * @csspart dialog - The native `<dialog>`.
+ * @csspart header - The header wrapper.
+ * @csspart body - The body wrapper.
+ * @csspart footer - The footer wrapper.
  */
 @customElement('mfp-modal')
 export class MfpModal extends LitElement {

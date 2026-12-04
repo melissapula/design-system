@@ -19,6 +19,12 @@ let fieldIdCounter = 0;
  *   <mfp-form-field label="Date of birth" required error="This field is required.">
  *     <input type="date" />
  *   </mfp-form-field>
+ *
+ * @slot - The form control to label.
+ * @csspart label - The visible label.
+ * @csspart control - The wrapper around the slotted control.
+ * @csspart error - The error message.
+ * @csspart hint - The hint text.
  */
 @customElement('mfp-form-field')
 export class MfpFormField extends LitElement {

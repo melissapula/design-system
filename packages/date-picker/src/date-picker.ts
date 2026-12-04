@@ -27,6 +27,12 @@ let datePickerIdCounter = 0;
  *   - Escape: close the popover (focus returns to the trigger)
  *
  * Min/max constrain selection — out-of-range days render disabled.
+ *
+ * @csspart label - The visible label.
+ * @csspart trigger - The button that opens the calendar.
+ * @csspart error - The error message.
+ * @csspart hint - The hint text.
+ * @csspart popup - The calendar popup.
  */
 @customElement('mfp-date-picker')
 export class MfpDatePicker extends LitElement {

@@ -6,6 +6,18 @@ export type InputType = 'text' | 'email' | 'password' | 'number' | 'search' | 't
 
 let inputIdCounter = 0;
 
+/**
+ * @fires {CustomEvent<{ value: string }>} input - Fired on every keystroke. `detail.value` is the current value.
+ * @fires {CustomEvent<{ value: string }>} change - Mirrors the native `change` event (fired when the value is committed, usually on blur). `detail.value` is the current value.
+ *
+ * @slot prefix - Content before the input, such as an icon.
+ * @slot suffix - Content after the input, such as an icon.
+ * @csspart label - The visible label.
+ * @csspart control - The wrapper around the input and its prefix and suffix.
+ * @csspart input - The native `<input>`.
+ * @csspart error - The error message.
+ * @csspart hint - The hint text.
+ */
 @customElement('mfp-input')
 export class MfpInput extends LitElement {
     static override styles = css`

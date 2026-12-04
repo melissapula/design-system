@@ -14,6 +14,12 @@ let radioIdCounter = 0;
  *     <mfp-radio name="notify" value="email" label="Email"></mfp-radio>
  *     <mfp-radio name="notify" value="sms" label="SMS"></mfp-radio>
  *   </fieldset>
+ *
+ * @fires {CustomEvent<{ checked: boolean; value: string }>} change - Fired when the user selects this radio. `detail.value` is its value.
+ *
+ * @slot - The radio label.
+ * @csspart ring - The visual radio circle.
+ * @csspart label - The label wrapper.
  */
 @customElement('mfp-radio')
 export class MfpRadio extends LitElement {

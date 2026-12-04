@@ -12,6 +12,15 @@ const ICONS: Record<AlertVariant, string> = {
     error: 'M10 2a8 8 0 100 16 8 8 0 000-16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z',
 };
 
+/**
+ * @fires {CustomEvent} close - Fired when the dismiss button is clicked, just before the alert removes itself.
+ *
+ * @slot - The alert message.
+ * @csspart icon - The variant icon.
+ * @csspart title - The heading text, when `heading` is set.
+ * @csspart message - The message wrapper.
+ * @csspart close - The dismiss button, when dismissible.
+ */
 @customElement('mfp-alert')
 export class MfpAlert extends LitElement {
     static override styles = css`

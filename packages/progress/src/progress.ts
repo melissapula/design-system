@@ -23,6 +23,12 @@ function segmentValue(segment: MfpProgressSegment): number {
  * A progress bar. With no children it renders a native <progress>. With
  * <mfp-progress-segment> children it draws them side by side in one track
  * (a stacked bar) inside a labelled group, since no native element covers that.
+ *
+ * @slot - `<mfp-progress-segment>` elements, for a stacked bar.
+ * @slot legend - A legend for a stacked bar.
+ * @csspart progress - The native `<progress>` used for a single value.
+ * @csspart track - The track holding the segments of a stacked bar.
+ * @csspart value - The value text.
  */
 @customElement('mfp-progress')
 export class MfpProgress extends LitElement {

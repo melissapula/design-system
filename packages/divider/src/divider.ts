@@ -3,6 +3,9 @@ import { customElement, property } from 'lit/decorators.js';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
 
+/**
+ * @csspart label - The label text, when `label` is set.
+ */
 @customElement('mfp-divider')
 export class MfpDivider extends LitElement {
     static override styles = css`

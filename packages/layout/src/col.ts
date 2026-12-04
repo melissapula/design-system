@@ -12,6 +12,8 @@ export type ColAlign = 'start' | 'center' | 'end' | 'stretch';
  *
  * Without a `span` attribute the column fills the available row space
  * equally with its siblings.
+ *
+ * @slot - The column content.
  */
 @customElement('mfp-col')
 export class MfpCol extends LitElement {

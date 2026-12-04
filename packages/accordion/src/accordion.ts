@@ -15,6 +15,8 @@ import { customElement, property, queryAssignedElements } from 'lit/decorators.j
  *     <mfp-accordion-item label="Section A">...</mfp-accordion-item>
  *     <mfp-accordion-item label="Section B">...</mfp-accordion-item>
  *   </mfp-accordion>
+ *
+ * @slot - `<mfp-accordion-item>` elements.
  */
 @customElement('mfp-accordion')
 export class MfpAccordion extends LitElement {
@@ -70,6 +72,15 @@ export class MfpAccordion extends LitElement {
  *
  * Provide a header via the `label` attribute or the `header` slot
  * (slot wins). Body content goes in the default slot.
+ *
+ * @fires {CustomEvent<{ open: boolean }>} mfp-toggle - Fired when the item opens or closes. `detail.open` is the new state.
+ * @fires {CustomEvent<{ open: boolean }>} mfp-accordion-toggle - Internal: tells the parent `<mfp-accordion>` an item toggled, so single-open mode can close the others. Listen to `mfp-toggle` instead.
+ *
+ * @slot header - The clickable heading text.
+ * @slot - The panel content shown when open.
+ * @csspart summary - The clickable header row.
+ * @csspart chevron - The open/closed indicator icon.
+ * @csspart content - The panel content wrapper.
  */
 @customElement('mfp-accordion-item')
 export class MfpAccordionItem extends LitElement {

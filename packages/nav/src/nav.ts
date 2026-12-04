@@ -27,6 +27,17 @@ export type NavVariant = 'default' | 'brand';
  * to the bottom of the bar. Item `orientation` flips to `vertical`
  * automatically. Close triggers: hamburger click, item activation,
  * Escape key, or click outside the bar.
+ *
+ * @slot brand - The logo or site name.
+ * @slot - `<mfp-nav-item>` links.
+ * @slot actions - Controls at the end of the bar, such as a button.
+ * @csspart menu-toggle - The mobile menu button.
+ * @csspart menu - The collapsible menu holding the items and actions.
+ * @cssprop --mfp-nav-item-fg - Item text color. Set here to restyle every item in the bar.
+ * @cssprop --mfp-nav-item-fg-strong - Item text color on hover.
+ * @cssprop --mfp-nav-item-hover-bg - Item background on hover.
+ * @cssprop --mfp-nav-item-active-bg - Background of the current item.
+ * @cssprop --mfp-nav-item-active-fg - Text color of the current item.
  */
 @customElement('mfp-nav-bar')
 export class MfpNavBar extends LitElement {
@@ -390,6 +401,17 @@ export class MfpNavBar extends LitElement {
  *     <mfp-nav-item href="/team">Team</mfp-nav-item>
  *     <div slot="footer">v1.0.0</div>
  *   </mfp-side-nav>
+ *
+ * @slot header - Content above the items.
+ * @slot - `<mfp-nav-item>` links.
+ * @slot footer - Content below the items.
+ * @csspart header - The header wrapper.
+ * @csspart footer - The footer wrapper.
+ * @cssprop --mfp-nav-item-fg - Item text color. Set here to restyle every item in the side nav.
+ * @cssprop --mfp-nav-item-fg-strong - Item text color on hover.
+ * @cssprop --mfp-nav-item-hover-bg - Item background on hover.
+ * @cssprop --mfp-nav-item-active-bg - Background of the current item.
+ * @cssprop --mfp-nav-item-active-fg - Text color of the current item.
  */
 @customElement('mfp-side-nav')
 export class MfpSideNav extends LitElement {
@@ -501,6 +523,15 @@ export class MfpSideNav extends LitElement {
  *
  * Mark the current page with the `active` attribute; it sets
  * `aria-current="page"` on the anchor.
+ *
+ * @slot icon - An icon before the label.
+ * @slot - The link label.
+ * @csspart link - The link or button element.
+ * @cssprop --mfp-nav-item-fg - Text color. Usually inherited from the parent nav.
+ * @cssprop --mfp-nav-item-fg-strong - Text color on hover.
+ * @cssprop --mfp-nav-item-hover-bg - Background on hover.
+ * @cssprop --mfp-nav-item-active-bg - Background when current.
+ * @cssprop --mfp-nav-item-active-fg - Text color when current.
  */
 @customElement('mfp-nav-item')
 export class MfpNavItem extends LitElement {

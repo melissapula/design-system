@@ -5,6 +5,9 @@ export type RowGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type RowAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 export type RowJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
 
+/**
+ * @slot - `<mfp-col>` elements.
+ */
 @customElement('mfp-row')
 export class MfpRow extends LitElement {
     static override styles = css`

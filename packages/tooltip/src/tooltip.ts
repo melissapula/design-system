@@ -19,6 +19,9 @@ let tooltipIdCounter = 0;
  *
  * Positioning is CSS-only relative to the anchor (the host). For collision
  * avoidance / viewport flipping, swap in a positioning library later.
+ *
+ * @slot - The trigger element the tooltip describes.
+ * @csspart bubble - The tooltip bubble.
  */
 @customElement('mfp-tooltip')
 export class MfpTooltip extends LitElement {

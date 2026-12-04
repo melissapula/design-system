@@ -4,6 +4,10 @@ import { customElement, property } from 'lit/decorators.js';
 export type IconButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
+/**
+ * @slot - The icon.
+ * @csspart button - The native `<button>`.
+ */
 @customElement('mfp-icon-button')
 export class MfpIconButton extends LitElement {
     static override styles = css`

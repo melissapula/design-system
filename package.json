@@ -19,7 +19,8 @@
         "test": "wtr",
         "typecheck": "pnpm -r run typecheck",
         "audit-peers": "node scripts/audit-peer-deps.mjs",
-        "validate": "pnpm audit-peers && pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test",
+        "check-manifests": "node scripts/check-manifests.mjs",
+        "validate": "pnpm audit-peers && pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm check-manifests && pnpm test",
         "storybook": "pnpm --filter @mfp-design-system/storybook run dev",
         "build-storybook": "pnpm --filter @mfp-design-system/storybook run build",
         "changeset": "changeset",
@@ -29,6 +30,7 @@
     },
     "devDependencies": {
         "@changesets/cli": "^2.27.9",
+        "@custom-elements-manifest/analyzer": "^0.11.0",
         "@eslint/js": "^9.14.0",
         "@open-wc/testing": "^4.0.0",
         "@types/mocha": "^10.0.10",
