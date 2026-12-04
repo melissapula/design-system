@@ -1,0 +1,58 @@
+<main>
+    <h1>Sign up</h1>
+    <p>Every field below is an mfp web component bound with Angular Reactive Forms.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mfp-input
+            label="Name"
+            formControlName="name"
+            [required]="true"
+            [error]="errorFor('name', 'Enter your name.')"
+        />
+        <mfp-input
+            label="Email"
+            type="email"
+            formControlName="email"
+            [required]="true"
+            [error]="errorFor('email', 'Enter a valid email address.')"
+        />
+        <mfp-select
+            label="Role"
+            placeholder="Choose a role"
+            formControlName="role"
+            [required]="true"
+            [error]="errorFor('role', 'Choose a role.')"
+        >
+            <option value="designer">Designer</option>
+            <option value="engineer">Engineer</option>
+            <option value="manager">Manager</option>
+        </mfp-select>
+
+        <fieldset>
+            <legend>Plan</legend>
+            <mfp-radio name="plan" value="basic" label="Basic" formControlName="plan" />
+            <mfp-radio name="plan" value="pro" label="Pro" formControlName="plan" />
+        </fieldset>
+
+        <mfp-date-picker label="Start date" formControlName="startDate" />
+        <mfp-textarea label="Notes" formControlName="notes" [rows]="3" />
+        <mfp-switch label="Send me the newsletter" formControlName="newsletter" />
+        <mfp-checkbox label="I accept the terms" formControlName="terms" />
+        @if (errorFor('terms', 'x')) {
+        <p class="error" role="alert">Accept the terms to continue.</p>
+        }
+
+        <div class="actions">
+            <button type="submit">Submit</button>
+            <button type="button" (click)="toggleDisabled()">
+                {{ form.disabled ? 'Enable' : 'Disable' }} form
+            </button>
+        </div>
+    </form>
+
+    <h2>Form state</h2>
+    <p>Valid: {{ form.valid }} · Touched: {{ form.touched }}</p>
+    @if (submitted(); as value) {
+    <pre aria-label="Submitted value">{{ value }}</pre>
+    }
+</main>

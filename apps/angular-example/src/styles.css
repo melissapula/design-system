@@ -1,0 +1,9 @@
+@import '@mfp-design-system/tokens/css';
+@import '@mfp-design-system/tokens/themes/terracotta';
+
+body {
+    margin: 0;
+    font-family: var(--font-family-sans, system-ui, sans-serif);
+    background: var(--color-background-default);
+    color: var(--color-text-default);
+}

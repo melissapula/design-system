@@ -7,5 +7,5 @@
     "access": "public",
     "baseBranch": "main",
     "updateInternalDependencies": "patch",
-    "ignore": ["@mfp-design-system/storybook"]
+    "ignore": ["@mfp-design-system/storybook", "@mfp-design-system/angular-example"]
 }

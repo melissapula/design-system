@@ -18,6 +18,7 @@ Live Storybook: built from this repo's `apps/storybook/` workspace — run `pnpm
 | -------------------------------- | -------------------------------------------------------------------- |
 | `@mfp-design-system/accordion`   | `<mfp-accordion>` + `<mfp-accordion-item>`; FAQ-style exclusive mode |
 | `@mfp-design-system/alert`       | Banner with status icon + optional heading + dismiss                 |
+| `@mfp-design-system/angular`     | Angular wrappers; `ControlValueAccessor` for the form controls       |
 | `@mfp-design-system/avatar`      | Image with initials fallback; sizes; status dot                      |
 | `@mfp-design-system/badge`       | Pill / chip with 6 variants                                          |
 | `@mfp-design-system/button`      | Primary / secondary / danger / ghost; form-associated                |
