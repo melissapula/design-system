@@ -24,6 +24,7 @@
         "@mfp-design-system/input": "workspace:*",
         "@mfp-design-system/modal": "workspace:*",
         "@mfp-design-system/nav": "workspace:*",
+        "@mfp-design-system/progress": "workspace:*",
         "@mfp-design-system/radio": "workspace:*",
         "@mfp-design-system/select": "workspace:*",
         "@mfp-design-system/spinner": "workspace:*",

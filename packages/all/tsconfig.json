@@ -26,6 +26,7 @@
             "@mfp-design-system/input": ["../input/src/index.ts"],
             "@mfp-design-system/modal": ["../modal/src/index.ts"],
             "@mfp-design-system/nav": ["../nav/src/index.ts"],
+            "@mfp-design-system/progress": ["../progress/src/index.ts"],
             "@mfp-design-system/radio": ["../radio/src/index.ts"],
             "@mfp-design-system/select": ["../select/src/index.ts"],
             "@mfp-design-system/spinner": ["../spinner/src/index.ts"],

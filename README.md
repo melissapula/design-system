@@ -30,6 +30,7 @@ Live Storybook: built from this repo's `apps/storybook/` workspace — run `pnpm
 | `@mfp-design-system/input`       | Text input with label/hint/error; form-associated                    |
 | `@mfp-design-system/modal`       | Built on native `<dialog>` for free focus trap                       |
 | `@mfp-design-system/nav`         | `<mfp-nav-bar>` + `<mfp-side-nav>` + `<mfp-nav-item>`; brand variant |
+| `@mfp-design-system/progress`    | Native `<progress>` bar, or stacked segments with a legend           |
 | `@mfp-design-system/radio`       | Single radio; siblings auto-deselect by name; form-associated        |
 | `@mfp-design-system/select`      | Wraps native `<select>` for free a11y; form-associated               |
 | `@mfp-design-system/spinner`     | Standalone loading indicator                                         |

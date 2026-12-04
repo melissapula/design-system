@@ -26,6 +26,7 @@ const componentPackages = [
     'layout',
     'modal',
     'nav',
+    'progress',
     'radio',
     'select',
     'spinner',

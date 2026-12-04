@@ -113,6 +113,9 @@ importers:
       '@mfp-design-system/nav':
         specifier: workspace:*
         version: link:../../packages/nav
+      '@mfp-design-system/progress':
+        specifier: workspace:*
+        version: link:../../packages/progress
       '@mfp-design-system/radio':
         specifier: workspace:*
         version: link:../../packages/radio
@@ -257,6 +260,9 @@ importers:
       '@mfp-design-system/nav':
         specifier: workspace:*
         version: link:../nav
+      '@mfp-design-system/progress':
+        specifier: workspace:*
+        version: link:../progress
       '@mfp-design-system/radio':
         specifier: workspace:*
         version: link:../radio
@@ -537,6 +543,22 @@ importers:
         version: 5.9.3
 
   packages/nav:
+    dependencies:
+      lit:
+        specifier: ^3.2.1
+        version: 3.3.3
+    devDependencies:
+      '@mfp-design-system/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      rimraf:
+        specifier: ^6.0.1
+        version: 6.1.3
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
+  packages/progress:
     dependencies:
       lit:
         specifier: ^3.2.1

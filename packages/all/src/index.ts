@@ -28,6 +28,7 @@ export * from '@mfp-design-system/icon-button';
 export * from '@mfp-design-system/input';
 export * from '@mfp-design-system/modal';
 export * from '@mfp-design-system/nav';
+export * from '@mfp-design-system/progress';
 export * from '@mfp-design-system/radio';
 export * from '@mfp-design-system/select';
 export * from '@mfp-design-system/spinner';
