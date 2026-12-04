@@ -1,0 +1,58 @@
+{
+    "name": "@mfp-design-system/angular",
+    "version": "0.0.0",
+    "description": "Angular wrappers for the mfp-design-system web components, with ControlValueAccessor support for Reactive and template-driven forms.",
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": true,
+    "files": [
+        "dist/fesm2022",
+        "dist/types",
+        "README.md"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/types/mfp-design-system-angular.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular.mjs"
+        }
+    },
+    "module": "./dist/fesm2022/mfp-design-system-angular.mjs",
+    "types": "./dist/types/mfp-design-system-angular.d.ts",
+    "scripts": {
+        "build": "ng-packagr -p ng-package.json -c tsconfig.build.json",
+        "clean": "rimraf dist",
+        "lint": "eslint . --max-warnings=0",
+        "typecheck": "tsc --noEmit",
+        "test": "echo \"tests run from workspace root\""
+    },
+    "dependencies": {
+        "@mfp-design-system/checkbox": "workspace:*",
+        "@mfp-design-system/date-picker": "workspace:*",
+        "@mfp-design-system/input": "workspace:*",
+        "@mfp-design-system/radio": "workspace:*",
+        "@mfp-design-system/select": "workspace:*",
+        "@mfp-design-system/switch": "workspace:*",
+        "@mfp-design-system/textarea": "workspace:*",
+        "tslib": "^2.3.0"
+    },
+    "peerDependencies": {
+        "@angular/core": "^21.0.0 || ^22.0.0",
+        "@angular/forms": "^21.0.0 || ^22.0.0"
+    },
+    "devDependencies": {
+        "@angular/common": "~21.2.0",
+        "@angular/compiler": "~21.2.0",
+        "@angular/compiler-cli": "~21.2.0",
+        "@angular/core": "~21.2.0",
+        "@angular/forms": "~21.2.0",
+        "@angular/platform-browser": "~21.2.0",
+        "lit": "^3.2.1",
+        "ng-packagr": "~21.2.0",
+        "rimraf": "^6.0.1",
+        "rxjs": "^7.8.0",
+        "typescript": "^5.9.3"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}

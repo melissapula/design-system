@@ -1,0 +1,61 @@
+import { ChangeDetectionStrategy, Component, Input, forwardRef } from '@angular/core';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import '@mfp-design-system/input';
+import type { MfpInput } from '@mfp-design-system/input';
+import { MfpValueAccessor } from './value-accessor.js';
+
+/**
+ * Angular wrapper for `<mfp-input>`. Forwards inputs to the element's properties
+ * and works as a form control with `formControl`, `formControlName` or
+ * `ngModel`. The model value is a string.
+ */
+@Component({
+    selector: 'mfp-input',
+    template: '<ng-content />',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => MfpInputComponent),
+            multi: true,
+        },
+    ],
+    host: { '(input)': 'handleValue()' },
+})
+export class MfpInputComponent extends MfpValueAccessor<MfpInput, string> {
+    @Input() set size(v: MfpInput['size']) {
+        this.el.size = v;
+    }
+    @Input() set type(v: MfpInput['type']) {
+        this.el.type = v;
+    }
+    @Input() set name(v: string) {
+        this.el.name = v;
+    }
+    @Input() set label(v: string) {
+        this.el.label = v;
+    }
+    @Input() set placeholder(v: string) {
+        this.el.placeholder = v;
+    }
+    @Input() set hint(v: string) {
+        this.el.hint = v;
+    }
+    @Input() set error(v: string) {
+        this.el.error = v;
+    }
+    @Input() set readonly(v: boolean) {
+        this.el.readonly = v;
+    }
+    @Input() set required(v: boolean) {
+        this.el.required = v;
+    }
+
+    writeValue(value: string | null | undefined): void {
+        this.el.value = value ?? '';
+    }
+
+    handleValue(): void {
+        this.onChange(this.el.value);
+    }
+}
