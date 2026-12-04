@@ -2,7 +2,24 @@
     "extends": "../../tsconfig.base.json",
     "compilerOptions": {
         "noEmit": true,
-        "types": ["mocha"]
+        "types": ["mocha"],
+        /*
+         * Resolve workspace package names to each component's source entry,
+         * so typecheck succeeds without first building every component's
+         * dist/ directory (CI typechecks before it builds). Typecheck only:
+         * the ng-packagr build uses tsconfig.build.json, which resolves the
+         * built packages through node_modules.
+         */
+        "baseUrl": ".",
+        "paths": {
+            "@mfp-design-system/checkbox": ["../checkbox/src/index.ts"],
+            "@mfp-design-system/date-picker": ["../date-picker/src/index.ts"],
+            "@mfp-design-system/input": ["../input/src/index.ts"],
+            "@mfp-design-system/radio": ["../radio/src/index.ts"],
+            "@mfp-design-system/select": ["../select/src/index.ts"],
+            "@mfp-design-system/switch": ["../switch/src/index.ts"],
+            "@mfp-design-system/textarea": ["../textarea/src/index.ts"]
+        }
     },
     "include": ["src/**/*"]
 }

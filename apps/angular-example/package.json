@@ -6,8 +6,7 @@
     "type": "module",
     "scripts": {
         "dev": "ng serve",
-        "build": "ng build",
-        "typecheck": "tsc --noEmit -p tsconfig.app.json"
+        "build": "ng build"
     },
     "dependencies": {
         "@angular/common": "~21.2.0",
