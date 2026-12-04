@@ -14,7 +14,11 @@ export default {
             tsconfig: 'tsconfig.base.json',
         }),
     ],
-    browsers: [playwrightLauncher({ product: 'chromium' })],
+    browsers: [
+        playwrightLauncher({ product: 'chromium' }),
+        playwrightLauncher({ product: 'firefox' }),
+        playwrightLauncher({ product: 'webkit' }),
+    ],
     testFramework: {
         config: {
             ui: 'bdd',
