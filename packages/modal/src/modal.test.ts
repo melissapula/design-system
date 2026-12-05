@@ -1,6 +1,33 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './modal.js';
 import type { MfpModal } from './modal.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 /** Let entrance animations and transitions finish so axe measures final colors. */
 async function settled(el: Element): Promise<void> {
@@ -65,6 +92,90 @@ describe('<mfp-modal>', () => {
     it('hides the close button when no-close-button is set', async () => {
         const el = await fixture<MfpModal>(html`<mfp-modal no-close-button>Hello</mfp-modal>`);
         expect(el.shadowRoot?.querySelector('.close')).to.equal(null);
+    });
+});
+
+describe('<mfp-modal> keyboard', () => {
+    /** A trigger button before the modal and another after it, outside the dialog. */
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="trigger">Open</button>
+                <mfp-modal>
+                    <h2 slot="header">Delete file?</h2>
+                    <p>This can't be undone.</p>
+                    <button slot="footer" id="cancel">Cancel</button>
+                    <button slot="footer" id="confirm">Delete</button>
+                </mfp-modal>
+                <button id="outside">Outside</button>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpModal>('mfp-modal')!;
+        const trigger = wrapper.querySelector<HTMLButtonElement>('#trigger')!;
+        trigger.addEventListener('click', () => el.show());
+        return { wrapper, el, trigger };
+    }
+
+    /** Open the modal the way a keyboard user does: focus the trigger, press Enter. */
+    async function openWithKeyboard(el: MfpModal, trigger: HTMLButtonElement) {
+        trigger.focus();
+        await sendKeys({ press: 'Enter' });
+        await el.updateComplete;
+        await settled(el);
+    }
+
+    function focusIsInside(el: MfpModal): boolean {
+        const active = document.activeElement;
+        return active === el || el.contains(active);
+    }
+
+    it('moves focus inside the dialog when it opens', async () => {
+        const { el, trigger } = await setup();
+        await openWithKeyboard(el, trigger);
+        expect(el.open).to.equal(true);
+        expect(focusIsInside(el)).to.equal(true);
+    });
+
+    /*
+     * Firefox wraps Tab from the last control back to the first. Chromium and
+     * WebKit let it leave the page for the browser's own UI, so a keyboard user
+     * is never trapped. What holds in all three: page content behind the
+     * dialog is inert and never takes focus.
+     */
+    it('never lets Tab reach page content behind the dialog', async () => {
+        const { wrapper, el, trigger } = await setup();
+        await openWithKeyboard(el, trigger);
+        const outside = wrapper.querySelector<HTMLButtonElement>('#outside')!;
+        for (let i = 0; i < 6; i++) {
+            await sendKeys({ press: 'Tab' });
+            const active = document.activeElement;
+            expect(active === outside, `Tab ${i + 1} reached ${nameOf(active)}`).to.equal(false);
+            expect(active === trigger, `Tab ${i + 1} reached ${nameOf(active)}`).to.equal(false);
+            expect(focusIsInside(el) || active === document.body, `after Tab ${i + 1}`).to.equal(
+                true,
+            );
+        }
+    });
+
+    it('Escape fires cancel and closes the dialog', async () => {
+        const { el, trigger } = await setup();
+        await openWithKeyboard(el, trigger);
+        const cancel = oneEvent(el, 'cancel');
+        const closed = oneEvent(el, 'close');
+        await sendKeys({ press: 'Escape' });
+        await cancel;
+        await closed;
+        expect(el.open).to.equal(false);
+    });
+
+    it('returns focus to the trigger after Escape closes it', async () => {
+        const { el, trigger } = await setup();
+        await openWithKeyboard(el, trigger);
+        const closed = oneEvent(el, 'close');
+        await sendKeys({ press: 'Escape' });
+        await closed;
+        await el.updateComplete;
+        expectFocused(trigger);
     });
 });
 

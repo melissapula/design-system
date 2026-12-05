@@ -1,6 +1,33 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './tabs.js';
 import type { MfpTab, MfpTabPanel, MfpTabs } from './tabs.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 /** Let entrance animations and transitions finish so axe measures final colors. */
 async function settled(el: Element): Promise<void> {
@@ -52,26 +79,6 @@ describe('<mfp-tabs>', () => {
         expect(panels[0]!.hidden).to.equal(true);
     });
 
-    it('ArrowRight moves selection to the next tab', async () => {
-        const el = await setup();
-        await el.updateComplete;
-        const tabs = el.querySelectorAll<MfpTab>('mfp-tab');
-        tabs[0]!.focus();
-        tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-        await el.updateComplete;
-        expect(el.value).to.equal('b');
-    });
-
-    it('ArrowLeft wraps to the last tab from the first', async () => {
-        const el = await setup();
-        await el.updateComplete;
-        const tabs = el.querySelectorAll<MfpTab>('mfp-tab');
-        tabs[0]!.focus();
-        tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-        await el.updateComplete;
-        expect(el.value).to.equal('c');
-    });
-
     it('sets proper ARIA roles and attributes', async () => {
         const el = await setup();
         await el.updateComplete;
@@ -82,6 +89,97 @@ describe('<mfp-tabs>', () => {
         const panels = el.querySelectorAll<MfpTabPanel>('mfp-tab-panel');
         expect(panels[0]!.getAttribute('role')).to.equal('tabpanel');
         expect(panels[0]!.getAttribute('aria-labelledby')).to.equal(tabs[0]!.id);
+    });
+});
+
+describe('<mfp-tabs> keyboard', () => {
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-tabs value="b">
+                    <mfp-tab slot="tab" value="a">A</mfp-tab>
+                    <mfp-tab slot="tab" value="b">B</mfp-tab>
+                    <mfp-tab slot="tab" value="c">C</mfp-tab>
+                    <mfp-tab-panel value="a">Panel A</mfp-tab-panel>
+                    <mfp-tab-panel value="b">Panel B</mfp-tab-panel>
+                    <mfp-tab-panel value="c">Panel C</mfp-tab-panel>
+                </mfp-tabs>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpTabs>('mfp-tabs')!;
+        await el.updateComplete;
+        const tabs = [...el.querySelectorAll<MfpTab>('mfp-tab')];
+        return { wrapper, el, tabs };
+    }
+
+    /** Focus the selected tab with a real Tab press from the button before it. */
+    async function tabIn(wrapper: HTMLElement) {
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+    }
+
+    function tabStops(tabs: MfpTab[]) {
+        return tabs.filter((t) => t.getAttribute('tabindex') === '0').map((t) => t.value);
+    }
+
+    it('Tab into the tab list lands on the selected tab', async () => {
+        const { wrapper, tabs } = await setup();
+        await tabIn(wrapper);
+        expectFocused(tabs[1]);
+    });
+
+    it('ArrowRight selects and focuses the next tab', async () => {
+        const { wrapper, el, tabs } = await setup();
+        await tabIn(wrapper);
+        await sendKeys({ press: 'ArrowRight' });
+        await el.updateComplete;
+        expect(el.value).to.equal('c');
+        expectFocused(tabs[2]);
+        expect(tabs[2]!.getAttribute('aria-selected')).to.equal('true');
+        expect(tabs[1]!.getAttribute('aria-selected')).to.equal('false');
+    });
+
+    it('ArrowRight wraps from the last tab to the first', async () => {
+        const { wrapper, el, tabs } = await setup();
+        await tabIn(wrapper);
+        await sendKeys({ press: 'ArrowRight' });
+        await sendKeys({ press: 'ArrowRight' });
+        await el.updateComplete;
+        expect(el.value).to.equal('a');
+        expectFocused(tabs[0]);
+    });
+
+    it('ArrowLeft wraps from the first tab to the last', async () => {
+        const { wrapper, el, tabs } = await setup();
+        await tabIn(wrapper);
+        await sendKeys({ press: 'ArrowLeft' });
+        await sendKeys({ press: 'ArrowLeft' });
+        await el.updateComplete;
+        expect(el.value).to.equal('c');
+        expectFocused(tabs[2]);
+    });
+
+    it('Home and End jump to the first and last tab', async () => {
+        const { wrapper, el, tabs } = await setup();
+        await tabIn(wrapper);
+        await sendKeys({ press: 'Home' });
+        await el.updateComplete;
+        expect(el.value).to.equal('a');
+        expectFocused(tabs[0]);
+        await sendKeys({ press: 'End' });
+        await el.updateComplete;
+        expect(el.value).to.equal('c');
+        expectFocused(tabs[2]);
+    });
+
+    it('keeps exactly one tab in the Tab order, the selected one', async () => {
+        const { wrapper, el, tabs } = await setup();
+        expect(tabStops(tabs)).to.deep.equal(['b']);
+        await tabIn(wrapper);
+        await sendKeys({ press: 'ArrowRight' });
+        await el.updateComplete;
+        expect(tabStops(tabs)).to.deep.equal(['c']);
     });
 });
 

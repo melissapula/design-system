@@ -1,6 +1,33 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './select.js';
 import type { MfpSelect } from './select.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 describe('<mfp-select>', () => {
     it('renders with options forwarded into the inner select', async () => {
@@ -83,6 +110,28 @@ describe('<mfp-select>', () => {
         el.value = 'a';
         await el.updateComplete;
         expect(el.checkValidity()).to.equal(true);
+    });
+});
+
+describe('<mfp-select> keyboard', () => {
+    // The native <select> handles its own keys; this checks it is reachable and named.
+    it('Tab reaches the native select, which is labelled', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-select label="Color">
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                </mfp-select>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpSelect>('mfp-select')!;
+        await el.updateComplete;
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        const select = el.shadowRoot!.querySelector('select')!;
+        expectFocused(select, el.shadowRoot!);
+        expect(select.labels[0]?.textContent?.trim()).to.equal('Color');
     });
 });
 

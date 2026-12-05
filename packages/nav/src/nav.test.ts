@@ -1,6 +1,33 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, waitUntil } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './nav.js';
 import type { MfpNavBar, MfpNavItem, MfpSideNav } from './nav.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 describe('<mfp-nav-item>', () => {
     it('renders an <a> when href is set', async () => {
@@ -144,6 +171,85 @@ describe('<mfp-nav-bar>', () => {
             await el.updateComplete;
             expect(el.hasAttribute('menu-open')).to.equal(false);
         });
+    });
+});
+
+describe('<mfp-nav-bar> keyboard', () => {
+    /** A nav bar forced into its collapsed (hamburger) layout. */
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-nav-bar breakpoint="100000">
+                    <mfp-nav-item href="#one">One</mfp-nav-item>
+                    <mfp-nav-item href="#two">Two</mfp-nav-item>
+                    <button slot="actions" id="action">Sign in</button>
+                </mfp-nav-bar>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpNavBar>('mfp-nav-bar')!;
+        await waitUntil(() => el.hasAttribute('data-collapsed'), 'nav bar never collapsed');
+        const toggle = el.shadowRoot!.querySelector<HTMLButtonElement>('.menu-toggle')!;
+        return { wrapper, el, toggle };
+    }
+
+    /** Tab to the hamburger and press Enter to open the menu. */
+    async function openWithKeyboard(wrapper: HTMLElement, el: MfpNavBar) {
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        await sendKeys({ press: 'Enter' });
+        await el.updateComplete;
+    }
+
+    it('Tab reaches the menu toggle and Enter opens the menu', async () => {
+        const { wrapper, el, toggle } = await setup();
+        await openWithKeyboard(wrapper, el);
+        expectFocused(toggle, el.shadowRoot!);
+        expect(el.menuOpen).to.equal(true);
+        expect(toggle.getAttribute('aria-expanded')).to.equal('true');
+    });
+
+    /*
+     * Whether Tab stops on links is up to the engine and platform: WebKit on
+     * Windows follows Safari's default and skips every link, while WebKit on
+     * Linux stops on them. The nav must match a plain link, so ask the engine
+     * rather than guessing from the user agent.
+     */
+    async function linksAreInTabOrder(): Promise<boolean> {
+        const probe = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="probe-before">Before</button>
+                <a href="#probe">Link</a>
+            </div>
+        `);
+        probe.querySelector<HTMLButtonElement>('#probe-before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        return document.activeElement === probe.querySelector('a');
+    }
+
+    it('Tab moves through the open menu items, then the actions, in order', async () => {
+        const linksInTabOrder = await linksAreInTabOrder();
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        const [one, two] = el.querySelectorAll('mfp-nav-item');
+        const expected = linksInTabOrder
+            ? [one, two, el.querySelector('#action')]
+            : [el.querySelector('#action')];
+        for (const stop of expected) {
+            await sendKeys({ press: 'Tab' });
+            expectFocused(stop);
+        }
+    });
+
+    it('Escape closes the menu and returns focus to the toggle', async () => {
+        const { wrapper, el, toggle } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await sendKeys({ press: 'Tab' });
+        await sendKeys({ press: 'Escape' });
+        await el.updateComplete;
+        expect(el.menuOpen).to.equal(false);
+        expect(toggle.getAttribute('aria-expanded')).to.equal('false');
+        expectFocused(toggle, el.shadowRoot!);
     });
 });
 

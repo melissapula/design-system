@@ -1,6 +1,33 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './tooltip.js';
 import type { MfpTooltip } from './tooltip.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 describe('<mfp-tooltip>', () => {
     it('wires aria-describedby on the first slotted child', async () => {
@@ -74,6 +101,49 @@ describe('<mfp-tooltip>', () => {
         await el.updateComplete;
         const bubble = el.shadowRoot!.querySelector('.bubble') as HTMLElement;
         expect(bubble.style.minWidth).to.equal('160px');
+    });
+});
+
+describe('<mfp-tooltip> keyboard', () => {
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-tooltip content="Saves a copy"><button id="anchor">Save</button></mfp-tooltip>
+                <button id="after">After</button>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpTooltip>('mfp-tooltip')!;
+        await el.updateComplete;
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        const bubble = el.shadowRoot!.querySelector('.bubble')!;
+        return { wrapper, el, bubble };
+    }
+
+    it('shows when Tab focuses the trigger', async () => {
+        const { wrapper, el, bubble } = await setup();
+        await sendKeys({ press: 'Tab' });
+        await el.updateComplete;
+        expectFocused(wrapper.querySelector('#anchor'));
+        expect(bubble.getAttribute('data-visible')).to.equal('true');
+    });
+
+    it('Escape hides it and leaves focus on the trigger', async () => {
+        const { wrapper, el, bubble } = await setup();
+        await sendKeys({ press: 'Tab' });
+        await el.updateComplete;
+        await sendKeys({ press: 'Escape' });
+        await el.updateComplete;
+        expect(bubble.getAttribute('data-visible')).to.equal('false');
+        expectFocused(wrapper.querySelector('#anchor'));
+    });
+
+    it('hides when Tab moves focus away', async () => {
+        const { el, bubble } = await setup();
+        await sendKeys({ press: 'Tab' });
+        await sendKeys({ press: 'Tab' });
+        await el.updateComplete;
+        expect(bubble.getAttribute('data-visible')).to.equal('false');
     });
 });
 
