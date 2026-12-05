@@ -2,56 +2,66 @@
     <h1>Sign up</h1>
     <p>Every field below is an mfp web component bound with Angular Reactive Forms.</p>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mfp-input
-            label="Name"
-            formControlName="name"
-            [required]="true"
-            [error]="errorFor('name', 'Enter your name.')"
-        />
-        <mfp-input
-            label="Email"
-            type="email"
-            formControlName="email"
-            [required]="true"
-            [error]="errorFor('email', 'Enter a valid email address.')"
-        />
-        <mfp-select
-            label="Role"
-            placeholder="Choose a role"
-            formControlName="role"
-            [required]="true"
-            [error]="errorFor('role', 'Choose a role.')"
-        >
-            <option value="designer">Designer</option>
-            <option value="engineer">Engineer</option>
-            <option value="manager">Manager</option>
-        </mfp-select>
+    <mfp-tabs [value]="tab()" (change)="tab.set($any($event).detail.value)">
+        <mfp-tab slot="tab" value="form">Form</mfp-tab>
+        <mfp-tab slot="tab" value="state">Form state</mfp-tab>
 
-        <mfp-radio-group name="plan" label="Plan" formControlName="plan">
-            <mfp-radio value="basic" label="Basic" />
-            <mfp-radio value="pro" label="Pro" />
-        </mfp-radio-group>
+        <mfp-tab-panel value="form">
+            <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                <mfp-input
+                    label="Name"
+                    formControlName="name"
+                    [required]="true"
+                    [error]="errorFor('name', 'Enter your name.')"
+                />
+                <mfp-input
+                    label="Email"
+                    type="email"
+                    formControlName="email"
+                    [required]="true"
+                    [error]="errorFor('email', 'Enter a valid email address.')"
+                />
+                <mfp-select
+                    label="Role"
+                    placeholder="Choose a role"
+                    formControlName="role"
+                    [required]="true"
+                    [error]="errorFor('role', 'Choose a role.')"
+                >
+                    <option value="designer">Designer</option>
+                    <option value="engineer">Engineer</option>
+                    <option value="manager">Manager</option>
+                </mfp-select>
 
-        <mfp-date-picker label="Start date" formControlName="startDate" />
-        <mfp-textarea label="Notes" formControlName="notes" [rows]="3" />
-        <mfp-switch label="Send me the newsletter" formControlName="newsletter" />
-        <mfp-checkbox label="I accept the terms" formControlName="terms" />
-        @if (errorFor('terms', 'x')) {
-        <p class="error" role="alert">Accept the terms to continue.</p>
-        }
+                <mfp-radio-group name="plan" label="Plan" formControlName="plan">
+                    <mfp-radio value="basic" label="Basic" />
+                    <mfp-radio value="pro" label="Pro" />
+                </mfp-radio-group>
 
-        <div class="actions">
-            <button type="submit">Submit</button>
-            <button type="button" (click)="toggleDisabled()">
-                {{ form.disabled ? 'Enable' : 'Disable' }} form
-            </button>
-        </div>
-    </form>
+                <mfp-date-picker label="Start date" formControlName="startDate" />
+                <mfp-textarea label="Notes" formControlName="notes" [rows]="3" />
+                <mfp-switch label="Send me the newsletter" formControlName="newsletter" />
+                <mfp-checkbox label="I accept the terms" formControlName="terms" />
+                @if (errorFor('terms', 'x')) {
+                <p class="error" role="alert">Accept the terms to continue.</p>
+                }
 
-    <h2>Form state</h2>
-    <p>Valid: {{ form.valid }} · Touched: {{ form.touched }}</p>
-    @if (submitted(); as value) {
-    <pre aria-label="Submitted value">{{ value }}</pre>
-    }
+                <div class="actions">
+                    <button type="submit">Submit</button>
+                    <button type="button" (click)="toggleDisabled()">
+                        {{ form.disabled ? 'Enable' : 'Disable' }} form
+                    </button>
+                </div>
+            </form>
+        </mfp-tab-panel>
+
+        <mfp-tab-panel value="state">
+            <p>Valid: {{ form.valid }} · Touched: {{ form.touched }}</p>
+        </mfp-tab-panel>
+    </mfp-tabs>
+
+    <mfp-modal [open]="submitted() !== null" (close)="submitted.set(null)">
+        <span slot="header">Submitted</span>
+        <pre aria-label="Submitted value">{{ submitted() }}</pre>
+    </mfp-modal>
 </main>

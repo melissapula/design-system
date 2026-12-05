@@ -1,6 +1,6 @@
 # @mfp-design-system/angular
 
-Angular wrappers for the mfp form controls. Each wrapper is a standalone component whose selector is the custom element's own tag, so templates stay plain HTML and need no `CUSTOM_ELEMENTS_SCHEMA`. Each one is also a `ControlValueAccessor`, so it works with Reactive Forms (`formControl`, `formControlName`) and template-driven forms (`ngModel`).
+Angular wrappers for every mfp custom element. Each wrapper is a standalone component whose selector is the custom element's own tag, so templates stay plain HTML and need no `CUSTOM_ELEMENTS_SCHEMA`. The form-control wrappers are also `ControlValueAccessor`s, so they work with Reactive Forms (`formControl`, `formControlName`) and template-driven forms (`ngModel`). The rest are listed under [Components](#components).
 
 Supports Angular 21 and 22. Importing a wrapper registers its custom element.
 
@@ -76,6 +76,49 @@ The wrappers don't decide when to show an error. Bind `[error]` to a message whe
 />
 ```
 
+## Components
+
+Every element that isn't a form control has a wrapper named after its class plus `Component`: `MfpTabsComponent` for `<mfp-tabs>`, `MfpModalComponent` for `<mfp-modal>`, and so on. `MFP_COMPONENTS` imports all of them at once.
+
+```ts
+import { Component, signal } from '@angular/core';
+import {
+    MfpModalComponent,
+    MfpTabComponent,
+    MfpTabPanelComponent,
+    MfpTabsComponent,
+} from '@mfp-design-system/angular';
+
+@Component({
+    selector: 'app-settings',
+    imports: [MfpTabsComponent, MfpTabComponent, MfpTabPanelComponent, MfpModalComponent],
+    template: `
+        <mfp-tabs [value]="tab()" (change)="tab.set($any($event).detail.value)">
+            <mfp-tab slot="tab" value="profile">Profile</mfp-tab>
+            <mfp-tab slot="tab" value="billing">Billing</mfp-tab>
+            <mfp-tab-panel value="profile">…</mfp-tab-panel>
+            <mfp-tab-panel value="billing">…</mfp-tab-panel>
+        </mfp-tabs>
+        <mfp-modal [open]="confirming()" (close)="confirming.set(false)">…</mfp-modal>
+    `,
+})
+export class SettingsComponent {
+    readonly tab = signal('profile');
+    readonly confirming = signal(false);
+}
+```
+
+### Inputs
+
+Each of the element's writable properties is an `@Input`, typed from the element class, that sets the property. Boolean and number inputs take bound values (`[open]="true"`, `[current]="2"`); with `strictTemplates`, a bare attribute such as `<mfp-modal open>` is a type error.
+
+### Events
+
+- **Single-word events** (`change`, `close`, `cancel`, `dismiss`): bind them directly, as `(change)`. Angular listens on the element. `$event` is typed `Event`; read `detail` with `$any($event).detail` or a cast. These have no `@Output`: an output with the DOM event's own name would receive the wrapper's own listener for that event and re-trigger itself.
+- **Kebab-case events** (`mfp-toggle`, `step-click`): bind the camelCase `@Output`, as `(mfpToggle)` or `(stepClick)`. `$event` is the typed `CustomEvent`, for example `CustomEvent<{ open: boolean }>`.
+
+The wrappers are generated from the components' Custom Elements Manifests by `pnpm generate:angular`, so their inputs and outputs follow each component's API.
+
 ## Example app
 
-`apps/angular-example` in the repository is a sign-up form built from every wrapper. Run it with `pnpm --filter @mfp-design-system/angular-example dev`.
+`apps/angular-example` in the repository is a sign-up form built from every form-control wrapper, inside tabs, with a confirmation modal. Run it with `pnpm --filter @mfp-design-system/angular-example dev`.

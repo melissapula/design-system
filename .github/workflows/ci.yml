@@ -58,6 +58,10 @@ jobs:
               run: |
                   pnpm generate:react
                   git diff --exit-code packages/react/src
+            - name: Check Angular wrappers are up to date
+              run: |
+                  pnpm generate:angular
+                  git diff --exit-code packages/angular/src
 
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps
