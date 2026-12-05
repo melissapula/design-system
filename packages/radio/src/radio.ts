@@ -1,7 +1,20 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 
 let radioIdCounter = 0;
+
+/** What an enclosing `<mfp-radio-group>` tells each of its radios. */
+export interface RadioGroupState {
+    /** Whether this radio is the group's single Tab stop. */
+    tabStop: boolean;
+    /** Whether the whole group is disabled. */
+    disabled: boolean;
+    /** 1-based position in the group, for `aria-posinset`. */
+    position: number;
+    /** Number of radios in the group, for `aria-setsize`. */
+    size: number;
+}
 
 /**
  * `<mfp-radio>` — a single radio button. To get single-select behavior
@@ -15,7 +28,12 @@ let radioIdCounter = 0;
  *     <mfp-radio name="notify" value="sms" label="SMS"></mfp-radio>
  *   </fieldset>
  *
- * @fires {CustomEvent<{ checked: boolean; value: string }>} change - Fired when the user selects this radio. `detail.value` is its value.
+ * Inside `<mfp-radio-group>`, the group owns checked state, focus and the
+ * form value, and arrow keys move between radios. Listen to `change` on the
+ * group; a grouped radio doesn't fire its own.
+ *
+ * @fires {CustomEvent<{ checked: boolean; value: string }>} change - Fired when the user selects this radio outside a group. `detail.value` is its value.
+ * @fires {CustomEvent<{ value: string }>} mfp-radio-select - Internal: tells the parent `<mfp-radio-group>` this radio was selected. Listen to `change` on the group instead.
  *
  * @slot - The radio label.
  * @csspart ring - The visual radio circle.
@@ -105,6 +123,12 @@ export class MfpRadio extends LitElement {
     @property() value = 'on';
     @property() label = '';
 
+    /**
+     * Set by an enclosing `<mfp-radio-group>`; `null` when standalone.
+     * @internal
+     */
+    @state() groupState: RadioGroupState | null = null;
+
     private _internals: ElementInternals;
 
     constructor() {
@@ -120,15 +144,26 @@ export class MfpRadio extends LitElement {
         return this._internals.checkValidity();
     }
 
+    /** Move focus to the native radio inside the shadow root. */
+    override focus(options?: FocusOptions) {
+        this.renderRoot.querySelector('input')?.focus(options);
+    }
+
     private _id = `mfp-radio-${++radioIdCounter}`;
 
+    private get _inGroup(): boolean {
+        return this.closest('mfp-radio-group') !== null;
+    }
+
     private _syncFormValue() {
-        // For radio groups: form picks up the checked one's value under name.
-        this._internals.setFormValue(this.checked ? this.value : null);
+        // Inside a group the group submits the value; a grouped radio submits nothing.
+        // Standalone radios sharing a name: the form picks up the checked one's value.
+        const submits = this.checked && !this._inGroup;
+        this._internals.setFormValue(submits ? this.value : null);
     }
 
     override willUpdate(changed: Map<string, unknown>) {
-        if (changed.has('checked') || changed.has('value')) {
+        if (changed.has('checked') || changed.has('value') || changed.has('groupState')) {
             this._syncFormValue();
         }
     }
@@ -140,6 +175,18 @@ export class MfpRadio extends LitElement {
 
     private _onChange = (e: Event) => {
         const input = e.target as HTMLInputElement;
+        if (this._inGroup) {
+            // The group decides what is checked and fires the public change event.
+            input.checked = this.checked;
+            this.dispatchEvent(
+                new CustomEvent('mfp-radio-select', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { value: this.value },
+                }),
+            );
+            return;
+        }
         this.checked = input.checked;
         // Uncheck sibling radios with the same name in the same root.
         if (this.checked && this.name) {
@@ -159,14 +206,18 @@ export class MfpRadio extends LitElement {
     };
 
     override render() {
+        const group = this.groupState;
         return html`
             <input
                 id=${this._id}
                 type="radio"
                 name=${this.name}
                 .checked=${this.checked}
-                ?disabled=${this.disabled}
+                ?disabled=${this.disabled || group?.disabled === true}
                 ?required=${this.required}
+                tabindex=${ifDefined(group ? (group.tabStop ? 0 : -1) : undefined)}
+                aria-posinset=${ifDefined(group?.position)}
+                aria-setsize=${ifDefined(group?.size)}
                 @change=${this._onChange}
             />
             <span part="ring" class="ring" aria-hidden="true">

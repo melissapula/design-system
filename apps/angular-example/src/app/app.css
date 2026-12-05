@@ -9,13 +9,6 @@ form {
     gap: 1rem;
 }
 
-fieldset {
-    display: grid;
-    gap: 0.5rem;
-    border: 1px solid var(--color-border-default, currentColor);
-    border-radius: 0.5rem;
-}
-
 .actions {
     display: flex;
     gap: 0.5rem;

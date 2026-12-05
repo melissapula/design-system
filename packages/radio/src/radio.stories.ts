@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import './radio.js';
+import './radio-group.js';
 
 interface Args {
     label: string;
@@ -42,5 +43,21 @@ export const Group: Story = {
                 <mfp-radio name="notify" value="none" label="None"></mfp-radio>
             </div>
         </fieldset>
+    `,
+};
+
+/**
+ * `<mfp-radio-group>`: one Tab stop, and arrow keys move between radios and
+ * check them. The disabled radio is skipped.
+ */
+export const RadioGroup: Story = {
+    parameters: { controls: { disable: true } },
+    render: () => html`
+        <mfp-radio-group name="contact" label="Contact method" value="email">
+            <mfp-radio value="email" label="Email"></mfp-radio>
+            <mfp-radio value="sms" label="SMS"></mfp-radio>
+            <mfp-radio value="fax" label="Fax" disabled></mfp-radio>
+            <mfp-radio value="phone" label="Phone call"></mfp-radio>
+        </mfp-radio-group>
     `,
 };

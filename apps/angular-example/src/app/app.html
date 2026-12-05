@@ -28,11 +28,10 @@
             <option value="manager">Manager</option>
         </mfp-select>
 
-        <fieldset>
-            <legend>Plan</legend>
-            <mfp-radio name="plan" value="basic" label="Basic" formControlName="plan" />
-            <mfp-radio name="plan" value="pro" label="Pro" formControlName="plan" />
-        </fieldset>
+        <mfp-radio-group name="plan" label="Plan" formControlName="plan">
+            <mfp-radio value="basic" label="Basic" />
+            <mfp-radio value="pro" label="Pro" />
+        </mfp-radio-group>
 
         <mfp-date-picker label="Start date" formControlName="startDate" />
         <mfp-textarea label="Notes" formControlName="notes" [rows]="3" />
