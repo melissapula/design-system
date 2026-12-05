@@ -35,6 +35,7 @@ For coding agents: [`llms.txt`](./llms.txt) lists every element's attributes, ev
 | `@mfp-design-system/nav`         | `<mfp-nav-bar>` + `<mfp-side-nav>` + `<mfp-nav-item>`; brand variant |
 | `@mfp-design-system/progress`    | Native `<progress>` bar, or stacked segments with a legend           |
 | `@mfp-design-system/radio`       | Single radio; siblings auto-deselect by name; form-associated        |
+| `@mfp-design-system/react`       | React wrappers with typed props and `onX` event props                |
 | `@mfp-design-system/select`      | Wraps native `<select>` for free a11y; form-associated               |
 | `@mfp-design-system/spinner`     | Standalone loading indicator                                         |
 | `@mfp-design-system/stepper`     | `<mfp-stepper>` + `<mfp-step>`; status colors (green/yellow/red)     |
@@ -78,7 +79,7 @@ import '@mfp-design-system/button';
 
 - **Vue 3 / Nuxt** — `compilerOptions: { isCustomElement: (tag) => tag.startsWith('mfp-') }`
 - **Angular** — add `CUSTOM_ELEMENTS_SCHEMA` to any module/standalone component
-- **React 19+** — works natively
+- **React** — `@mfp-design-system/react` wraps every element with typed props and `onX` event props (React 17–19). React 19 also renders the tags natively, without types or event props
 - **Plain HTML** — just use the tags
 
 ### Forms
@@ -136,6 +137,7 @@ pnpm storybook     # http://localhost:6006
 | `pnpm typecheck`       | TypeScript check on every package                                          |
 | `pnpm test`            | Web Test Runner across all packages (Chromium via Playwright)              |
 | `pnpm generate:llms`   | Regenerate `llms.txt` from the built Custom Elements Manifests             |
+| `pnpm generate:react`  | Regenerate the React wrappers from the built Custom Elements Manifests     |
 | `pnpm storybook`       | Run Storybook locally                                                      |
 | `pnpm build-storybook` | Build static Storybook output                                              |
 | `pnpm changeset`       | Create a new changeset                                                     |

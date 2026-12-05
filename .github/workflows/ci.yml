@@ -54,6 +54,11 @@ jobs:
                   pnpm generate:llms
                   git diff --exit-code llms.txt
 
+            - name: Check React wrappers are up to date
+              run: |
+                  pnpm generate:react
+                  git diff --exit-code packages/react/src
+
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps
 

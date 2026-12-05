@@ -31,6 +31,7 @@ Do:
 - Style through `::part()` and the listed CSS custom properties, or by changing tokens. Shadow DOM blocks every other selector.
 - Give form controls a `name` inside a `<form>`: they are form-associated, so `FormData` and native validation include them. Form-associated tags: `<mfp-button>`, `<mfp-checkbox>`, `<mfp-date-picker>`, `<mfp-input>`, `<mfp-radio>`, `<mfp-radio-group>`, `<mfp-select>`, `<mfp-switch>`, `<mfp-textarea>`.
 - In Angular, import the form-control wrappers from `@mfp-design-system/angular` (`MfpCheckboxComponent`, `MfpDatePickerComponent`, `MfpInputComponent`, `MfpRadioComponent`, `MfpRadioGroupComponent`, `MfpSelectComponent`, `MfpSwitchComponent`, `MfpTextareaComponent`, or all of them as `MFP_FORM_CONTROLS`) and bind `formControl`, `formControlName` or `ngModel`. For the other tags, add `CUSTOM_ELEMENTS_SCHEMA` to the component.
+- In React, import the components from `@mfp-design-system/react` (`<MfpSwitch onChange={...} />`): they set props as element properties and map each event to an `on` + PascalCase prop (`change` → `onChange`, `mfp-toggle` → `onMfpToggle`).
 - In Vue, set `compilerOptions.isCustomElement: (tag) => tag.startsWith('mfp-')`.
 
 Don't:
