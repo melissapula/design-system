@@ -26,3 +26,32 @@ describe('<mfp-date-picker>', () => {
         expect(el.shadowRoot?.querySelector('.trigger')).to.exist;
     });
 });
+
+describe('<mfp-date-picker> accessibility', () => {
+    it('passes axe when closed', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start date" hint="Pick a weekday"></mfp-date-picker>`,
+        );
+        await expect(el).to.be.accessible();
+    });
+
+    it('passes axe with the calendar open', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start date" value="2026-12-04"></mfp-date-picker>`,
+        );
+        el.show();
+        await el.updateComplete;
+        await expect(el).to.be.accessible();
+    });
+
+    it('groups the open calendar days into rows of seven', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start date" value="2026-12-04"></mfp-date-picker>`,
+        );
+        el.show();
+        await el.updateComplete;
+        const rows = el.shadowRoot!.querySelectorAll('[role="grid"] > [role="row"]');
+        expect(rows.length).to.equal(6);
+        rows.forEach((row) => expect(row.querySelectorAll('[role="gridcell"]').length).to.equal(7));
+    });
+});

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, queryAssignedElements } from 'lit/decorators.js';
 
 /**
@@ -196,7 +196,7 @@ export class MfpAccordionItem extends LitElement {
     override render() {
         return html`
             <details ?open=${this.open} @toggle=${this._onToggle}>
-                <summary part="summary">
+                <summary part="summary" aria-disabled=${this.disabled ? 'true' : nothing}>
                     <slot name="header">${this.label}</slot>
                     <svg
                         class="chevron"

@@ -46,3 +46,16 @@ describe('<mfp-radio>', () => {
         expect(fd.get('g')).to.equal('b');
     });
 });
+
+describe('<mfp-radio> accessibility', () => {
+    it('passes axe for a group with one checked and one disabled', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-radio name="size" value="sm" label="Small" checked></mfp-radio>
+                <mfp-radio name="size" value="md" label="Medium"></mfp-radio>
+                <mfp-radio name="size" value="lg" label="Large" disabled></mfp-radio>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

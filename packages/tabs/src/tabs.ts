@@ -222,6 +222,13 @@ export class MfpTab extends LitElement {
         this.removeEventListener('keydown', this._onKey);
     }
 
+    override willUpdate(changed: Map<string, unknown>) {
+        if (changed.has('disabled')) {
+            if (this.disabled) this.setAttribute('aria-disabled', 'true');
+            else this.removeAttribute('aria-disabled');
+        }
+    }
+
     private _onActivate = () => {
         if (this.disabled) return;
         this.dispatchEvent(

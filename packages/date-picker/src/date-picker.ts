@@ -181,9 +181,15 @@ export class MfpDatePicker extends LitElement {
         }
 
         .grid {
+            display: flex;
+            flex-direction: column;
+            padding: 0 var(--space-component-xs, 4px) var(--space-component-xs, 4px);
+            gap: 2px;
+        }
+
+        .week {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            padding: 0 var(--space-component-xs, 4px) var(--space-component-xs, 4px);
             gap: 2px;
         }
 
@@ -203,9 +209,10 @@ export class MfpDatePicker extends LitElement {
             padding: 0;
         }
 
+        /* Muted color alone; adding opacity drops it below 4.5:1, and these
+           days are still selectable. */
         .day.outside {
             color: var(--color-text-muted, #6b7280);
-            opacity: var(--opacity-muted, 0.7);
         }
 
         .day:hover:not(:disabled):not(.selected) {
@@ -615,6 +622,8 @@ export class MfpDatePicker extends LitElement {
             d.setDate(gridStart.getDate() + i);
             return d;
         });
+        // role="grid" requires role="row" children, so group the days by week.
+        const weeks = Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
 
         return html`
             <div
@@ -665,37 +674,44 @@ export class MfpDatePicker extends LitElement {
                     ${this._weekdayLabels().map((w) => html`<span>${w}</span>`)}
                 </div>
                 <div class="grid" role="grid">
-                    ${days.map((d) => {
-                        const iso = this._toISO(d);
-                        const outside = d.getMonth() !== this._viewMonth;
-                        const isToday = this._isSameDay(d, today);
-                        const isSelected = selected ? this._isSameDay(d, selected) : false;
-                        const isFocused = focused ? this._isSameDay(d, focused) : false;
-                        const disabled = !this._isInRange(d);
-                        const classes = [
-                            'day',
-                            outside ? 'outside' : '',
-                            isToday ? 'today' : '',
-                            isSelected ? 'selected' : '',
-                        ]
-                            .filter(Boolean)
-                            .join(' ');
-                        return html`
-                            <button
-                                type="button"
-                                role="gridcell"
-                                class=${classes}
-                                data-iso=${iso}
-                                tabindex=${isFocused ? 0 : -1}
-                                ?disabled=${disabled}
-                                aria-selected=${isSelected ? 'true' : 'false'}
-                                aria-label=${this._formatDisplay(d)}
-                                @click=${() => this._selectDate(d)}
-                            >
-                                ${d.getDate()}
-                            </button>
-                        `;
-                    })}
+                    ${weeks.map(
+                        (week) =>
+                            html`<div class="week" role="row">
+                                ${week.map((d) => {
+                                    const iso = this._toISO(d);
+                                    const outside = d.getMonth() !== this._viewMonth;
+                                    const isToday = this._isSameDay(d, today);
+                                    const isSelected = selected
+                                        ? this._isSameDay(d, selected)
+                                        : false;
+                                    const isFocused = focused ? this._isSameDay(d, focused) : false;
+                                    const disabled = !this._isInRange(d);
+                                    const classes = [
+                                        'day',
+                                        outside ? 'outside' : '',
+                                        isToday ? 'today' : '',
+                                        isSelected ? 'selected' : '',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' ');
+                                    return html`
+                                        <button
+                                            type="button"
+                                            role="gridcell"
+                                            class=${classes}
+                                            data-iso=${iso}
+                                            tabindex=${isFocused ? 0 : -1}
+                                            ?disabled=${disabled}
+                                            aria-selected=${isSelected ? 'true' : 'false'}
+                                            aria-label=${this._formatDisplay(d)}
+                                            @click=${() => this._selectDate(d)}
+                                        >
+                                            ${d.getDate()}
+                                        </button>
+                                    `;
+                                })}
+                            </div>`,
+                    )}
                 </div>
             </div>
         `;

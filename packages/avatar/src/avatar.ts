@@ -157,6 +157,7 @@ export class MfpAvatar extends LitElement {
                       class="status"
                       part="status"
                       data-status=${this.status}
+                      role="img"
                       aria-label=${this.status}
                   ></span>`
                 : nothing}

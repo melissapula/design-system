@@ -28,3 +28,23 @@ describe('<mfp-avatar>', () => {
         expect(dot?.getAttribute('data-status')).to.equal('online');
     });
 });
+
+describe('<mfp-avatar> accessibility', () => {
+    it('passes axe with initials and a status', async () => {
+        const el = await fixture<MfpAvatar>(
+            html`<mfp-avatar name="Ada Lovelace" status="online"></mfp-avatar>`,
+        );
+        await expect(el).to.be.accessible();
+    });
+
+    it('passes axe with an image', async () => {
+        const el = await fixture<MfpAvatar>(html`
+            <mfp-avatar
+                src="data:image/gif;base64,R0lGODlhAQABAAAAACw="
+                alt="Ada Lovelace"
+                shape="square"
+            ></mfp-avatar>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

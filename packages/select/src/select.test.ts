@@ -85,3 +85,26 @@ describe('<mfp-select>', () => {
         expect(el.checkValidity()).to.equal(true);
     });
 });
+
+describe('<mfp-select> accessibility', () => {
+    it('passes axe with a label, placeholder and hint', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Color" placeholder="Choose one" hint="Used for your avatar">
+                <option value="red">Red</option>
+                <option value="blue">Blue</option>
+            </mfp-select>
+        `);
+        await el.updateComplete;
+        await expect(el).to.be.accessible();
+    });
+
+    it('passes axe with an error', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Color" required error="Pick a color">
+                <option value="red">Red</option>
+            </mfp-select>
+        `);
+        await el.updateComplete;
+        await expect(el).to.be.accessible();
+    });
+});

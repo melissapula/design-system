@@ -63,3 +63,17 @@ describe('<mfp-checkbox>', () => {
         expect(input.getAttribute('aria-checked')).to.equal('mixed');
     });
 });
+
+describe('<mfp-checkbox> accessibility', () => {
+    it('passes axe unchecked, checked, indeterminate and disabled', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-checkbox label="Email me"></mfp-checkbox>
+                <mfp-checkbox label="Text me" checked></mfp-checkbox>
+                <mfp-checkbox label="Select all" indeterminate></mfp-checkbox>
+                <mfp-checkbox label="Call me" disabled></mfp-checkbox>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

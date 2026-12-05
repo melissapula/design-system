@@ -14,3 +14,16 @@ describe('<mfp-divider>', () => {
         expect(el.shadowRoot?.querySelector('.label')?.textContent?.trim()).to.equal('or');
     });
 });
+
+describe('<mfp-divider> accessibility', () => {
+    it('passes axe plain, labelled and vertical', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-divider></mfp-divider>
+                <mfp-divider label="or"></mfp-divider>
+                <mfp-divider orientation="vertical"></mfp-divider>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

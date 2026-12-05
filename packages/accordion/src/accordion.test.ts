@@ -106,3 +106,25 @@ describe('<mfp-accordion exclusive>', () => {
         expect(items[1]!.open).to.equal(false);
     });
 });
+
+describe('<mfp-accordion> accessibility', () => {
+    it('passes axe with items closed', async () => {
+        const el = await fixture<MfpAccordion>(html`
+            <mfp-accordion>
+                <mfp-accordion-item label="Shipping">Ships in 2 days.</mfp-accordion-item>
+                <mfp-accordion-item label="Returns">30-day returns.</mfp-accordion-item>
+            </mfp-accordion>
+        `);
+        await expect(el).to.be.accessible();
+    });
+
+    it('passes axe with an item open and one disabled', async () => {
+        const el = await fixture<MfpAccordion>(html`
+            <mfp-accordion exclusive>
+                <mfp-accordion-item label="Shipping" open>Ships in 2 days.</mfp-accordion-item>
+                <mfp-accordion-item label="Returns" disabled>30-day returns.</mfp-accordion-item>
+            </mfp-accordion>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

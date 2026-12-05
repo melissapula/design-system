@@ -77,3 +77,16 @@ describe('<mfp-button>', () => {
         expect(el.shadowRoot?.querySelector('button')?.getAttribute('aria-busy')).to.equal('true');
     });
 });
+
+describe('<mfp-button> accessibility', () => {
+    it('passes axe in the default, disabled and loading states', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-button>Save</mfp-button>
+                <mfp-button variant="secondary" disabled>Cancel</mfp-button>
+                <mfp-button loading>Saving</mfp-button>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

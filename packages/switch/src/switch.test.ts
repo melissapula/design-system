@@ -47,3 +47,16 @@ describe('<mfp-switch>', () => {
         expect(fd.get('dark')).to.equal(null);
     });
 });
+
+describe('<mfp-switch> accessibility', () => {
+    it('passes axe off, on and disabled', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-switch label="Wi-Fi"></mfp-switch>
+                <mfp-switch label="Bluetooth" checked></mfp-switch>
+                <mfp-switch label="Airplane mode" disabled></mfp-switch>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

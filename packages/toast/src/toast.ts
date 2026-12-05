@@ -30,11 +30,15 @@ export class MfpToast extends LitElement {
                 var(--motion-easing-decelerate, ease-out);
         }
 
+        /* White fails 4.5:1 on the green and amber solids, in light and dark
+           themes. neutral-900 is a primitive that doesn't flip in dark mode. */
         :host([variant='success']) {
             background: var(--color-status-success-solid, #16a34a);
+            color: var(--color-neutral-900, #111827);
         }
         :host([variant='warning']) {
             background: var(--color-status-warning-solid, #f59e0b);
+            color: var(--color-neutral-900, #111827);
         }
         :host([variant='error']) {
             background: var(--color-status-error-solid, #dc2626);
