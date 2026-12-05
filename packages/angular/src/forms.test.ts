@@ -12,6 +12,7 @@ import {
     MfpDatePickerComponent,
     MfpInputComponent,
     MfpRadioComponent,
+    MfpRadioGroupComponent,
     MfpSelectComponent,
     MfpSwitchComponent,
     MfpTextareaComponent,
@@ -292,6 +293,70 @@ describe('Angular <mfp-radio> value accessor', () => {
         expect(
             radios(fx).map((r) => (r as unknown as { disabled: boolean }).disabled),
         ).to.deep.equal([true, true]);
+    });
+});
+
+describe('Angular <mfp-radio-group> value accessor', () => {
+    @Component({
+        imports: [ReactiveFormsModule, MfpRadioGroupComponent],
+        template: `
+            <mfp-radio-group name="size" label="Size" [formControl]="control">
+                <mfp-radio value="sm" label="Small"></mfp-radio>
+                <mfp-radio value="lg" label="Large"></mfp-radio>
+            </mfp-radio-group>
+        `,
+    })
+    class Host {
+        control = new FormControl('sm', { nonNullable: true });
+    }
+
+    type Group = LitElement & { value: string; disabled: boolean };
+
+    function radios(fx: ComponentFixture<Host>): (LitElement & { checked: boolean })[] {
+        return [
+            ...(fx.nativeElement as HTMLElement).querySelectorAll('mfp-radio'),
+        ] as (LitElement & {
+            checked: boolean;
+        })[];
+    }
+
+    it('writes the initial model value to the group', async () => {
+        const fx = await render(Host);
+        const group = query<Group>(fx, 'mfp-radio-group');
+        await group.updateComplete;
+        expect(group.value).to.equal('sm');
+        expect(radios(fx).map((r) => r.checked)).to.deep.equal([true, false]);
+    });
+
+    it('writes later model changes to the group', async () => {
+        const fx = await render(Host);
+        fx.componentInstance.control.setValue('lg');
+        const group = query<Group>(fx, 'mfp-radio-group');
+        await group.updateComplete;
+        expect(group.value).to.equal('lg');
+        expect(radios(fx).map((r) => r.checked)).to.deep.equal([false, true]);
+    });
+
+    it('sets the model to the clicked radio value', async () => {
+        const fx = await render(Host);
+        (await inner<HTMLInputElement>(radios(fx)[1]!, 'input')).click();
+        expect(fx.componentInstance.control.value).to.equal('lg');
+    });
+
+    it('marks the control touched when focus leaves', async () => {
+        const fx = await render(Host);
+        expect(fx.componentInstance.control.touched).to.equal(false);
+        focusAndLeave(await inner(radios(fx)[0]!, 'input'));
+        expect(fx.componentInstance.control.touched).to.equal(true);
+    });
+
+    it('disables and re-enables the group with the control', async () => {
+        const fx = await render(Host);
+        const group = query<Group>(fx, 'mfp-radio-group');
+        fx.componentInstance.control.disable();
+        expect(group.disabled).to.equal(true);
+        fx.componentInstance.control.enable();
+        expect(group.disabled).to.equal(false);
     });
 });
 
