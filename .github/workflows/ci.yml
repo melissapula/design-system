@@ -49,6 +49,11 @@ jobs:
             - name: Check manifests
               run: pnpm check-manifests
 
+            - name: Check llms.txt is up to date
+              run: |
+                  pnpm generate:llms
+                  git diff --exit-code llms.txt
+
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps
 
