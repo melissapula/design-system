@@ -12,13 +12,7 @@
          */
         "baseUrl": ".",
         "paths": {
-            "@mfp-design-system/checkbox": ["../checkbox/src/index.ts"],
-            "@mfp-design-system/date-picker": ["../date-picker/src/index.ts"],
-            "@mfp-design-system/input": ["../input/src/index.ts"],
-            "@mfp-design-system/radio": ["../radio/src/index.ts"],
-            "@mfp-design-system/select": ["../select/src/index.ts"],
-            "@mfp-design-system/switch": ["../switch/src/index.ts"],
-            "@mfp-design-system/textarea": ["../textarea/src/index.ts"]
+            "@mfp-design-system/*": ["../*/src/index.ts"]
         }
     },
     "include": ["src/**/*"]

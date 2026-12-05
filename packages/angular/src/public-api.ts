@@ -1,4 +1,5 @@
 export { MfpValueAccessor } from './value-accessor.js';
+export * from './components.js';
 export { MfpCheckboxComponent } from './checkbox.js';
 export { MfpDatePickerComponent } from './date-picker.js';
 export { MfpInputComponent } from './input.js';

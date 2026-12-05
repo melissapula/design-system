@@ -358,27 +358,84 @@ importers:
 
   packages/angular:
     dependencies:
+      '@mfp-design-system/accordion':
+        specifier: workspace:*
+        version: link:../accordion
+      '@mfp-design-system/alert':
+        specifier: workspace:*
+        version: link:../alert
+      '@mfp-design-system/avatar':
+        specifier: workspace:*
+        version: link:../avatar
+      '@mfp-design-system/badge':
+        specifier: workspace:*
+        version: link:../badge
+      '@mfp-design-system/button':
+        specifier: workspace:*
+        version: link:../button
+      '@mfp-design-system/card':
+        specifier: workspace:*
+        version: link:../card
       '@mfp-design-system/checkbox':
         specifier: workspace:*
         version: link:../checkbox
       '@mfp-design-system/date-picker':
         specifier: workspace:*
         version: link:../date-picker
+      '@mfp-design-system/divider':
+        specifier: workspace:*
+        version: link:../divider
+      '@mfp-design-system/footer':
+        specifier: workspace:*
+        version: link:../footer
+      '@mfp-design-system/form-field':
+        specifier: workspace:*
+        version: link:../form-field
+      '@mfp-design-system/icon-button':
+        specifier: workspace:*
+        version: link:../icon-button
       '@mfp-design-system/input':
         specifier: workspace:*
         version: link:../input
+      '@mfp-design-system/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@mfp-design-system/modal':
+        specifier: workspace:*
+        version: link:../modal
+      '@mfp-design-system/nav':
+        specifier: workspace:*
+        version: link:../nav
+      '@mfp-design-system/progress':
+        specifier: workspace:*
+        version: link:../progress
       '@mfp-design-system/radio':
         specifier: workspace:*
         version: link:../radio
       '@mfp-design-system/select':
         specifier: workspace:*
         version: link:../select
+      '@mfp-design-system/spinner':
+        specifier: workspace:*
+        version: link:../spinner
+      '@mfp-design-system/stepper':
+        specifier: workspace:*
+        version: link:../stepper
       '@mfp-design-system/switch':
         specifier: workspace:*
         version: link:../switch
+      '@mfp-design-system/tabs':
+        specifier: workspace:*
+        version: link:../tabs
       '@mfp-design-system/textarea':
         specifier: workspace:*
         version: link:../textarea
+      '@mfp-design-system/toast':
+        specifier: workspace:*
+        version: link:../toast
+      '@mfp-design-system/tooltip':
+        specifier: workspace:*
+        version: link:../tooltip
       tslib:
         specifier: ^2.3.0
         version: 2.8.1

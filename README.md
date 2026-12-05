@@ -20,7 +20,7 @@ For coding agents: [`llms.txt`](./llms.txt) lists every element's attributes, ev
 | -------------------------------- | -------------------------------------------------------------------- |
 | `@mfp-design-system/accordion`   | `<mfp-accordion>` + `<mfp-accordion-item>`; FAQ-style exclusive mode |
 | `@mfp-design-system/alert`       | Banner with status icon + optional heading + dismiss                 |
-| `@mfp-design-system/angular`     | Angular wrappers; `ControlValueAccessor` for the form controls       |
+| `@mfp-design-system/angular`     | Angular wrappers for every element; `ControlValueAccessor` for forms |
 | `@mfp-design-system/avatar`      | Image with initials fallback; sizes; status dot                      |
 | `@mfp-design-system/badge`       | Pill / chip with 6 variants                                          |
 | `@mfp-design-system/button`      | Primary / secondary / danger / ghost; form-associated                |
@@ -78,7 +78,7 @@ import '@mfp-design-system/button';
 ### Framework notes
 
 - **Vue 3 / Nuxt** — `compilerOptions: { isCustomElement: (tag) => tag.startsWith('mfp-') }`
-- **Angular** — add `CUSTOM_ELEMENTS_SCHEMA` to any module/standalone component
+- **Angular** — `@mfp-design-system/angular` wraps every element as a standalone component (`MFP_COMPONENTS`, plus `MFP_FORM_CONTROLS` with `ControlValueAccessor` support), so templates need no `CUSTOM_ELEMENTS_SCHEMA`
 - **React** — `@mfp-design-system/react` wraps every element with typed props and `onX` event props (React 17–19). React 19 also renders the tags natively, without types or event props
 - **Plain HTML** — just use the tags
 
@@ -127,22 +127,23 @@ pnpm storybook     # http://localhost:6006
 
 ### Scripts
 
-| Script                 | What it does                                                               |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `pnpm build`           | Build all workspace packages                                               |
-| `pnpm dev`             | Run `dev` in every package, in parallel                                    |
-| `pnpm lint`            | ESLint across the repo                                                     |
-| `pnpm format`          | Prettier-format all files                                                  |
-| `pnpm format:check`    | CI-style format check                                                      |
-| `pnpm typecheck`       | TypeScript check on every package                                          |
-| `pnpm test`            | Web Test Runner across all packages (Chromium via Playwright)              |
-| `pnpm generate:llms`   | Regenerate `llms.txt` from the built Custom Elements Manifests             |
-| `pnpm generate:react`  | Regenerate the React wrappers from the built Custom Elements Manifests     |
-| `pnpm storybook`       | Run Storybook locally                                                      |
-| `pnpm build-storybook` | Build static Storybook output                                              |
-| `pnpm changeset`       | Create a new changeset                                                     |
-| `pnpm validate`        | Run the full CI gate locally (audit, format, lint, typecheck, build, test) |
-| `pnpm release`         | Build and publish (CI uses this; don't run manually)                       |
+| Script                  | What it does                                                               |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `pnpm build`            | Build all workspace packages                                               |
+| `pnpm dev`              | Run `dev` in every package, in parallel                                    |
+| `pnpm lint`             | ESLint across the repo                                                     |
+| `pnpm format`           | Prettier-format all files                                                  |
+| `pnpm format:check`     | CI-style format check                                                      |
+| `pnpm typecheck`        | TypeScript check on every package                                          |
+| `pnpm test`             | Web Test Runner across all packages (Chromium via Playwright)              |
+| `pnpm generate:llms`    | Regenerate `llms.txt` from the built Custom Elements Manifests             |
+| `pnpm generate:react`   | Regenerate the React wrappers from the built Custom Elements Manifests     |
+| `pnpm generate:angular` | Regenerate the Angular component wrappers from the built manifests         |
+| `pnpm storybook`        | Run Storybook locally                                                      |
+| `pnpm build-storybook`  | Build static Storybook output                                              |
+| `pnpm changeset`        | Create a new changeset                                                     |
+| `pnpm validate`         | Run the full CI gate locally (audit, format, lint, typecheck, build, test) |
+| `pnpm release`          | Build and publish (CI uses this; don't run manually)                       |
 
 ### Pre-commit / pre-push gates
 
