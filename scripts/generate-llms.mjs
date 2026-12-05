@@ -26,6 +26,7 @@ const OUTPUT_PATH = join(ROOT, 'llms.txt');
 const TOKENS_PACKAGE_JSON = join(ROOT, 'packages', 'tokens', 'package.json');
 const ANGULAR_PUBLIC_API = join(ROOT, 'packages', 'angular', 'src', 'public-api.ts');
 const ANGULAR_PACKAGE = '@mfp-design-system/angular';
+const REACT_PACKAGE = '@mfp-design-system/react';
 const THEME_EXPORT_PREFIX = './themes/';
 const STACKABLE_THEME = 'dark';
 const FORM_CONTROLS_PATTERN = /MFP_FORM_CONTROLS\s*=\s*\[([^\]]*)\]/;
@@ -206,6 +207,7 @@ function header({ elements, themes, formControlTags, angularFormControls }) {
         '- Style through `::part()` and the listed CSS custom properties, or by changing tokens. Shadow DOM blocks every other selector.',
         `- Give form controls a \`name\` inside a \`<form>\`: they are form-associated, so \`FormData\` and native validation include them. Form-associated tags: ${formControlTags.map((t) => code(`<${t}>`)).join(', ')}.`,
         `- In Angular, import the form-control wrappers from ${code(ANGULAR_PACKAGE)} (${[...angularFormControls.values()].sort().map(code).join(', ')}, or all of them as ${code('MFP_FORM_CONTROLS')}) and bind ${code('formControl')}, ${code('formControlName')} or ${code('ngModel')}. For the other tags, add ${code('CUSTOM_ELEMENTS_SCHEMA')} to the component.`,
+        `- In React, import the components from ${code(REACT_PACKAGE)} (${code('<MfpSwitch onChange={...} />')}): they set props as element properties and map each event to an ${code('on')} + PascalCase prop (${code('change')} → ${code('onChange')}, ${code('mfp-toggle')} → ${code('onMfpToggle')}).`,
         "- In Vue, set `compilerOptions.isCustomElement: (tag) => tag.startsWith('mfp-')`.",
         '',
         "Don't:",

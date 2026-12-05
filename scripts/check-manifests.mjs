@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const PACKAGES_DIR = join(__dirname, '..', 'packages');
 const MANIFEST_PATH = './dist/custom-elements.json';
-const NON_COMPONENT_PACKAGES = new Set(['all', 'angular', 'tokens']);
+const NON_COMPONENT_PACKAGES = new Set(['all', 'angular', 'react', 'tokens']);
 
 const TAG_PATTERN = /@customElement\(\s*['"`]([^'"`]+)['"`]/g;
 const EVENT_PATTERN = /new CustomEvent\(\s*['"`]([^'"`]+)['"`]/g;

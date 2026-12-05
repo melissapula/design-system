@@ -1,0 +1,19 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "types": ["mocha"],
+        /*
+         * Resolve workspace package names to each component's source entry,
+         * so typecheck succeeds without first building every component's
+         * dist/ directory (CI typechecks before it builds). Typecheck only:
+         * the build uses tsconfig.build.json, which resolves the built
+         * packages through node_modules.
+         */
+        "baseUrl": ".",
+        "paths": {
+            "@mfp-design-system/*": ["../*/src/index.ts"]
+        }
+    },
+    "include": ["src/**/*"]
+}
