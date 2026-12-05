@@ -1,5 +1,12 @@
 # @mfp-design-system/tooltip
 
+## 5.0.1
+
+### Patch Changes
+
+- 011de0a: Screen readers now announce the tooltip text. `aria-describedby` on the trigger used to point at the bubble inside the shadow root, which an IDREF cannot reach; it now points at a visually hidden element the tooltip inserts right after the trigger and keeps in step with `content`. The visible bubble is `aria-hidden`, and `::part(bubble)` is unchanged.
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+
 ## 5.0.0
 
 ### Patch Changes
