@@ -3,6 +3,11 @@
     "version": "5.0.0",
     "description": "Spinner / loading indicator web component for the mfp-design-system.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/spinner"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

@@ -3,6 +3,11 @@
     "version": "1.0.0",
     "description": "Custom date picker web component for the mfp-design-system, built with Lit. Native form-association, popover calendar, full keyboard nav.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/date-picker"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

@@ -3,6 +3,11 @@
     "version": "0.0.0",
     "description": "Progress bar web component (single and stacked) for the mfp-design-system, built with Lit.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/progress"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

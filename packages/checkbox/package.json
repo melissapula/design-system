@@ -3,6 +3,11 @@
     "version": "7.0.0",
     "description": "Checkbox web component for the mfp-design-system, built with Lit.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/checkbox"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

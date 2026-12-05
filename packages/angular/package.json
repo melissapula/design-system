@@ -3,6 +3,11 @@
     "version": "0.0.0",
     "description": "Angular wrappers for the mfp-design-system web components, with ControlValueAccessor support for Reactive and template-driven forms.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/angular"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

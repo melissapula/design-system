@@ -3,6 +3,11 @@
     "version": "7.0.0",
     "description": "Modal dialog web component for the mfp-design-system, built with Lit on top of the native <dialog>.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/modal"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

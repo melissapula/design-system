@@ -3,6 +3,11 @@
     "version": "5.0.0",
     "description": "Nav primitives: mfp-nav-bar, mfp-side-nav, mfp-nav-item. Slot-driven shells; bring your own router.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/nav"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [
