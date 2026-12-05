@@ -3,6 +3,11 @@
     "version": "5.0.0",
     "description": "Tabs (mfp-tabs / mfp-tab / mfp-tab-panel) for the mfp-design-system.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/tabs"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

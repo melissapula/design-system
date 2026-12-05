@@ -3,6 +3,11 @@
     "version": "6.0.0",
     "description": "Accordion (mfp-accordion + mfp-accordion-item) for disclosure UIs like FAQs and settings sections.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/accordion"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

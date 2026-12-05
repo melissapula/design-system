@@ -3,6 +3,11 @@
     "version": "5.0.0",
     "description": "Footer shell for app chrome. Default slot for content; brand variant for themed background.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/footer"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

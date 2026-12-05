@@ -3,6 +3,11 @@
     "version": "5.0.0",
     "description": "Stepper (mfp-stepper / mfp-step) for multi-step flows: onboarding, checkout, forms.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/stepper"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

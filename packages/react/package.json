@@ -3,6 +3,11 @@
     "version": "0.0.0",
     "description": "React wrappers for the mfp-design-system web components, generated from their Custom Elements Manifests: typed props and onX event props.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/react"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

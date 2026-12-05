@@ -3,6 +3,11 @@
     "version": "1.0.0",
     "description": "Layout primitives (container, row, col) and a spacing/flex utility sheet for the mfp-design-system.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/layout"
+    },
     "type": "module",
     "sideEffects": [
         "dist/index.js",

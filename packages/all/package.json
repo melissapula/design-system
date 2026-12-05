@@ -3,6 +3,11 @@
     "version": "5.0.0",
     "description": "Meta-package — depends on and re-exports every component. One install gets the whole design system.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/all"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [

@@ -3,6 +3,11 @@
     "version": "7.0.0",
     "description": "FormField wrapper providing label/hint/error around an arbitrary control.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/melissapula/design-system.git",
+        "directory": "packages/form-field"
+    },
     "type": "module",
     "sideEffects": true,
     "files": [
