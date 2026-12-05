@@ -17,6 +17,9 @@ export type FooterVariant = 'default' | 'brand' | 'dark';
  *
  *   <mfp-footer variant="brand">…</mfp-footer>
  *   <mfp-footer variant="dark">…</mfp-footer>
+ *
+ * @slot - The footer content.
+ * @csspart inner - The inner content wrapper.
  */
 @customElement('mfp-footer')
 export class MfpFooter extends LitElement {

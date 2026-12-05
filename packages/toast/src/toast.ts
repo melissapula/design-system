@@ -3,6 +3,11 @@ import { customElement, property } from 'lit/decorators.js';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 
+/**
+ * @fires {CustomEvent} dismiss - Fired when the toast is dismissed (close button or `duration` timer), just before it removes itself.
+ *
+ * @slot - The message, when `message` is not set.
+ */
 @customElement('mfp-toast')
 export class MfpToast extends LitElement {
     static override styles = css`

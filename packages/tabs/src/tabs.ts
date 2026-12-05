@@ -21,6 +21,11 @@ let tabsIdCounter = 0;
  *
  * Keyboard: arrow keys move between tabs (with wrap), Home/End jump to
  * first/last, Enter/Space activate. Selection follows focus.
+ *
+ * @fires {CustomEvent<{ value: string }>} change - Fired when the selected tab changes. `detail.value` is the selected tab's value.
+ *
+ * @slot tab - `<mfp-tab>` elements.
+ * @slot - `<mfp-tab-panel>` elements.
  */
 @customElement('mfp-tabs')
 export class MfpTabs extends LitElement {
@@ -155,6 +160,11 @@ export class MfpTabs extends LitElement {
     }
 }
 
+/**
+ * @fires {CustomEvent<{ value: string }>} mfp-tab-select - Internal: tells the parent `<mfp-tabs>` this tab was activated. Listen to `change` on `<mfp-tabs>` instead.
+ *
+ * @slot - The tab label.
+ */
 @customElement('mfp-tab')
 export class MfpTab extends LitElement {
     static override styles = css`
@@ -235,6 +245,9 @@ export class MfpTab extends LitElement {
     }
 }
 
+/**
+ * @slot - The panel content.
+ */
 @customElement('mfp-tab-panel')
 export class MfpTabPanel extends LitElement {
     static override styles = css`

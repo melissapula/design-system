@@ -13,6 +13,10 @@ export const SEGMENT_CHANGE_EVENT = 'mfp-progress-segment-change';
  * the parent sets `share` and the segment sizes itself to that fraction of the
  * track. It renders no content, so it never announces anything on its own; the
  * parent's group label and legend carry the values.
+ *
+ * @fires {Event} mfp-progress-segment-change - Internal: tells the parent `<mfp-progress>` this segment's value or label changed, so it can redraw.
+ *
+ * @cssprop --mfp-progress-segment-color - The segment's fill color. Set by the `color` property.
  */
 @customElement('mfp-progress-segment')
 export class MfpProgressSegment extends LitElement {
@@ -42,6 +46,9 @@ export class MfpProgressSegment extends LitElement {
             this.style.width = `${this.share * 100}%`;
         }
         if (changed.has('value') || changed.has('label')) {
+            // The analyzer can't resolve the constant's value, so this dispatch is
+            // documented by the @fires tag on the class instead.
+            /** @ignore */
             this.dispatchEvent(new Event(SEGMENT_CHANGE_EVENT, { bubbles: true }));
         }
     }

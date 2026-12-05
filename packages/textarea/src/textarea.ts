@@ -6,6 +6,16 @@ export type TextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
 
 let textareaIdCounter = 0;
 
+/**
+ * @fires {CustomEvent<{ value: string }>} input - Fired on every keystroke. `detail.value` is the current value.
+ * @fires {CustomEvent<{ value: string }>} change - Mirrors the native `change` event (fired when the value is committed, usually on blur). `detail.value` is the current value.
+ *
+ * @csspart label - The visible label.
+ * @csspart control - The wrapper around the textarea.
+ * @csspart textarea - The native `<textarea>`.
+ * @csspart error - The error message.
+ * @csspart hint - The hint text.
+ */
 @customElement('mfp-textarea')
 export class MfpTextarea extends LitElement {
     static formAssociated = true;

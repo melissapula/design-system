@@ -17,6 +17,16 @@ let selectIdCounter = 0;
  * Using the native control means full keyboard a11y, screen reader support,
  * and mobile-native pickers come for free. The visual chrome (border, focus
  * ring, chevron) is styled via shadow CSS using design tokens.
+ *
+ * @fires {CustomEvent<{ value: string }>} change - Fired when the user picks an option. `detail.value` is the new value.
+ *
+ * @slot - `<option>` elements.
+ * @csspart label - The visible label.
+ * @csspart control - The wrapper around the select and chevron.
+ * @csspart select - The native `<select>`.
+ * @csspart chevron - The dropdown icon.
+ * @csspart error - The error message.
+ * @csspart hint - The hint text.
  */
 @customElement('mfp-select')
 export class MfpSelect extends LitElement {

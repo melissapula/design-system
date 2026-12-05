@@ -3,6 +3,9 @@ import { customElement } from 'lit/decorators.js';
 
 export type ContainerSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
+/**
+ * @slot - The container content.
+ */
 @customElement('mfp-container')
 export class MfpContainer extends LitElement {
     static override styles = css`

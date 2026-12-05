@@ -5,6 +5,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 export type ButtonType = 'button' | 'submit' | 'reset';
 
+/**
+ * @slot - The button label.
+ * @csspart button - The native `<button>`.
+ */
 @customElement('mfp-button')
 export class MfpButton extends LitElement {
     static formAssociated = true;

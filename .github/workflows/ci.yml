@@ -46,6 +46,9 @@ jobs:
             - name: Build
               run: pnpm build
 
+            - name: Check manifests
+              run: pnpm check-manifests
+
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps
 

@@ -4,6 +4,15 @@ import { customElement, property } from 'lit/decorators.js';
 export type CardVariant = 'default' | 'flat' | 'elevated';
 export type CardPadding = 'compact' | 'default' | 'roomy' | 'none';
 
+/**
+ * @slot header - Content for the card header.
+ * @slot - The card body.
+ * @slot footer - Content for the card footer.
+ * @csspart surface - The card container.
+ * @csspart header - The header wrapper.
+ * @csspart body - The body wrapper.
+ * @csspart footer - The footer wrapper.
+ */
 @customElement('mfp-card')
 export class MfpCard extends LitElement {
     static override styles = css`

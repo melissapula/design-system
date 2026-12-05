@@ -25,6 +25,10 @@ export type StepStatus = 'pending' | 'current' | 'completed' | 'error';
  * If `clickable` is set, clicking any step fires a `step-click` event with
  * `detail.index` — the consumer decides whether to honor it (some flows
  * allow free navigation; onboarding usually doesn't).
+ *
+ * @fires {CustomEvent<{ index: number }>} step-click - Fired when a step is activated in a `clickable` stepper. `detail.index` is the step's zero-based index.
+ *
+ * @slot - `<mfp-step>` elements.
  */
 @customElement('mfp-stepper')
 export class MfpStepper extends LitElement {
@@ -120,6 +124,13 @@ export class MfpStepper extends LitElement {
  * state (index, status, orientation, clickable) is set by the parent during
  * the stepper's sync pass; consumers only need to provide `label` and
  * optional `description` / `error`.
+ *
+ * @fires {CustomEvent<{ index: number }>} mfp-step-activate - Internal: tells the parent `<mfp-stepper>` this step was activated. Listen to `step-click` on the stepper instead.
+ *
+ * @csspart circle - The step number or status icon.
+ * @csspart label - The step label.
+ * @csspart description - The step description.
+ * @csspart connector - The line to the next step.
  */
 @customElement('mfp-step')
 export class MfpStep extends LitElement {

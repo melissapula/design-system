@@ -4,6 +4,9 @@ import { customElement, property } from 'lit/decorators.js';
 export type BadgeVariant = 'neutral' | 'brand' | 'success' | 'warning' | 'error' | 'info';
 export type BadgeSize = 'sm' | 'md';
 
+/**
+ * @slot - The badge text.
+ */
 @customElement('mfp-badge')
 export class MfpBadge extends LitElement {
     static override styles = css`

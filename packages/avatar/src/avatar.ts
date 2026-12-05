@@ -12,6 +12,10 @@ function getInitials(name: string): string {
     return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
 }
 
+/**
+ * @csspart avatar - The circle holding the image or initials.
+ * @csspart status - The status indicator dot.
+ */
 @customElement('mfp-avatar')
 export class MfpAvatar extends LitElement {
     static override styles = css`

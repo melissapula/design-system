@@ -27,8 +27,9 @@
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
+    "customElements": "./dist/custom-elements.json",
     "scripts": {
-        "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+        "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs && cem analyze --config ../../custom-elements-manifest.config.mjs",
         "dev": "tsc -p tsconfig.build.json --watch",
         "clean": "rimraf dist",
         "lint": "eslint . --max-warnings=0",

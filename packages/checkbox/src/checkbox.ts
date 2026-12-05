@@ -3,6 +3,13 @@ import { customElement, property, query } from 'lit/decorators.js';
 
 let checkboxIdCounter = 0;
 
+/**
+ * @fires {CustomEvent<{ checked: boolean }>} change - Fired when the user toggles the checkbox. `detail.checked` is the new state.
+ *
+ * @slot - The checkbox label.
+ * @csspart box - The visual check box.
+ * @csspart label - The label wrapper.
+ */
 @customElement('mfp-checkbox')
 export class MfpCheckbox extends LitElement {
     static formAssociated = true;
