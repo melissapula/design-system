@@ -1,0 +1,822 @@
+# @mfp-design-system
+
+> Lit web components (custom elements) that work in any framework, themed by CSS custom properties from `@mfp-design-system/tokens`. Every tag starts with `mfp-`.
+
+This file is generated from each package's Custom Elements Manifest by `pnpm generate:llms`. Do not edit it by hand.
+
+## Install and import
+
+Install the tokens and the packages you use: `npm install @mfp-design-system/tokens @mfp-design-system/<package>`.
+
+In the app entry, import the token stylesheet once, then one color theme, then each component package. Importing a package registers its tags; never call `customElements.define` yourself.
+
+```ts
+import '@mfp-design-system/tokens/css';
+import '@mfp-design-system/tokens/themes/blue';
+import '@mfp-design-system/button';
+```
+
+Color themes: `blue`, `terracotta`, `orange`, `sand`, `navy`, `emerald`. `dark` stacks on top of a color theme: import it after the color theme.
+
+Component packages: `@mfp-design-system/accordion`, `@mfp-design-system/alert`, `@mfp-design-system/avatar`, `@mfp-design-system/badge`, `@mfp-design-system/button`, `@mfp-design-system/card`, `@mfp-design-system/checkbox`, `@mfp-design-system/date-picker`, `@mfp-design-system/divider`, `@mfp-design-system/footer`, `@mfp-design-system/form-field`, `@mfp-design-system/icon-button`, `@mfp-design-system/input`, `@mfp-design-system/layout`, `@mfp-design-system/modal`, `@mfp-design-system/nav`, `@mfp-design-system/progress`, `@mfp-design-system/radio`, `@mfp-design-system/select`, `@mfp-design-system/spinner`, `@mfp-design-system/stepper`, `@mfp-design-system/switch`, `@mfp-design-system/tabs`, `@mfp-design-system/textarea`, `@mfp-design-system/toast`, `@mfp-design-system/tooltip`.
+
+## Rules
+
+Do:
+
+- Put content into a named slot with the `slot` attribute on a direct child (`<span slot="header">`). Children without `slot` go to the default slot.
+- Set string, number and boolean options as attributes. Set other values (arrays, objects) as JavaScript properties.
+- Read the current value from the element (`el.value`, `el.checked`) or from `event.detail` as listed under each event. Never query the native control inside the shadow root.
+- Listen for the events listed under each element, on that element. They bubble and are composed, so a listener on an ancestor also works.
+- Style through `::part()` and the listed CSS custom properties, or by changing tokens. Shadow DOM blocks every other selector.
+- Give form controls a `name` inside a `<form>`: they are form-associated, so `FormData` and native validation include them. Form-associated tags: `<mfp-button>`, `<mfp-checkbox>`, `<mfp-date-picker>`, `<mfp-input>`, `<mfp-radio>`, `<mfp-radio-group>`, `<mfp-select>`, `<mfp-switch>`, `<mfp-textarea>`.
+- In Angular, import the form-control wrappers from `@mfp-design-system/angular` (`MfpCheckboxComponent`, `MfpDatePickerComponent`, `MfpInputComponent`, `MfpRadioComponent`, `MfpRadioGroupComponent`, `MfpSelectComponent`, `MfpSwitchComponent`, `MfpTextareaComponent`, or all of them as `MFP_FORM_CONTROLS`) and bind `formControl`, `formControlName` or `ngModel`. For the other tags, add `CUSTOM_ELEMENTS_SCHEMA` to the component.
+- In Vue, set `compilerOptions.isCustomElement: (tag) => tag.startsWith('mfp-')`.
+
+Don't:
+
+- Don't listen for events that aren't listed here. Some elements send internal events to their parent element; they aren't public API.
+- Don't style or script the shadow DOM's internals, and don't depend on its markup.
+
+## Elements
+
+### `<mfp-accordion>`
+
+Package: `@mfp-design-system/accordion`. Import: `import '@mfp-design-system/accordion';`
+
+`<mfp-accordion>` — wraps a list of `<mfp-accordion-item>` children. By default each item opens/closes independently. Pass `exclusive` to close siblings when one item opens (FAQ-style behavior).
+
+Attributes (each also settable as a property):
+- `exclusive` (`boolean`, default `false`)
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-accordion-item>` elements.
+
+### `<mfp-accordion-item>`
+
+Package: `@mfp-design-system/accordion`. Import: `import '@mfp-design-system/accordion';`
+
+`<mfp-accordion-item>` — a single disclosure section. Uses native `<details>` + `<summary>` under the hood, so keyboard support (Tab to focus the header, Enter/Space to toggle) and ARIA semantics come for free from the browser.
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `label` (`string`, default `''`)
+- `open` (`boolean`, default `false`)
+
+Events:
+- `mfp-toggle` (`CustomEvent<{ open: boolean }>`): Fired when the item opens or closes. `detail.open` is the new state.
+
+Slots:
+- default slot (no `slot` attribute): The panel content shown when open.
+- `header`: The clickable heading text.
+
+CSS parts (style with ::part(name)):
+- `chevron`: The open/closed indicator icon.
+- `content`: The panel content wrapper.
+- `summary`: The clickable header row.
+
+### `<mfp-alert>`
+
+Package: `@mfp-design-system/alert`. Import: `import '@mfp-design-system/alert';`
+
+Attributes (each also settable as a property):
+- `dismissible` (`boolean`, default `false`)
+- `heading` (`string`, default `''`)
+- `variant` (`'info' | 'success' | 'warning' | 'error'`, default `'info'`)
+
+Events:
+- `close` (`CustomEvent`): Fired when the dismiss button is clicked, just before the alert removes itself.
+
+Slots:
+- default slot (no `slot` attribute): The alert message.
+
+CSS parts (style with ::part(name)):
+- `close`: The dismiss button, when dismissible.
+- `icon`: The variant icon.
+- `message`: The message wrapper.
+- `title`: The heading text, when `heading` is set.
+
+### `<mfp-avatar>`
+
+Package: `@mfp-design-system/avatar`. Import: `import '@mfp-design-system/avatar';`
+
+Attributes (each also settable as a property):
+- `alt` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `shape` (`'circle' | 'square'`, default `'circle'`)
+- `size` (`'sm' | 'md' | 'lg' | 'xl'`, default `'md'`)
+- `src` (`string`, default `''`)
+- `status` (`'online' | 'busy' | 'away' | 'offline' | undefined`)
+
+CSS parts (style with ::part(name)):
+- `avatar`: The circle holding the image or initials.
+- `status`: The status indicator dot.
+
+### `<mfp-badge>`
+
+Package: `@mfp-design-system/badge`. Import: `import '@mfp-design-system/badge';`
+
+Attributes (each also settable as a property):
+- `outlined` (`boolean`, default `false`)
+- `size` (`'sm' | 'md'`, default `'sm'`)
+- `variant` (`'neutral' | 'brand' | 'success' | 'warning' | 'error' | 'info'`, default `'neutral'`)
+
+Slots:
+- default slot (no `slot` attribute): The badge text.
+
+### `<mfp-button>`
+
+Package: `@mfp-design-system/button`. Import: `import '@mfp-design-system/button';`
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `loading` (`boolean`, default `false`)
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+- `type` (`'button' | 'submit' | 'reset'`, default `'button'`)
+- `variant` (`'primary' | 'secondary' | 'danger' | 'ghost'`, default `'primary'`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`): The associated <form>, if any.
+
+Slots:
+- default slot (no `slot` attribute): The button label.
+
+CSS parts (style with ::part(name)):
+- `button`: The native `<button>`.
+
+### `<mfp-card>`
+
+Package: `@mfp-design-system/card`. Import: `import '@mfp-design-system/card';`
+
+Attributes (each also settable as a property):
+- `padding` (`'compact' | 'default' | 'roomy' | 'none'`, default `'default'`)
+- `variant` (`'default' | 'flat' | 'elevated'`, default `'default'`)
+
+Slots:
+- default slot (no `slot` attribute): The card body.
+- `footer`: Content for the card footer.
+- `header`: Content for the card header.
+
+CSS parts (style with ::part(name)):
+- `body`: The body wrapper.
+- `footer`: The footer wrapper.
+- `header`: The header wrapper.
+- `surface`: The card container.
+
+### `<mfp-checkbox>`
+
+Package: `@mfp-design-system/checkbox`. Import: `import '@mfp-design-system/checkbox';`
+
+Angular form control: `MfpCheckboxComponent` from `@mfp-design-system/angular`.
+
+Attributes (each also settable as a property):
+- `checked` (`boolean`, default `false`)
+- `disabled` (`boolean`, default `false`)
+- `indeterminate` (`boolean`, default `false`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `required` (`boolean`, default `false`)
+- `value` (`string`, default `'on'`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`)
+
+Methods:
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+- `change` (`CustomEvent<{ checked: boolean }>`): Fired when the user toggles the checkbox. `detail.checked` is the new state.
+
+Slots:
+- default slot (no `slot` attribute): The checkbox label.
+
+CSS parts (style with ::part(name)):
+- `box`: The visual check box.
+- `label`: The label wrapper.
+
+### `<mfp-col>`
+
+Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Bootstrap-style column intended to sit inside `<mfp-row>`. The 12-col grid is conceptual: spans use `flex-basis: span/12 * 100%`. With a sibling gap on the row, columns flex-shrink slightly to absorb it, which keeps the row fitting without overflow.
+
+Slots:
+- default slot (no `slot` attribute): The column content.
+
+### `<mfp-container>`
+
+Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Slots:
+- default slot (no `slot` attribute): The container content.
+
+### `<mfp-date-picker>`
+
+Package: `@mfp-design-system/date-picker`. Import: `import '@mfp-design-system/date-picker';`
+
+Angular form control: `MfpDatePickerComponent` from `@mfp-design-system/angular`.
+
+`<mfp-date-picker>` — a custom date picker. Renders a trigger button that opens a calendar popover below. Form-associated like the other input components: pair with `<form>` + `name=` and the selected date submits as an ISO `YYYY-MM-DD` string.
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `error` (`string`, default `''`)
+- `hint` (`string`, default `''`)
+- `label` (`string`, default `''`)
+- `locale` (`string`, default `''`): BCP-47 locale for month/weekday labels and the display format. Defaults to the browser/page locale.
+- `max` (`string`, default `''`): Latest selectable date as `YYYY-MM-DD`.
+- `min` (`string`, default `''`): Earliest selectable date as `YYYY-MM-DD`.
+- `name` (`string`, default `''`)
+- `placeholder` (`string`, default `'Select a date'`)
+- `required` (`boolean`, default `false`)
+- `value` (`string`, default `''`): Selected date as `YYYY-MM-DD`. Empty string when no selection.
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`): Associated `<form>`, if any.
+
+Methods:
+- `checkValidity(): boolean`
+- `hide(): void`: Close the calendar popover.
+- `reportValidity(): boolean`
+- `show(): void`: Open the calendar popover.
+
+Events:
+- `change` (`CustomEvent`)
+
+CSS parts (style with ::part(name)):
+- `error`: The error message.
+- `hint`: The hint text.
+- `label`: The visible label.
+- `popup`: The calendar popup.
+- `trigger`: The button that opens the calendar.
+
+### `<mfp-divider>`
+
+Package: `@mfp-design-system/divider`. Import: `import '@mfp-design-system/divider';`
+
+Attributes (each also settable as a property):
+- `label` (`string`, default `''`)
+- `orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`)
+
+CSS parts (style with ::part(name)):
+- `label`: The label text, when `label` is set.
+
+### `<mfp-footer>`
+
+Package: `@mfp-design-system/footer`. Import: `import '@mfp-design-system/footer';`
+
+`<mfp-footer>` — app footer shell. Slot-driven; consumers compose their own content (copyright, links, social, sitemap, etc.).
+
+Attributes (each also settable as a property):
+- `variant` (`'default' | 'brand' | 'dark'`, default `'default'`)
+
+Slots:
+- default slot (no `slot` attribute): The footer content.
+
+CSS parts (style with ::part(name)):
+- `inner`: The inner content wrapper.
+
+### `<mfp-form-field>`
+
+Package: `@mfp-design-system/form-field`. Import: `import '@mfp-design-system/form-field';`
+
+`<mfp-form-field>` — a labeled wrapper around an arbitrary control.
+
+Attributes (each also settable as a property):
+- `error` (`string`, default `''`)
+- `hint` (`string`, default `''`)
+- `label` (`string`, default `''`)
+- `orientation` (`'vertical' | 'horizontal'`, default `'vertical'`)
+- `required` (`boolean`, default `false`)
+
+Slots:
+- default slot (no `slot` attribute): The form control to label.
+
+CSS parts (style with ::part(name)):
+- `control`: The wrapper around the slotted control.
+- `error`: The error message.
+- `hint`: The hint text.
+- `label`: The visible label.
+
+### `<mfp-icon-button>`
+
+Package: `@mfp-design-system/icon-button`. Import: `import '@mfp-design-system/icon-button';`
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `label` (`string`, default `''`): REQUIRED for accessibility — icon-only buttons have no visible text, so an aria-label is essential for screen readers.
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+- `type` (`'button' | 'submit' | 'reset'`, default `'button'`)
+- `variant` (`'primary' | 'secondary' | 'danger' | 'ghost'`, default `'ghost'`)
+
+Slots:
+- default slot (no `slot` attribute): The icon.
+
+CSS parts (style with ::part(name)):
+- `button`: The native `<button>`.
+
+### `<mfp-input>`
+
+Package: `@mfp-design-system/input`. Import: `import '@mfp-design-system/input';`
+
+Angular form control: `MfpInputComponent` from `@mfp-design-system/angular`.
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `error` (`string`, default `''`)
+- `hint` (`string`, default `''`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `placeholder` (`string`, default `''`)
+- `readonly` (`boolean`, default `false`)
+- `required` (`boolean`, default `false`)
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+- `type` (`'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'url'`, default `'text'`)
+- `value` (`string`, default `''`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`): The associated <form>, if any.
+
+Methods:
+- `checkValidity(): boolean`: Run native HTML validation. Mirrors HTMLInputElement.checkValidity().
+- `reportValidity(): boolean`: Run validation and show validity UI.
+
+Events:
+- `change` (`CustomEvent<{ value: string }>`): Mirrors the native `change` event (fired when the value is committed, usually on blur). `detail.value` is the current value.
+- `input` (`CustomEvent<{ value: string }>`): Fired on every keystroke. `detail.value` is the current value.
+
+Slots:
+- `prefix`: Content before the input, such as an icon.
+- `suffix`: Content after the input, such as an icon.
+
+CSS parts (style with ::part(name)):
+- `control`: The wrapper around the input and its prefix and suffix.
+- `error`: The error message.
+- `hint`: The hint text.
+- `input`: The native `<input>`.
+- `label`: The visible label.
+
+### `<mfp-modal>`
+
+Package: `@mfp-design-system/modal`. Import: `import '@mfp-design-system/modal';`
+
+`<mfp-modal>` — a modal dialog built on the native `<dialog>` element.
+
+Attributes (each also settable as a property):
+- `dismissible` (`boolean`, default `true`): If false, clicking the backdrop will not close the modal. Default: true.
+- `no-close-button` (`boolean`, default `false`): If true, hides the built-in × close button in the header. Default: false. Property: `noCloseButton`.
+- `open` (`boolean`, default `false`)
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+
+Methods:
+- `close(): void`: Close the modal. Fires the `close` event.
+- `show(): void`: Open the modal.
+
+Events:
+- `cancel` (`CustomEvent`): Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open.
+- `close` (`CustomEvent`): Fired after the dialog closes, however it was closed.
+
+Slots:
+- default slot (no `slot` attribute): The dialog body.
+- `footer`: Actions, such as buttons.
+- `header`: The dialog heading.
+
+CSS parts (style with ::part(name)):
+- `body`: The body wrapper.
+- `dialog`: The native `<dialog>`.
+- `footer`: The footer wrapper.
+- `header`: The header wrapper.
+
+### `<mfp-nav-bar>`
+
+Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
+
+`<mfp-nav-bar>` — horizontal top navigation. Three slots:
+
+Attributes (each also settable as a property):
+- `breakpoint` (`number`, default `768`): Width (px) below which the bar collapses into a hamburger-toggleable dropdown. Set to 0 to disable responsive collapse entirely.
+- `menu-open` (`boolean`, default `false`): Whether the collapsed dropdown menu is open. No effect above the breakpoint. Reflected for CSS / test hooks. Property: `menuOpen`.
+- `sticky` (`boolean`, default `false`)
+- `variant` (`'default' | 'brand'`, default `'default'`)
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-nav-item>` links.
+- `actions`: Controls at the end of the bar, such as a button.
+- `brand`: The logo or site name.
+
+CSS parts (style with ::part(name)):
+- `menu`: The collapsible menu holding the items and actions.
+- `menu-toggle`: The mobile menu button.
+
+CSS custom properties:
+- `--mfp-nav-item-active-bg`: Background of the current item.
+- `--mfp-nav-item-active-fg`: Text color of the current item.
+- `--mfp-nav-item-fg`: Item text color. Set here to restyle every item in the bar.
+- `--mfp-nav-item-fg-strong`: Item text color on hover.
+- `--mfp-nav-item-hover-bg`: Item background on hover.
+
+### `<mfp-nav-item>`
+
+Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
+
+`<mfp-nav-item>` — a single nav entry. Works inside both `<mfp-nav-bar>` and `<mfp-side-nav>`; the parent sets `orientation` on the item so its styling adapts. Renders an `<a>` if `href` is set, otherwise a `<button>` — consumers can listen for `click` events for SPA navigation.
+
+Attributes (each also settable as a property):
+- `active` (`boolean`, default `false`)
+- `disabled` (`boolean`, default `false`)
+- `href` (`string`, default `''`)
+- `orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`)
+
+Slots:
+- default slot (no `slot` attribute): The link label.
+- `icon`: An icon before the label.
+
+CSS parts (style with ::part(name)):
+- `link`: The link or button element.
+
+CSS custom properties:
+- `--mfp-nav-item-active-bg`: Background when current.
+- `--mfp-nav-item-active-fg`: Text color when current.
+- `--mfp-nav-item-fg`: Text color. Usually inherited from the parent nav.
+- `--mfp-nav-item-fg-strong`: Text color on hover.
+- `--mfp-nav-item-hover-bg`: Background on hover.
+
+### `<mfp-progress>`
+
+Package: `@mfp-design-system/progress`. Import: `import '@mfp-design-system/progress';`
+
+A progress bar. With no children it renders a native <progress>. With <mfp-progress-segment> children it draws them side by side in one track (a stacked bar) inside a labelled group, since no native element covers that.
+
+Attributes (each also settable as a property):
+- `label` (`string`, default `''`): Accessible name: the native <progress>'s aria-label, or the stacked group's summary.
+- `max` (default `DEFAULT_MAX`)
+- `show-value` (`boolean`, default `false`) Property: `showValue`.
+- `size` (`'sm' | 'md'`, default `'md'`)
+- `value` (`number`, default `0`)
+- `variant` (`'brand' | 'success' | 'warning' | 'error' | 'info'`, default `'brand'`)
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-progress-segment>` elements, for a stacked bar.
+- `legend`: A legend for a stacked bar.
+
+CSS parts (style with ::part(name)):
+- `progress`: The native `<progress>` used for a single value.
+- `track`: The track holding the segments of a stacked bar.
+- `value`: The value text.
+
+### `<mfp-progress-segment>`
+
+Package: `@mfp-design-system/progress`. Import: `import '@mfp-design-system/progress';`
+
+One slice of a stacked <mfp-progress>. The element itself is the drawn bar: the parent sets `share` and the segment sizes itself to that fraction of the track. It renders no content, so it never announces anything on its own; the parent's group label and legend carry the values.
+
+Attributes (each also settable as a property):
+- `color` (`string`, default `''`): Any CSS color, including a token such as `var(--color-dataviz-1)`.
+- `label` (`string`, default `''`)
+- `value` (`number`, default `0`)
+
+Properties (JavaScript only):
+- `share` (`number`, default `0`): Fraction of the track (0-1) this segment fills. Set by the parent <mfp-progress>.
+
+CSS custom properties:
+- `--mfp-progress-segment-color`: The segment's fill color. Set by the `color` property.
+
+### `<mfp-radio>`
+
+Package: `@mfp-design-system/radio`. Import: `import '@mfp-design-system/radio';`
+
+Angular form control: `MfpRadioComponent` from `@mfp-design-system/angular`.
+
+`<mfp-radio>` — a single radio button. To get single-select behavior across a group, give multiple radios the same `name` attribute (native form semantics) and wrap them in a `<fieldset>` with a `<legend>` for accessibility. Browsers handle the mutual exclusion.
+
+Attributes (each also settable as a property):
+- `checked` (`boolean`, default `false`)
+- `disabled` (`boolean`, default `false`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `required` (`boolean`, default `false`)
+- `value` (`string`, default `'on'`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`)
+
+Methods:
+- `checkValidity(): boolean`
+- `focus(options: FocusOptions)`: Move focus to the native radio inside the shadow root.
+
+Events:
+- `change` (`CustomEvent<{ checked: boolean; value: string }>`): Fired when the user selects this radio outside a group. `detail.value` is its value.
+
+Slots:
+- default slot (no `slot` attribute): The radio label.
+
+CSS parts (style with ::part(name)):
+- `label`: The label wrapper.
+- `ring`: The visual radio circle.
+
+### `<mfp-radio-group>`
+
+Package: `@mfp-design-system/radio`. Import: `import '@mfp-design-system/radio';`
+
+Angular form control: `MfpRadioGroupComponent` from `@mfp-design-system/angular`.
+
+`<mfp-radio-group>` — groups `<mfp-radio>` elements into one accessible radio group with a single Tab stop. The group owns the selection: set `value` on the group, not `checked` on the radios.
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `required` (`boolean`, default `false`)
+- `value` (`string`, default `''`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`)
+
+Methods:
+- `checkValidity(): boolean`
+
+Events:
+- `change` (`CustomEvent<{ value: string }>`): Fired when the user checks a different radio. `detail.value` is the group's new value.
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-radio>` elements.
+
+CSS parts (style with ::part(name)):
+- `label`: The group label.
+
+### `<mfp-row>`
+
+Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-col>` elements.
+
+### `<mfp-select>`
+
+Package: `@mfp-design-system/select`. Import: `import '@mfp-design-system/select';`
+
+Angular form control: `MfpSelectComponent` from `@mfp-design-system/angular`.
+
+`<mfp-select>` wraps a native `<select>` element. Children projected into the default slot are forwarded into the real select — usage:
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `error` (`string`, default `''`)
+- `hint` (`string`, default `''`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `placeholder` (`string`, default `''`)
+- `required` (`boolean`, default `false`)
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+- `value` (`string`, default `''`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`): The associated <form>, if any.
+
+Methods:
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+- `change` (`CustomEvent<{ value: string }>`): Fired when the user picks an option. `detail.value` is the new value.
+
+Slots:
+- default slot (no `slot` attribute): `<option>` elements.
+
+CSS parts (style with ::part(name)):
+- `chevron`: The dropdown icon.
+- `control`: The wrapper around the select and chevron.
+- `error`: The error message.
+- `hint`: The hint text.
+- `label`: The visible label.
+- `select`: The native `<select>`.
+
+### `<mfp-side-nav>`
+
+Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
+
+`<mfp-side-nav>` — vertical side navigation. Default slot accepts `<mfp-nav-item>` children (or any other content). Use the `header` and `footer` slots for sticky sections.
+
+Attributes (each also settable as a property):
+- `variant` (`'default' | 'brand'`, default `'default'`)
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-nav-item>` links.
+- `footer`: Content below the items.
+- `header`: Content above the items.
+
+CSS parts (style with ::part(name)):
+- `footer`: The footer wrapper.
+- `header`: The header wrapper.
+
+CSS custom properties:
+- `--mfp-nav-item-active-bg`: Background of the current item.
+- `--mfp-nav-item-active-fg`: Text color of the current item.
+- `--mfp-nav-item-fg`: Item text color. Set here to restyle every item in the side nav.
+- `--mfp-nav-item-fg-strong`: Item text color on hover.
+- `--mfp-nav-item-hover-bg`: Item background on hover.
+
+### `<mfp-spinner>`
+
+Package: `@mfp-design-system/spinner`. Import: `import '@mfp-design-system/spinner';`
+
+Attributes (each also settable as a property):
+- `label` (`string`, default `'Loading'`)
+- `size` (`'sm' | 'md' | 'lg' | 'xl'`, default `'md'`)
+
+### `<mfp-step>`
+
+Package: `@mfp-design-system/stepper`. Import: `import '@mfp-design-system/stepper';`
+
+`<mfp-step>` — a single step rendered inside `<mfp-stepper>`. Most of its state (index, status, orientation, clickable) is set by the parent during the stepper's sync pass; consumers only need to provide `label` and optional `description` / `error`.
+
+Attributes (each also settable as a property):
+- `clickable` (`boolean`, default `false`)
+- `description` (`string`, default `''`)
+- `error` (`boolean`, default `false`)
+- `index` (`number`, default `-1`)
+- `label` (`string`, default `''`)
+- `orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`)
+- `status` (`'pending' | 'current' | 'completed' | 'error'`, default `'pending'`)
+- `total` (`number`, default `0`)
+
+CSS parts (style with ::part(name)):
+- `circle`: The step number or status icon.
+- `connector`: The line to the next step.
+- `description`: The step description.
+- `label`: The step label.
+
+### `<mfp-stepper>`
+
+Package: `@mfp-design-system/stepper`. Import: `import '@mfp-design-system/stepper';`
+
+`<mfp-stepper>` — orchestrates a list of `<mfp-step>` children for multi-step flows (onboarding, checkout, multi-page forms, lesson progress).
+
+Attributes (each also settable as a property):
+- `clickable` (`boolean`, default `false`)
+- `current` (`number`, default `0`)
+- `orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`)
+
+Events:
+- `step-click` (`CustomEvent<{ index: number }>`): Fired when a step is activated in a `clickable` stepper. `detail.index` is the step's zero-based index.
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-step>` elements.
+
+### `<mfp-switch>`
+
+Package: `@mfp-design-system/switch`. Import: `import '@mfp-design-system/switch';`
+
+Angular form control: `MfpSwitchComponent` from `@mfp-design-system/angular`.
+
+Attributes (each also settable as a property):
+- `checked` (`boolean`, default `false`)
+- `disabled` (`boolean`, default `false`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `required` (`boolean`, default `false`)
+- `value` (`string`, default `'on'`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`)
+
+Methods:
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+- `change` (`CustomEvent<{ checked: boolean }>`): Fired when the user toggles the switch. `detail.checked` is the new state.
+
+Slots:
+- default slot (no `slot` attribute): The switch label.
+
+CSS parts (style with ::part(name)):
+- `label`: The label wrapper.
+- `thumb`: The sliding thumb.
+- `track`: The switch track.
+
+### `<mfp-tab>`
+
+Package: `@mfp-design-system/tabs`. Import: `import '@mfp-design-system/tabs';`
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `selected` (`boolean`, default `false`)
+- `value` (`string`, default `''`)
+
+Slots:
+- default slot (no `slot` attribute): The tab label.
+
+### `<mfp-tab-panel>`
+
+Package: `@mfp-design-system/tabs`. Import: `import '@mfp-design-system/tabs';`
+
+Attributes (each also settable as a property):
+- `value` (`string`, default `''`)
+
+Slots:
+- default slot (no `slot` attribute): The panel content.
+
+### `<mfp-tabs>`
+
+Package: `@mfp-design-system/tabs`. Import: `import '@mfp-design-system/tabs';`
+
+`<mfp-tabs>` — orchestrates a list of `<mfp-tab>` triggers and matching `<mfp-tab-panel>` panels. Usage:
+
+Attributes (each also settable as a property):
+- `value` (`string`, default `''`)
+
+Events:
+- `change` (`CustomEvent<{ value: string }>`): Fired when the selected tab changes. `detail.value` is the selected tab's value.
+
+Slots:
+- default slot (no `slot` attribute): `<mfp-tab-panel>` elements.
+- `tab`: `<mfp-tab>` elements.
+
+### `<mfp-textarea>`
+
+Package: `@mfp-design-system/textarea`. Import: `import '@mfp-design-system/textarea';`
+
+Angular form control: `MfpTextareaComponent` from `@mfp-design-system/angular`.
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `error` (`string`, default `''`)
+- `hint` (`string`, default `''`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `placeholder` (`string`, default `''`)
+- `readonly` (`boolean`, default `false`)
+- `required` (`boolean`, default `false`)
+- `resize` (`'none' | 'vertical' | 'horizontal' | 'both'`, default `'vertical'`)
+- `rows` (`number`, default `4`)
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+- `value` (`string`, default `''`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`)
+
+Methods:
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+- `change` (`CustomEvent<{ value: string }>`): Mirrors the native `change` event (fired when the value is committed, usually on blur). `detail.value` is the current value.
+- `input` (`CustomEvent<{ value: string }>`): Fired on every keystroke. `detail.value` is the current value.
+
+CSS parts (style with ::part(name)):
+- `control`: The wrapper around the textarea.
+- `error`: The error message.
+- `hint`: The hint text.
+- `label`: The visible label.
+- `textarea`: The native `<textarea>`.
+
+### `<mfp-toast>`
+
+Package: `@mfp-design-system/toast`. Import: `import '@mfp-design-system/toast';`
+
+Attributes (each also settable as a property):
+- `duration` (`number`, default `4000`)
+- `message` (`string`, default `''`)
+- `variant` (`'info' | 'success' | 'warning' | 'error'`, default `'info'`)
+
+Events:
+- `dismiss` (`CustomEvent`): Fired when the toast is dismissed (close button or `duration` timer), just before it removes itself.
+
+Slots:
+- default slot (no `slot` attribute): The message, when `message` is not set.
+
+### `<mfp-tooltip>`
+
+Package: `@mfp-design-system/tooltip`. Import: `import '@mfp-design-system/tooltip';`
+
+`<mfp-tooltip>` — a tooltip anchored to its slotted child. Wrap any element:
+
+Attributes (each also settable as a property):
+- `content` (`string`, default `''`)
+- `max-width` (`string | number`, default `'240px'`): Max width of the tooltip bubble. Accepts a number (becomes px) or a string with any CSS length unit (rem, em, %, ch, etc.). Default 240px. Property: `maxWidth`.
+- `min-width` (`string | number`, default `'80px'`): Min width of the tooltip bubble. Prevents short labels (e.g. "Save") from rendering as a tiny pill. Accepts number (px) or any CSS length. Default 80px; pass 0 to remove the constraint. Property: `minWidth`.
+- `placement` (`'top' | 'bottom' | 'left' | 'right'`, default `'top'`)
+
+Slots:
+- default slot (no `slot` attribute): The trigger element the tooltip describes.
+
+CSS parts (style with ::part(name)):
+- `bubble`: The tooltip bubble.
+
+## Functions
+
+### `showToast()`
+
+Package: `@mfp-design-system/toast`. Import: `import { showToast } from '@mfp-design-system/toast';`
+
+`showToast(options: ToastOptions): MfpToast`
+
+Show a toast notification.
+
+  showToast({ message: 'Saved!', variant: 'success' });
+  showToast({ message: 'Connection lost.', variant: 'error', duration: 8000 });
+
+Returns the created `<mfp-toast>` element so callers can dismiss it
+imperatively by calling `.remove()`.

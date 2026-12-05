@@ -6,6 +6,8 @@ A Lit-based design system, published to npm under the **`@mfp-design-system`** s
 
 Live Storybook: built from this repo's `apps/storybook/` workspace — run `pnpm storybook` or browse the published `storybook-static` output.
 
+For coding agents: [`llms.txt`](./llms.txt) lists every element's attributes, events, slots and parts, plus usage rules. It's generated from the Custom Elements Manifests by `pnpm generate:llms`; CI fails if it's stale.
+
 ## What's inside
 
 ### Tokens
@@ -133,6 +135,7 @@ pnpm storybook     # http://localhost:6006
 | `pnpm format:check`    | CI-style format check                                                      |
 | `pnpm typecheck`       | TypeScript check on every package                                          |
 | `pnpm test`            | Web Test Runner across all packages (Chromium via Playwright)              |
+| `pnpm generate:llms`   | Regenerate `llms.txt` from the built Custom Elements Manifests             |
 | `pnpm storybook`       | Run Storybook locally                                                      |
 | `pnpm build-storybook` | Build static Storybook output                                              |
 | `pnpm changeset`       | Create a new changeset                                                     |
