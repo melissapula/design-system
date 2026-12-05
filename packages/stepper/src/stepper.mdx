@@ -1,0 +1,38 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as StepperStories from './stepper.stories';
+
+<Meta of={StepperStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+A stepper shows progress through a flow. Steps are focusable only when the stepper is `clickable`.
+
+| Key               | Action                                                                            |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `Tab`             | In a `clickable` stepper, moves through the steps in order. Otherwise skips them. |
+| `Enter` / `Space` | Activates the focused step: fires `step-click` with `detail.index`.               |
+
+The keyboard tests cover each row above in Chromium, Firefox and WebKit.
+
+### Roles and states
+
+- `<mfp-stepper>` is `role="list"`; each `<mfp-step>` is `role="listitem"`.
+- The current step has `aria-current="step"`.
+- Each step's `aria-label` includes its status: "completed", "in progress" or "error".
+- In a `clickable` stepper, each step is `role="button"` with `tabindex="0"`.
+- The status icons are `aria-hidden="true"`; the label carries the status instead.
+
+### Screen reader notes
+
+- The stepper is announced as a list with its number of steps; each step reads its title and status, and the current one is announced as the current step.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines, horizontal and vertical.
+
+<Stories />

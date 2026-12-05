@@ -1,0 +1,36 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as SelectStories from './select.stories';
+
+<Meta of={SelectStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+`<mfp-select>` wraps a native `<select>`, so every key comes from the browser and the operating system.
+
+| Key                                                         | Action                                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------- |
+| `Tab`                                                       | Moves focus to the native select.                                     |
+| Arrow keys, type-ahead, `Enter` / `Space` / `Alt+ArrowDown` | Native: open the list and change the option, as the platform defines. |
+
+The keyboard test covers `Tab` reaching a labelled select in Chromium, Firefox and WebKit. The native keys aren't re-tested.
+
+### Roles and states
+
+- The `label` renders as a `<label for>` pointing at the native select, so the select is named by it.
+- The hint or error is linked with `aria-describedby`. The error renders with `role="alert"` and sets `aria-invalid="true"`.
+- The required asterisk is `aria-hidden="true"`; `required` sets the native `required` state.
+
+### Screen reader notes
+
+- The select is announced with its label, its current option and its hint or error.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
+
+<Stories />

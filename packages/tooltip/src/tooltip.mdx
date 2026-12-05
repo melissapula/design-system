@@ -1,0 +1,39 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as TooltipStories from './tooltip.stories';
+
+<Meta of={TooltipStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+Follows the Tooltip pattern: the tooltip appears on hover and on keyboard focus, and never takes focus itself.
+
+| Key / event            | Action                                         |
+| ---------------------- | ---------------------------------------------- |
+| `Tab` onto the trigger | Shows the tooltip.                             |
+| `Escape`               | Hides the tooltip. Focus stays on the trigger. |
+| `Tab` away             | Hides the tooltip.                             |
+| Mouse enter / leave    | Shows and hides the tooltip.                   |
+
+The keyboard tests cover each row above in Chromium, Firefox and WebKit.
+
+The trigger must be focusable on its own, such as a `<button>`, `<a href>` or `<mfp-icon-button>`. The tooltip doesn't add a `tabindex`.
+
+### Roles and states
+
+- The trigger (the first slotted child) gets `aria-describedby` pointing at a visually hidden element placed right after it in the light DOM, which holds the tooltip text. Keeping the description in the same tree as the trigger makes the reference resolve in every engine.
+- The visible bubble has `role="tooltip"` and `aria-hidden="true"`, so the text isn't read twice.
+
+### Screen reader notes
+
+- When the trigger is focused, screen readers read its name and then the tooltip text as its description.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
+
+<Stories />

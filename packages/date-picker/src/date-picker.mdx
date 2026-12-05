@@ -1,0 +1,44 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as DatePickerStories from './date-picker.stories';
+
+<Meta of={DatePickerStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+Follows the WAI-ARIA Authoring Practices Date Picker Dialog example.
+
+| Key                               | Action                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `Tab`                             | Moves focus to the trigger button.                                                     |
+| `Enter` (on the trigger)          | Opens the calendar with focus on the selected day.                                     |
+| `ArrowLeft` / `ArrowRight`        | Moves the focused day back or forward one day, crossing into the next month.           |
+| `ArrowUp` / `ArrowDown`           | Moves the focused day back or forward one week.                                        |
+| `PageUp` / `PageDown`             | Moves the focused day back or forward one month.                                       |
+| `Shift+PageUp` / `Shift+PageDown` | Moves the focused day back or forward one year.                                        |
+| `Home` / `End`                    | Moves to the first or last day of the week.                                            |
+| `Enter` / `Space` (on a day)      | Selects the day, fires `change`, closes the calendar and returns focus to the trigger. |
+| `Escape`                          | Closes the calendar without changing the value and returns focus to the trigger.       |
+
+The keyboard tests cover every row except `Shift+PageUp`/`Shift+PageDown` and `Space` on a day, in Chromium, Firefox and WebKit. `Space` runs the same code path as `Enter`.
+
+### Roles and states
+
+- The trigger is a `<button>` with `aria-haspopup="dialog"`, `aria-expanded` and `aria-invalid`.
+- The calendar is `role="dialog"` with `aria-label="Choose date"`. The previous and next month buttons are labelled, and the month heading is an `aria-live="polite"` region.
+- Days sit in `role="grid"`, one `role="row"` per week, each day a `role="gridcell"` button with the full date as its `aria-label`, `aria-selected`, and a roving `tabindex` (`0` on the focused day).
+- An error message renders with `role="alert"`.
+
+### Screen reader notes
+
+- Each day is announced by its full date, not just the number, and the month name is announced when it changes.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines, open and closed.
+
+<Stories />

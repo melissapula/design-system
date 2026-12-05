@@ -5,7 +5,6 @@ import './tabs.js';
 const meta: Meta = {
     title: 'Components/Tabs',
     component: 'mfp-tabs',
-    tags: ['autodocs'],
 };
 
 export default meta;

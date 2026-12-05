@@ -1,0 +1,41 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as RadioStories from './radio.stories';
+
+<Meta of={RadioStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+Wrap radios in `<mfp-radio-group>` for the Radio Group pattern: one Tab stop, Arrow keys to choose. Standalone `<mfp-radio name>` elements still work, but each sits in its own shadow root, so the browser can't group them: every radio is its own Tab stop and Arrow keys don't move between them.
+
+### In `<mfp-radio-group>`
+
+| Key                        | Action                                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `Tab`                      | Moves focus into the group, onto the checked radio, or the first radio if none is checked. The next `Tab` leaves the group. |
+| `ArrowDown` / `ArrowRight` | Moves focus to the next radio and checks it. Skips disabled radios and wraps.                                               |
+| `ArrowUp` / `ArrowLeft`    | Moves focus to the previous radio and checks it. Skips disabled radios and wraps.                                           |
+| `Home` / `End`             | Moves focus to the first or last enabled radio and checks it.                                                               |
+| `Space`                    | Checks the focused radio when none is checked.                                                                              |
+
+Each Arrow key fires one `change` with `detail.value`. A disabled group is skipped by `Tab`. The keyboard tests cover each row above in Chromium, Firefox and WebKit.
+
+### Roles and states
+
+- `<mfp-radio-group>` renders `role="radiogroup"` named by its `label` (`aria-labelledby`), with `aria-required` and `aria-disabled`.
+- Each radio is a native `<input type="radio">` named by its label. Inside a group it also gets `aria-posinset` and `aria-setsize`, because each one sits alone in its own shadow root and would otherwise be announced as "1 of 1".
+- The group, not the radios, submits the value to the form, and reports `valueMissing` when `required` and empty.
+
+### Screen reader notes
+
+- Entering the group announces the group's label, then the radio's label, its checked state and its position, such as "2 of 3".
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
+
+<Stories />

@@ -1,5 +1,28 @@
 import type { Preview } from '@storybook/web-components';
+import { setCustomElementsManifest } from '@storybook/web-components';
 import '@mfp-design-system/tokens/css';
+
+/**
+ * Args tables and docs come from the components' Custom Elements Manifests.
+ * `pnpm merge-manifest` (run by this app's dev and build scripts) merges
+ * every package's dist/custom-elements.json into the file below, and fails
+ * if `pnpm build` hasn't written them yet.
+ *
+ * Loaded through import.meta.glob rather than a static import so typecheck,
+ * which runs before the build in CI, doesn't need the generated file.
+ */
+const MANIFEST_PATH = './custom-elements.generated.json';
+const manifestModules = import.meta.glob<object>('./custom-elements.generated.json', {
+    eager: true,
+    import: 'default',
+});
+const customElementsManifest = manifestModules[MANIFEST_PATH];
+if (!customElementsManifest) {
+    throw new Error(
+        `${MANIFEST_PATH} is missing. Run \`pnpm build\` at the repository root, then start Storybook with \`pnpm storybook\`.`,
+    );
+}
+setCustomElementsManifest(customElementsManifest);
 
 /**
  * Theme stylesheets injected once at startup, scoped to `[data-theme="X"]`

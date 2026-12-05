@@ -1,0 +1,38 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as AccordionStories from './accordion.stories';
+
+<Meta of={AccordionStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+Each `<mfp-accordion-item>` is a native `<details>` and `<summary>`, which covers the required keys of the Accordion pattern.
+
+| Key               | Action                                 |
+| ----------------- | -------------------------------------- |
+| `Tab`             | Moves focus to the next item's header. |
+| `Enter` / `Space` | Opens or closes the focused item.      |
+
+The keyboard tests cover each row above in Chromium, Firefox and WebKit.
+
+Arrow keys between headers aren't implemented; the Authoring Practices pattern marks them optional.
+
+### Roles and states
+
+- The browser exposes each `<summary>` as an expandable control with its expanded state, so there is no `aria-expanded` attribute to set. `open` is reflected on `<mfp-accordion-item>`.
+- A disabled item's header gets `aria-disabled="true"`.
+- The chevron icon is `aria-hidden="true"`.
+
+### Screen reader notes
+
+- Each header is announced with its label and whether it's expanded or collapsed.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
+
+<Stories />

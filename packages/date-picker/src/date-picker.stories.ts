@@ -19,7 +19,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/DatePicker',
     component: 'mfp-date-picker',
-    tags: ['autodocs'],
     argTypes: {
         label: { control: 'text' },
         placeholder: { control: 'text' },
