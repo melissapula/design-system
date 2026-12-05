@@ -1,5 +1,12 @@
 # @mfp-design-system/toast
 
+## 5.0.1
+
+### Patch Changes
+
+- 011de0a: Success and warning toasts use dark text: white text on their green and amber backgrounds was below 4.5:1 contrast, in both the light and dark themes.
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+
 ## 5.0.0
 
 ### Patch Changes

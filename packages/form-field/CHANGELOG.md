@@ -1,5 +1,12 @@
 # @mfp-design-system/form-field
 
+## 7.0.1
+
+### Patch Changes
+
+- 011de0a: A slotted `<input>`, `<select>` or `<textarea>` now gets the field label as its accessible name. The visible `<label for>` lives in the shadow root and cannot name a control in the light DOM. A control that already has `aria-label` or `aria-labelledby` is left alone.
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+
 ## 7.0.0
 
 ### Patch Changes

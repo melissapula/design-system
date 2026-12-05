@@ -1,5 +1,15 @@
 # @mfp-design-system/radio
 
+## 5.1.0
+
+### Minor Changes
+
+- 4b73ead: Add `<mfp-radio-group>`: an accessible radio group with one Tab stop, arrow-key movement that checks the next enabled radio (with wrap, Home/End), `aria-posinset`/`aria-setsize` on each radio, and form association under the group's `name`. Standalone `<mfp-radio>` is unchanged. `<mfp-radio>` now forwards `focus()` to its native radio.
+
+### Patch Changes
+
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+
 ## 5.0.0
 
 ### Patch Changes

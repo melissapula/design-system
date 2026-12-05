@@ -1,5 +1,11 @@
 # @mfp-design-system/button
 
+## 7.0.1
+
+### Patch Changes
+
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+
 ## 7.0.0
 
 ### Patch Changes
