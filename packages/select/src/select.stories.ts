@@ -17,7 +17,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/Select',
     component: 'mfp-select',
-    tags: ['autodocs'],
     argTypes: {
         label: { control: 'text' },
         size: { control: 'select', options: ['sm', 'md', 'lg'] },

@@ -12,7 +12,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/Radio',
     component: 'mfp-radio',
-    tags: ['autodocs'],
     args: { label: 'Email', checked: false, disabled: false },
     render: (args) => html`
         <mfp-radio

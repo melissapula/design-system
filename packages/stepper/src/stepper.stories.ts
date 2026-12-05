@@ -99,7 +99,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/Stepper',
     component: 'mfp-stepper',
-    tags: ['autodocs'],
     argTypes: {
         current: { control: { type: 'number', min: 0, max: 3 } },
         orientation: { control: 'select', options: ['horizontal', 'vertical'] },

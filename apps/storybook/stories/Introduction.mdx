@@ -99,7 +99,7 @@ import '@mfp-design-system/button';
         isCustomElement: (tag) => tag.startsWith('mfp-');
     }
     ```
-- **Angular** — add `CUSTOM_ELEMENTS_SCHEMA` to any module/standalone component that uses `<mfp-*>` tags
+- **Angular** — import the form-control components from `@mfp-design-system/angular` (`MFP_FORM_CONTROLS`) for `[formControl]`, `formControlName` and `ngModel` on input, textarea, select, checkbox, radio, radio group, switch and date-picker; those tags need no `CUSTOM_ELEMENTS_SCHEMA`. Other `<mfp-*>` tags still need `CUSTOM_ELEMENTS_SCHEMA` for now
 - **React 19+** — works natively
 - **Plain HTML** — just use the tags
 

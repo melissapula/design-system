@@ -15,7 +15,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/Modal',
     component: 'mfp-modal',
-    tags: ['autodocs'],
     argTypes: {
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
         dismissible: { control: 'boolean' },

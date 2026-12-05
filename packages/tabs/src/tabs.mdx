@@ -1,0 +1,40 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as TabsStories from './tabs.stories';
+
+<Meta of={TabsStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+Follows the WAI-ARIA Authoring Practices Tabs pattern with automatic activation: moving focus to a tab selects it.
+
+| Key                        | Action                                                                      |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `Tab`                      | Moves focus to the selected tab. Only the selected tab is in the Tab order. |
+| `ArrowRight` / `ArrowDown` | Selects and focuses the next tab. Wraps from the last tab to the first.     |
+| `ArrowLeft` / `ArrowUp`    | Selects and focuses the previous tab. Wraps from the first tab to the last. |
+| `Home` / `End`             | Selects and focuses the first or last tab.                                  |
+
+The keyboard tests cover `Tab`, `ArrowRight`, `ArrowLeft`, `Home` and `End` in Chromium, Firefox and WebKit. `ArrowDown` and `ArrowUp` run the same code path as `ArrowRight` and `ArrowLeft`.
+
+### Roles and states
+
+- `<mfp-tabs>` renders the `role="tablist"` container.
+- Each `<mfp-tab>` gets `role="tab"`, `aria-selected`, `aria-controls` (its panel's id) and a roving `tabindex` (`0` on the selected tab, `-1` on the rest).
+- Each `<mfp-tab-panel>` gets `role="tabpanel"` and `aria-labelledby` (its tab's id).
+- A disabled tab gets `aria-disabled="true"`.
+
+### Screen reader notes
+
+- Each tab is announced with its name, the tab role and its selected state, and the panel is named by its tab.
+- Arrow keys still move onto a disabled tab; the Authoring Practices pattern skips them. Tracked as its own issue.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
+
+<Stories />

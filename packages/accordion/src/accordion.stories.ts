@@ -9,7 +9,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/Accordion',
     component: 'mfp-accordion',
-    tags: ['autodocs'],
     argTypes: { exclusive: { control: 'boolean' } },
     args: { exclusive: false },
     render: (a) => html`

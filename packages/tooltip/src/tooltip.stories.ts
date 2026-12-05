@@ -13,7 +13,6 @@ interface Args {
 const meta: Meta<Args> = {
     title: 'Components/Tooltip',
     component: 'mfp-tooltip',
-    tags: ['autodocs'],
     argTypes: { placement: { control: 'select', options: ['top', 'bottom', 'left', 'right'] } },
     args: { content: 'Save your changes', placement: 'top' },
     render: (a) => html`

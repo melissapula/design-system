@@ -34,3 +34,6 @@ coverage/
 # Misc
 .cache/
 .turbo/
+
+# Storybook's merged Custom Elements Manifest (scripts/merge-storybook-manifest.mjs)
+apps/storybook/.storybook/custom-elements.generated.json

@@ -1,0 +1,41 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as ModalStories from './modal.stories';
+
+<Meta of={ModalStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+Built on the native `<dialog>` element opened with `showModal()`, which gives the Dialog (Modal) pattern's focus handling from the browser.
+
+| Key / event         | Action                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Opening             | Focus moves inside the dialog.                                                                                  |
+| `Tab` / `Shift+Tab` | Moves between the dialog's controls. Never reaches page content behind the dialog.                              |
+| `Escape`            | Fires a cancelable `cancel` event, then closes the dialog. Call `preventDefault()` on `cancel` to keep it open. |
+| Closing             | Focus returns to the element that had it before the dialog opened, usually the trigger.                         |
+
+The keyboard tests cover each row above in Chromium, Firefox and WebKit.
+
+After the last control, Firefox wraps `Tab` back to the first control in the dialog; Chromium and WebKit move focus to the browser's own UI instead. Both are the engines' native behavior, and in neither does focus reach the page behind.
+
+`dismissible="false"` only stops a backdrop click from closing the dialog. `Escape` still closes it unless `cancel` is prevented.
+
+### Roles and states
+
+- The native `<dialog>` has the `dialog` role, is modal, and makes the rest of the page inert while open.
+- The built-in close button is labelled `aria-label="Close"`. Hide it with `no-close-button` only when the content has its own way to close.
+
+### Screen reader notes
+
+- The dialog doesn't take its accessible name from the `header` slot yet, so screen readers announce it without a title. Tracked as its own issue.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
+
+<Stories />

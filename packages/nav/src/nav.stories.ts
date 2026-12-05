@@ -8,7 +8,6 @@ import '@mfp-design-system/badge';
 const meta: Meta = {
     title: 'Components/Nav',
     component: 'mfp-nav-bar',
-    tags: ['autodocs'],
     parameters: { layout: 'fullscreen' },
 };
 

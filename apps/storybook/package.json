@@ -4,8 +4,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "storybook dev -p 6006 --no-open",
-        "build": "storybook build -o storybook-static",
+        "dev": "pnpm merge-manifest && storybook dev -p 6006 --no-open",
+        "build": "pnpm merge-manifest && storybook build -o storybook-static",
+        "merge-manifest": "node ../../scripts/merge-storybook-manifest.mjs",
         "lint": "eslint . --max-warnings=0",
         "typecheck": "tsc --noEmit"
     },
