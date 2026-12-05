@@ -2,6 +2,12 @@ import { expect, fixture, html } from '@open-wc/testing';
 import { showToast } from './toast.js';
 import type { MfpToast } from './toast.js';
 
+/** Let entrance animations and transitions finish so axe measures final colors. */
+async function settled(el: Element): Promise<void> {
+    const animations = [...document.getAnimations(), ...(el.shadowRoot?.getAnimations() ?? [])];
+    await Promise.all(animations.map((a) => a.finished.catch(() => undefined)));
+}
+
 describe('<mfp-toast>', () => {
     afterEach(() => {
         // Clean up the global container between tests
@@ -38,4 +44,16 @@ describe('<mfp-toast>', () => {
         expect(toast.isConnected).to.equal(true);
         toast.remove();
     });
+});
+
+describe('<mfp-toast> accessibility', () => {
+    for (const variant of ['info', 'success', 'warning', 'error']) {
+        it(`passes axe as a ${variant} toast`, async () => {
+            const el = await fixture<MfpToast>(
+                html`<mfp-toast variant=${variant} message="Saved" duration="0"></mfp-toast>`,
+            );
+            await settled(el);
+            await expect(el).to.be.accessible();
+        });
+    }
 });

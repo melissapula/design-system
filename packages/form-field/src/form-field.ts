@@ -3,6 +3,8 @@ import { customElement, property } from 'lit/decorators.js';
 
 let fieldIdCounter = 0;
 
+const NATIVE_CONTROL = /^(input|select|textarea)$/i;
+
 /**
  * `<mfp-form-field>` — a labeled wrapper around an arbitrary control.
  *
@@ -110,6 +112,9 @@ export class MfpFormField extends LitElement {
 
     private _id = `mfp-form-field-${++fieldIdCounter}`;
 
+    /** The native control this field named with `aria-label`, if any. */
+    private _namedControl: HTMLElement | null = null;
+
     /**
      * When a control is slotted in, wire its `id`/`aria-describedby` to the
      * label/hint/error we render. This means consumers can drop in a bare
@@ -151,7 +156,33 @@ export class MfpFormField extends LitElement {
         // Update the label's `for` so clicking it focuses the control
         const labelEl = this.shadowRoot?.querySelector('label');
         if (labelEl) labelEl.setAttribute('for', first.id);
+
+        this._nameControl(first);
     };
+
+    /*
+     * The visible <label for> is in the shadow root and can't name a control
+     * in the light DOM, so a native control gets the label text as its
+     * `aria-label`. A control the consumer already named is left alone, and
+     * `mfp-*` controls label themselves.
+     */
+    private _nameControl(control: HTMLElement) {
+        if (control !== this._namedControl) {
+            if (!NATIVE_CONTROL.test(control.tagName)) return;
+            if (control.hasAttribute('aria-label') || control.hasAttribute('aria-labelledby'))
+                return;
+            this._namedControl = control;
+        }
+        if (this.label) {
+            control.setAttribute('aria-label', this.label);
+        } else {
+            control.removeAttribute('aria-label');
+        }
+    }
+
+    override updated(changed: Map<string, unknown>) {
+        if (changed.has('label') && this._namedControl) this._nameControl(this._namedControl);
+    }
 
     override render() {
         const invalid = this.error.length > 0;

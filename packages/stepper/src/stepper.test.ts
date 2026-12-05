@@ -109,3 +109,19 @@ describe('<mfp-stepper>', () => {
         expect(otherRow?.getAttribute('aria-current')).to.equal(null);
     });
 });
+
+describe('<mfp-stepper> accessibility', () => {
+    for (const orientation of ['horizontal', 'vertical']) {
+        it(`passes axe ${orientation} and clickable, with an error step`, async () => {
+            const el = await fixture<MfpStepper>(html`
+                <mfp-stepper current="1" orientation=${orientation} clickable>
+                    <mfp-step label="Account" description="Your details"></mfp-step>
+                    <mfp-step label="Payment" error></mfp-step>
+                    <mfp-step label="Confirm"></mfp-step>
+                </mfp-stepper>
+            `);
+            await el.updateComplete;
+            await expect(el).to.be.accessible();
+        });
+    }
+});

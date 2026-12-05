@@ -52,3 +52,23 @@ describe('<mfp-textarea>', () => {
         expect(textarea.offsetWidth).to.be.at.most(control.offsetWidth);
     });
 });
+
+describe('<mfp-textarea> accessibility', () => {
+    it('passes axe with a label and hint', async () => {
+        const el = await fixture<MfpTextarea>(
+            html`<mfp-textarea
+                label="Notes"
+                hint="Optional"
+                placeholder="Anything else?"
+            ></mfp-textarea>`,
+        );
+        await expect(el).to.be.accessible();
+    });
+
+    it('passes axe with an error', async () => {
+        const el = await fixture<MfpTextarea>(
+            html`<mfp-textarea label="Notes" required error="Add a note"></mfp-textarea>`,
+        );
+        await expect(el).to.be.accessible();
+    });
+});

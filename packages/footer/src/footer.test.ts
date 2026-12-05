@@ -30,3 +30,14 @@ describe('<mfp-footer>', () => {
         expect(el.getAttribute('variant')).to.equal('dark');
     });
 });
+
+describe('<mfp-footer> accessibility', () => {
+    for (const variant of ['default', 'brand', 'dark']) {
+        it(`passes axe in the ${variant} variant`, async () => {
+            const el = await fixture<MfpFooter>(html`
+                <mfp-footer variant=${variant}><a href="/privacy">Privacy</a></mfp-footer>
+            `);
+            await expect(el).to.be.accessible();
+        });
+    }
+});

@@ -17,3 +17,15 @@ describe('<mfp-spinner>', () => {
         );
     });
 });
+
+describe('<mfp-spinner> accessibility', () => {
+    it('passes axe with the default and a custom label', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-spinner></mfp-spinner>
+                <mfp-spinner size="lg" label="Saving"></mfp-spinner>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

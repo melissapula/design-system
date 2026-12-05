@@ -29,3 +29,16 @@ describe('<mfp-alert>', () => {
         expect(container.querySelector('mfp-alert')).to.equal(null);
     });
 });
+
+describe('<mfp-alert> accessibility', () => {
+    for (const variant of ['info', 'success', 'warning', 'error']) {
+        it(`passes axe as a dismissible ${variant} alert with a heading`, async () => {
+            const el = await fixture<MfpAlert>(html`
+                <mfp-alert variant=${variant} heading="Heads up" dismissible
+                    >Something happened.</mfp-alert
+                >
+            `);
+            await expect(el).to.be.accessible();
+        });
+    }
+});

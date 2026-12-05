@@ -329,6 +329,13 @@ export class MfpStep extends LitElement {
     @property({ reflect: true }) orientation: StepperOrientation = 'horizontal';
     @property({ type: Boolean, reflect: true }) clickable = false;
 
+    override connectedCallback() {
+        super.connectedCallback();
+        // Each step is a child of the stepper's <ol role="list"> in the flat
+        // tree, so the host itself is the list item.
+        if (!this.hasAttribute('role')) this.setAttribute('role', 'listitem');
+    }
+
     override willUpdate(changed: Map<string, unknown>) {
         // Mark the last step so the connector can be hidden via [data-last]
         if (changed.has('index') || changed.has('total')) {

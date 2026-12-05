@@ -294,3 +294,28 @@ describe('Angular <mfp-radio> value accessor', () => {
         ).to.deep.equal([true, true]);
     });
 });
+
+describe('Angular form controls accessibility', () => {
+    @Component({
+        imports: [ReactiveFormsModule, MfpInputComponent, MfpSelectComponent, MfpCheckboxComponent],
+        template: `
+            <mfp-input label="Name" [formControl]="name" />
+            <mfp-select label="Color" [formControl]="color">
+                <option value="red">Red</option>
+                <option value="blue">Blue</option>
+            </mfp-select>
+            <mfp-checkbox label="Agree" [formControl]="agree" />
+        `,
+    })
+    class Host {
+        name = new FormControl('Ada', { nonNullable: true });
+        color = new FormControl('blue', { nonNullable: true });
+        agree = new FormControl(false, { nonNullable: true });
+    }
+
+    it('passes axe for controls bound through the value accessors', async () => {
+        const fx = await render(Host);
+        await query(fx, 'mfp-select').updateComplete;
+        await expect(fx.nativeElement as HTMLElement).to.be.accessible();
+    });
+});

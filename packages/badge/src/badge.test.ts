@@ -13,3 +13,15 @@ describe('<mfp-badge>', () => {
         expect(el.getAttribute('variant')).to.equal('success');
     });
 });
+
+describe('<mfp-badge> accessibility', () => {
+    it('passes axe in the default and outlined styles', async () => {
+        const el = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-badge>New</mfp-badge>
+                <mfp-badge variant="success" outlined>Paid</mfp-badge>
+            </div>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

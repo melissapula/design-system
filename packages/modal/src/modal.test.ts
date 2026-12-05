@@ -2,6 +2,12 @@ import { expect, fixture, html } from '@open-wc/testing';
 import './modal.js';
 import type { MfpModal } from './modal.js';
 
+/** Let entrance animations and transitions finish so axe measures final colors. */
+async function settled(el: Element): Promise<void> {
+    const animations = [...document.getAnimations(), ...(el.shadowRoot?.getAnimations() ?? [])];
+    await Promise.all(animations.map((a) => a.finished.catch(() => undefined)));
+}
+
 describe('<mfp-modal>', () => {
     it('renders closed by default', async () => {
         const el = await fixture<MfpModal>(html`<mfp-modal>Hello</mfp-modal>`);
@@ -59,5 +65,20 @@ describe('<mfp-modal>', () => {
     it('hides the close button when no-close-button is set', async () => {
         const el = await fixture<MfpModal>(html`<mfp-modal no-close-button>Hello</mfp-modal>`);
         expect(el.shadowRoot?.querySelector('.close')).to.equal(null);
+    });
+});
+
+describe('<mfp-modal> accessibility', () => {
+    it('passes axe when open', async () => {
+        const el = await fixture<MfpModal>(html`
+            <mfp-modal>
+                <h2 slot="header">Delete file?</h2>
+                <p>This can't be undone.</p>
+            </mfp-modal>
+        `);
+        el.show();
+        await el.updateComplete;
+        await settled(el);
+        await expect(el).to.be.accessible();
     });
 });

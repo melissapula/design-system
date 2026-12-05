@@ -2,6 +2,12 @@ import { expect, fixture, html } from '@open-wc/testing';
 import './tabs.js';
 import type { MfpTab, MfpTabPanel, MfpTabs } from './tabs.js';
 
+/** Let entrance animations and transitions finish so axe measures final colors. */
+async function settled(el: Element): Promise<void> {
+    const animations = [...document.getAnimations(), ...(el.shadowRoot?.getAnimations() ?? [])];
+    await Promise.all(animations.map((a) => a.finished.catch(() => undefined)));
+}
+
 describe('<mfp-tabs>', () => {
     async function setup() {
         return fixture<MfpTabs>(html`
@@ -76,5 +82,40 @@ describe('<mfp-tabs>', () => {
         const panels = el.querySelectorAll<MfpTabPanel>('mfp-tab-panel');
         expect(panels[0]!.getAttribute('role')).to.equal('tabpanel');
         expect(panels[0]!.getAttribute('aria-labelledby')).to.equal(tabs[0]!.id);
+    });
+});
+
+describe('<mfp-tabs> accessibility', () => {
+    it('marks a tab aria-disabled while it is disabled', async () => {
+        const el = await fixture<MfpTabs>(html`
+            <mfp-tabs>
+                <mfp-tab value="a">A</mfp-tab>
+                <mfp-tab value="b" disabled>B</mfp-tab>
+                <mfp-tab-panel value="a">a</mfp-tab-panel>
+                <mfp-tab-panel value="b">b</mfp-tab-panel>
+            </mfp-tabs>
+        `);
+        const tab = el.querySelector<MfpTab>('mfp-tab[value="b"]')!;
+        await tab.updateComplete;
+        expect(tab.getAttribute('aria-disabled')).to.equal('true');
+        tab.disabled = false;
+        await tab.updateComplete;
+        expect(tab.hasAttribute('aria-disabled')).to.equal(false);
+    });
+
+    it('passes axe with a selected tab and its panel', async () => {
+        const el = await fixture<MfpTabs>(html`
+            <mfp-tabs value="b">
+                <mfp-tab value="a">Overview</mfp-tab>
+                <mfp-tab value="b">Specs</mfp-tab>
+                <mfp-tab value="c" disabled>Reviews</mfp-tab>
+                <mfp-tab-panel value="a">Overview text</mfp-tab-panel>
+                <mfp-tab-panel value="b">Specs text</mfp-tab-panel>
+                <mfp-tab-panel value="c">Reviews text</mfp-tab-panel>
+            </mfp-tabs>
+        `);
+        await el.updateComplete;
+        await settled(el);
+        await expect(el).to.be.accessible();
     });
 });

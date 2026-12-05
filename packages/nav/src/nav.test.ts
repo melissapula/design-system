@@ -174,3 +174,26 @@ describe('<mfp-side-nav>', () => {
         expect(footer?.hasAttribute('data-empty')).to.equal(true);
     });
 });
+
+describe('nav accessibility', () => {
+    it('passes axe for a nav bar with an active item', async () => {
+        const el = await fixture<MfpNavBar>(html`
+            <mfp-nav-bar>
+                <mfp-nav-item href="/" active>Home</mfp-nav-item>
+                <mfp-nav-item href="/about">About</mfp-nav-item>
+                <mfp-nav-item disabled>Soon</mfp-nav-item>
+            </mfp-nav-bar>
+        `);
+        await expect(el).to.be.accessible();
+    });
+
+    it('passes axe for a side nav', async () => {
+        const el = await fixture<MfpSideNav>(html`
+            <mfp-side-nav>
+                <mfp-nav-item href="/" active>Home</mfp-nav-item>
+                <mfp-nav-item href="/settings">Settings</mfp-nav-item>
+            </mfp-side-nav>
+        `);
+        await expect(el).to.be.accessible();
+    });
+});

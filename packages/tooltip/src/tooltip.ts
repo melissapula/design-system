@@ -6,6 +6,19 @@ export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 let tooltipIdCounter = 0;
 
+/** Hides an element visually while keeping it in the accessibility tree. */
+const VISUALLY_HIDDEN: Partial<CSSStyleDeclaration> = {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: '0',
+    margin: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap',
+    border: '0',
+};
+
 /**
  * `<mfp-tooltip>` — a tooltip anchored to its slotted child. Wrap any element:
  *
@@ -15,7 +28,8 @@ let tooltipIdCounter = 0;
  *
  * Shows on hover and on keyboard focus. Hides on blur/mouseleave or Escape.
  * Sets `aria-describedby` on the first slotted child so screen readers
- * announce the tooltip text when the anchor is focused.
+ * announce the tooltip text when the anchor is focused. The text it points at
+ * is a visually hidden element the tooltip inserts right after that child.
  *
  * Positioning is CSS-only relative to the anchor (the host). For collision
  * avoidance / viewport flipping, swap in a positioning library later.
@@ -120,6 +134,10 @@ export class MfpTooltip extends LitElement {
         this.addEventListener('focusin', this._show);
         this.addEventListener('focusout', this._hide);
         this.addEventListener('keydown', this._onKey);
+        // Reattached after a disconnect: the slot keeps its assignment, so no
+        // slotchange fires to rebuild the description.
+        const slot = this.hasUpdated ? this.renderRoot.querySelector('slot') : null;
+        if (slot) this._attachDescription(slot);
     }
 
     override disconnectedCallback() {
@@ -129,15 +147,58 @@ export class MfpTooltip extends LitElement {
         this.removeEventListener('focusin', this._show);
         this.removeEventListener('focusout', this._hide);
         this.removeEventListener('keydown', this._onKey);
+        this._detachDescription();
     }
 
+    /*
+     * `aria-describedby` can only point at an element in the same tree, so it
+     * can't reach the bubble inside the shadow root. The text a screen reader
+     * announces lives instead in a visually hidden light-DOM element placed
+     * right after the trigger; the visible bubble is aria-hidden.
+     */
+    private _trigger: HTMLElement | null = null;
+    private _description: HTMLSpanElement | null = null;
+
     private _onSlotChange = (e: Event) => {
-        const slot = e.target as HTMLSlotElement;
-        const first = slot
-            .assignedElements({ flatten: true })
-            .find((el): el is HTMLElement => el.nodeType === Node.ELEMENT_NODE);
-        if (first) first.setAttribute('aria-describedby', this._id);
+        this._attachDescription(e.target as HTMLSlotElement);
     };
+
+    private _attachDescription(slot: HTMLSlotElement) {
+        // Removing the description fires slotchange, even after disconnect in
+        // Firefox; rebuilding it then would loop forever.
+        if (!this.isConnected) return;
+        const first =
+            slot
+                .assignedElements({ flatten: true })
+                .find((el): el is HTMLElement => el !== this._description) ?? null;
+        if (first === this._trigger && this._description?.parentElement === this) return;
+        this._detachDescription();
+        if (!first) return;
+
+        const description = document.createElement('span');
+        description.id = this._id;
+        description.textContent = this.content;
+        Object.assign(description.style, VISUALLY_HIDDEN);
+        first.after(description);
+        first.setAttribute('aria-describedby', this._id);
+        this._trigger = first;
+        this._description = description;
+    }
+
+    private _detachDescription() {
+        if (this._trigger?.getAttribute('aria-describedby') === this._id) {
+            this._trigger.removeAttribute('aria-describedby');
+        }
+        this._description?.remove();
+        this._trigger = null;
+        this._description = null;
+    }
+
+    override updated(changed: Map<string, unknown>) {
+        if (changed.has('content') && this._description) {
+            this._description.textContent = this.content;
+        }
+    }
 
     private _normalizeLength(v: string | number): string {
         if (typeof v === 'number') return `${v}px`;
@@ -155,7 +216,7 @@ export class MfpTooltip extends LitElement {
             <slot @slotchange=${this._onSlotChange}></slot>
             <span
                 role="tooltip"
-                id=${this._id}
+                aria-hidden="true"
                 class="bubble"
                 part="bubble"
                 data-visible=${this._visible ? 'true' : 'false'}
