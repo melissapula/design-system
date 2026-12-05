@@ -210,19 +210,29 @@ describe('<mfp-nav-bar> keyboard', () => {
     });
 
     /*
-     * WebKit follows Safari's default of leaving every link out of the Tab
-     * order, a user preference the nav must not override, and Playwright's
-     * WebKit offers no key that reaches links. There, only the button stops.
+     * Whether Tab stops on links is up to the engine and platform: WebKit on
+     * Windows follows Safari's default and skips every link, while WebKit on
+     * Linux stops on them. The nav must match a plain link, so ask the engine
+     * rather than guessing from the user agent.
      */
-    const LINKS_IN_TAB_ORDER = !(
-        /AppleWebKit/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent)
-    );
+    async function linksAreInTabOrder(): Promise<boolean> {
+        const probe = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="probe-before">Before</button>
+                <a href="#probe">Link</a>
+            </div>
+        `);
+        probe.querySelector<HTMLButtonElement>('#probe-before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        return document.activeElement === probe.querySelector('a');
+    }
 
     it('Tab moves through the open menu items, then the actions, in order', async () => {
+        const linksInTabOrder = await linksAreInTabOrder();
         const { wrapper, el } = await setup();
         await openWithKeyboard(wrapper, el);
         const [one, two] = el.querySelectorAll('mfp-nav-item');
-        const expected = LINKS_IN_TAB_ORDER
+        const expected = linksInTabOrder
             ? [one, two, el.querySelector('#action')]
             : [el.querySelector('#action')];
         for (const stop of expected) {
