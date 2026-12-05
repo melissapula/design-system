@@ -1,6 +1,33 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './date-picker.js';
 import type { MfpDatePicker } from './date-picker.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 /*
  * TODO (follow-up): expand this test suite back out to the full
@@ -24,6 +51,125 @@ describe('<mfp-date-picker>', () => {
         const el = await fixture<MfpDatePicker>(html`<mfp-date-picker></mfp-date-picker>`);
         expect(el).to.exist;
         expect(el.shadowRoot?.querySelector('.trigger')).to.exist;
+    });
+});
+
+describe('<mfp-date-picker> keyboard', () => {
+    // 2026-12-04 is a Friday; weeks start on Sunday.
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-date-picker label="Start date" value="2026-12-04"></mfp-date-picker>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!;
+        return { wrapper, el, trigger };
+    }
+
+    /** Tab to the trigger and press Enter, as a keyboard user opens it. */
+    async function openWithKeyboard(wrapper: HTMLElement, el: MfpDatePicker) {
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        await sendKeys({ press: 'Enter' });
+        await el.updateComplete;
+        await el.updateComplete;
+    }
+
+    async function press(el: MfpDatePicker, key: string) {
+        await sendKeys({ press: key });
+        await el.updateComplete;
+    }
+
+    function focusedDay(el: MfpDatePicker): string | null {
+        return el.shadowRoot!.activeElement?.getAttribute('data-iso') ?? null;
+    }
+
+    function isOpen(el: MfpDatePicker): boolean {
+        return el.shadowRoot!.querySelector('[role="grid"]') !== null;
+    }
+
+    it('Tab reaches the trigger and Enter opens the calendar on the selected day', async () => {
+        const { wrapper, el, trigger } = await setup();
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        expectFocused(trigger, el.shadowRoot!);
+        await sendKeys({ press: 'Enter' });
+        await el.updateComplete;
+        await el.updateComplete;
+        expect(isOpen(el)).to.equal(true);
+        expect(trigger.getAttribute('aria-expanded')).to.equal('true');
+        expect(focusedDay(el)).to.equal('2026-12-04');
+    });
+
+    it('Arrow keys move the focused day by one day and one week', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        expect(focusedDay(el)).to.equal('2026-12-05');
+        await press(el, 'ArrowDown');
+        expect(focusedDay(el)).to.equal('2026-12-12');
+        await press(el, 'ArrowLeft');
+        expect(focusedDay(el)).to.equal('2026-12-11');
+        await press(el, 'ArrowUp');
+        expect(focusedDay(el)).to.equal('2026-12-04');
+    });
+
+    it('ArrowLeft from the first of the month moves into the previous month', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowUp');
+        await press(el, 'ArrowLeft');
+        await press(el, 'ArrowLeft');
+        await press(el, 'ArrowLeft');
+        await press(el, 'ArrowLeft');
+        expect(focusedDay(el)).to.equal('2026-11-23');
+    });
+
+    it('PageDown and PageUp move the focused day by a month', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'PageDown');
+        expect(focusedDay(el)).to.equal('2027-01-04');
+        await press(el, 'PageUp');
+        await press(el, 'PageUp');
+        expect(focusedDay(el)).to.equal('2026-11-04');
+    });
+
+    it('Home and End move to the start and end of the week', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'Home');
+        expect(focusedDay(el)).to.equal('2026-11-29');
+        await press(el, 'End');
+        expect(focusedDay(el)).to.equal('2026-12-05');
+    });
+
+    it('Enter selects the focused day, fires change, closes and returns focus to the trigger', async () => {
+        const { wrapper, el, trigger } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        const change = oneEvent(el, 'change');
+        await press(el, 'Enter');
+        const event = (await change) as CustomEvent<{ value: string }>;
+        await el.updateComplete;
+        expect(event.detail.value).to.equal('2026-12-05');
+        expect(el.value).to.equal('2026-12-05');
+        expect(isOpen(el)).to.equal(false);
+        expectFocused(trigger, el.shadowRoot!);
+    });
+
+    it('Escape closes without changing the value and returns focus to the trigger', async () => {
+        const { wrapper, el, trigger } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        await press(el, 'Escape');
+        expect(isOpen(el)).to.equal(false);
+        expect(el.value).to.equal('2026-12-04');
+        expectFocused(trigger, el.shadowRoot!);
+        expect(trigger.getAttribute('aria-expanded')).to.equal('false');
     });
 });
 

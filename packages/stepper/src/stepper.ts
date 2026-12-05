@@ -151,9 +151,14 @@ export class MfpStep extends LitElement {
             padding: 0 var(--size-spacing-2, 8px);
             position: relative;
         }
+        /* A real box, not display: contents: a box-less row can't take focus,
+           which left clickable horizontal steps unreachable by keyboard. */
         :host(:not([orientation])) .row,
         :host([orientation='horizontal']) .row {
-            display: contents;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
         }
         :host(:not([orientation])) .connector,
         :host([orientation='horizontal']) .connector {

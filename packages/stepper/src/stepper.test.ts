@@ -1,6 +1,33 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './stepper.js';
 import type { MfpStep, MfpStepper } from './stepper.js';
+
+/** Short label for an element, for failure messages. */
+function nameOf(node: Element | null | undefined): string {
+    if (!node) return 'nothing';
+    const id = node.id ? `#${node.id}` : '';
+    const cls =
+        typeof node.className === 'string' && node.className
+            ? `.${node.className.split(' ')[0]}`
+            : '';
+    return `<${node.tagName.toLowerCase()}${id}${cls}>`;
+}
+
+/**
+ * Assert which element has focus in `root`. Compares by identity, but fails
+ * with element names: chai stalls formatting Lit elements in a failed equal.
+ */
+function expectFocused(
+    expected: Element | null | undefined,
+    root: Document | ShadowRoot = document,
+) {
+    const actual = root.activeElement;
+    expect(
+        actual === expected,
+        `expected focus on ${nameOf(expected)}, got ${nameOf(actual)}`,
+    ).to.equal(true);
+}
 
 describe('<mfp-stepper>', () => {
     async function setup(current = 1) {
@@ -107,6 +134,58 @@ describe('<mfp-stepper>', () => {
         expect(currentRow?.getAttribute('aria-current')).to.equal('step');
         const otherRow = steps[0]!.shadowRoot!.querySelector('.row');
         expect(otherRow?.getAttribute('aria-current')).to.equal(null);
+    });
+});
+
+describe('<mfp-stepper> keyboard', () => {
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-stepper current="0" clickable>
+                    <mfp-step label="One"></mfp-step>
+                    <mfp-step label="Two"></mfp-step>
+                    <mfp-step label="Three"></mfp-step>
+                </mfp-stepper>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpStepper>('mfp-stepper')!;
+        await el.updateComplete;
+        const steps = [...el.querySelectorAll<MfpStep>('mfp-step')];
+        await Promise.all(steps.map((s) => s.updateComplete));
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        return { el, steps };
+    }
+
+    /** Press Tab `count` times from the button before the stepper. */
+    async function tabTimes(count: number) {
+        for (let i = 0; i < count; i++) await sendKeys({ press: 'Tab' });
+    }
+
+    it('Tab moves through clickable steps in order', async () => {
+        const { steps } = await setup();
+        await tabTimes(1);
+        expectFocused(steps[0]);
+        await tabTimes(1);
+        expectFocused(steps[1]);
+    });
+
+    it('Enter on a focused step fires step-click with its index', async () => {
+        const { el } = await setup();
+        await tabTimes(3);
+        const clicked = oneEvent(el, 'step-click');
+        await sendKeys({ press: 'Enter' });
+        const event = (await clicked) as CustomEvent<{ index: number }>;
+        expect(event.detail.index).to.equal(2);
+    });
+
+    it('Space on a focused step fires step-click with its index', async () => {
+        const { el } = await setup();
+        await tabTimes(2);
+        const clicked = oneEvent(el, 'step-click');
+        await sendKeys({ press: 'Space' });
+        const event = (await clicked) as CustomEvent<{ index: number }>;
+        expect(event.detail.index).to.equal(1);
     });
 });
 
