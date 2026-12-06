@@ -50,6 +50,7 @@
         "@mfp-design-system/form-field": "workspace:*",
         "@mfp-design-system/icon-button": "workspace:*",
         "@mfp-design-system/input": "workspace:*",
+        "@mfp-design-system/layout": "workspace:*",
         "@mfp-design-system/modal": "workspace:*",
         "@mfp-design-system/nav": "workspace:*",
         "@mfp-design-system/progress": "workspace:*",

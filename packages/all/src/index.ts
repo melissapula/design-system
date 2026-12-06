@@ -26,6 +26,7 @@ export * from '@mfp-design-system/footer';
 export * from '@mfp-design-system/form-field';
 export * from '@mfp-design-system/icon-button';
 export * from '@mfp-design-system/input';
+export * from '@mfp-design-system/layout';
 export * from '@mfp-design-system/modal';
 export * from '@mfp-design-system/nav';
 export * from '@mfp-design-system/progress';
