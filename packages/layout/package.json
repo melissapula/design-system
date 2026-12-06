@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/layout",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Layout primitives (container, row, col) and a spacing/flex utility sheet for the mfp-design-system.",
     "license": "MIT",
     "repository": {

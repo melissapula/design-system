@@ -1,5 +1,11 @@
 # @mfp-design-system/badge
 
+## 5.0.2
+
+### Patch Changes
+
+- 82e877a: Stop publishing test files, Storybook stories and Storybook docs pages (`*.test.ts`, `*.stories.ts`, `*.mdx`) in the npm package. Shipped code and source maps are unchanged.
+
 ## 5.0.1
 
 ### Patch Changes

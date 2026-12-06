@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/avatar",
-    "version": "5.0.1",
+    "version": "5.0.2",
     "description": "Avatar (image + initials fallback) web component for the mfp-design-system.",
     "license": "MIT",
     "repository": {
