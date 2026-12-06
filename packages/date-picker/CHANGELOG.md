@@ -1,5 +1,12 @@
 # @mfp-design-system/date-picker
 
+## 1.0.1
+
+### Patch Changes
+
+- 011de0a: The calendar grid now groups its days into `role="row"` weeks, as `role="grid"` requires, with the same layout. Days from the previous and next month drop their extra opacity so they meet 4.5:1 contrast.
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+
 ## 1.0.0
 
 ### Patch Changes

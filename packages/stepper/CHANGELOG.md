@@ -1,5 +1,13 @@
 # @mfp-design-system/stepper
 
+## 5.0.1
+
+### Patch Changes
+
+- 011de0a: Each `<mfp-step>` has `role="listitem"`, so the stepper's `role="list"` has valid children.
+- 5b25181: Every component package now ships `dist/custom-elements.json`, a Custom Elements Manifest listing its tags, attributes, properties, events, slots, CSS parts and CSS custom properties, and points at it from the `"customElements"` field in `package.json`. IDEs, Storybook and code generators can read it to learn the component API.
+- 3e384c7: Clickable steps in a horizontal stepper can be reached with Tab and activated with Enter or Space. The step row was `display: contents`, which has no box and so can't take focus; it's now a flex column with the same layout.
+
 ## 5.0.0
 
 ### Patch Changes
