@@ -309,6 +309,9 @@ importers:
       '@mfp-design-system/input':
         specifier: workspace:*
         version: link:../input
+      '@mfp-design-system/layout':
+        specifier: workspace:*
+        version: link:../layout
       '@mfp-design-system/modal':
         specifier: workspace:*
         version: link:../modal

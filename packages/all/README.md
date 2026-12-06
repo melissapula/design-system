@@ -31,7 +31,7 @@ import '@mfp-design-system/all';
 <mfp-button>Save</mfp-button>
 <mfp-input label="Email" type="email"></mfp-input>
 <mfp-modal>…</mfp-modal>
-<!-- All 23 components are now available -->
+<!-- Every <mfp-*> element is now available -->
 ```
 
 Named imports work too:
@@ -42,7 +42,13 @@ import { MfpButton, MfpInput, showToast } from '@mfp-design-system/all';
 
 ## What's included
 
-All 23 component packages — see the [root README](../../README.md) for the full list.
+All 25 component packages plus `@mfp-design-system/layout` (`<mfp-container>`, `<mfp-row>`, `<mfp-col>`) — see the [root README](../../README.md) for the full list.
+
+Layout's spacing/flex/grid utility classes are a separate stylesheet that this package can't pull in through its JS entry. Import it yourself if you want them:
+
+```ts
+import '@mfp-design-system/layout/utilities.css';
+```
 
 ## Framework notes
 
