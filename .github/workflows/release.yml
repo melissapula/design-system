@@ -26,12 +26,16 @@ jobs:
             - name: Setup pnpm
               uses: pnpm/action-setup@v4
 
+            # npm trusted publishing (OIDC) needs Node 22.14+ and npm 11.5.1+.
+            # No registry-url: the .npmrc it writes expects a token and blocks OIDC.
             - name: Setup Node
               uses: actions/setup-node@v4
               with:
-                  node-version-file: .nvmrc
+                  node-version: 22
                   cache: pnpm
-                  registry-url: https://registry.npmjs.org
+
+            - name: Upgrade npm for trusted publishing
+              run: npm install -g npm@^11.5.1
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
@@ -49,5 +53,3 @@ jobs:
                   title: 'chore(release): version packages'
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
