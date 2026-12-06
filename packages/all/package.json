@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/all",
-    "version": "5.1.0",
+    "version": "5.1.1",
     "description": "Meta-package — depends on and re-exports every component. One install gets the whole design system.",
     "license": "MIT",
     "repository": {

@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/nav",
-    "version": "5.0.1",
+    "version": "5.0.2",
     "description": "Nav primitives: mfp-nav-bar, mfp-side-nav, mfp-nav-item. Slot-driven shells; bring your own router.",
     "license": "MIT",
     "repository": {

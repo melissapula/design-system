@@ -1,5 +1,38 @@
 # @mfp-design-system/react
 
+## 0.1.1
+
+### Patch Changes
+
+- 82e877a: Stop publishing test files, Storybook stories and Storybook docs pages (`*.test.ts`, `*.stories.ts`, `*.mdx`) in the npm package. Shipped code and source maps are unchanged.
+- Updated dependencies [82e877a]
+    - @mfp-design-system/accordion@6.0.2
+    - @mfp-design-system/alert@5.0.2
+    - @mfp-design-system/avatar@5.0.2
+    - @mfp-design-system/badge@5.0.2
+    - @mfp-design-system/button@7.0.2
+    - @mfp-design-system/card@7.0.2
+    - @mfp-design-system/checkbox@7.0.2
+    - @mfp-design-system/date-picker@1.0.2
+    - @mfp-design-system/divider@5.0.2
+    - @mfp-design-system/footer@5.0.2
+    - @mfp-design-system/form-field@7.0.2
+    - @mfp-design-system/icon-button@7.0.2
+    - @mfp-design-system/input@7.0.2
+    - @mfp-design-system/layout@1.0.2
+    - @mfp-design-system/modal@7.0.2
+    - @mfp-design-system/nav@5.0.2
+    - @mfp-design-system/progress@0.1.1
+    - @mfp-design-system/radio@5.1.1
+    - @mfp-design-system/select@7.0.2
+    - @mfp-design-system/spinner@5.0.2
+    - @mfp-design-system/stepper@5.0.2
+    - @mfp-design-system/switch@7.0.2
+    - @mfp-design-system/tabs@5.0.2
+    - @mfp-design-system/textarea@5.0.2
+    - @mfp-design-system/toast@5.0.2
+    - @mfp-design-system/tooltip@5.0.2
+
 ## 0.1.0
 
 ### Minor Changes
