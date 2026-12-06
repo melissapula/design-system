@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/tooltip",
-    "version": "5.0.0",
+    "version": "5.0.1",
     "description": "Tooltip web component for the mfp-design-system.",
     "license": "MIT",
     "repository": {
