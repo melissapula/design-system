@@ -1,5 +1,13 @@
 # @mfp-design-system/radio
 
+## 5.1.2
+
+### Patch Changes
+
+- b6a1d5a: Make the whole control clickable, and validate standalone radios. Clicking the box of `mfp-checkbox`, the track of `mfp-switch` or the ring of `mfp-radio` now toggles it, so a checkbox without a label can be used with a mouse. Before, only the label text responded. The `label` part is now a `<span>` inside one `<label>` that wraps the input, the visual control and the text; the part name is unchanged. A standalone `mfp-radio required` now blocks form submit until a radio with its name is checked, like a native radio. Selecting a radio also works when its `name` contains characters such as quotes.
+- 19067bc: Support form reset and disabled fieldsets, like native controls. `form.reset()` now puts each control back to the value or checked state it had when it was first added to the page, and the form value follows. Inside `<fieldset disabled>`, the inner control is disabled and the host looks disabled, while the public `disabled` property keeps whatever you set. Before, reset left user-entered values in place and a disabled fieldset left the controls editable. If your code relied on values surviving `form.reset()`, set them again after the reset. The date picker also closes its calendar when the form resets or the control becomes disabled.
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 5.1.1
 
 ### Patch Changes

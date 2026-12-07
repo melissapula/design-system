@@ -1,5 +1,12 @@
 # @mfp-design-system/card
 
+## 7.0.3
+
+### Patch Changes
+
+- 1c5ed29: Render the footer divider and padding. The footer wrapper was `display: contents`, which has no box, so its top border and `padding-top` were silently dropped. It is now a column flex box with the card's gap, so slotted footer content lays out as before, with the divider and spacing above it. `padding="none"` still removes the footer's padding but keeps the divider.
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 7.0.2
 
 ### Patch Changes

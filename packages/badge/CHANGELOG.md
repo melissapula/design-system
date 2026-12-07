@@ -1,5 +1,11 @@
 # @mfp-design-system/badge
 
+## 5.0.3
+
+### Patch Changes
+
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 5.0.2
 
 ### Patch Changes
