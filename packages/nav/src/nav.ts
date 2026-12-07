@@ -68,7 +68,11 @@ export class MfpNavBar extends LitElement {
             background: var(--color-brand-primary, #2563eb);
             color: var(--color-brand-primary-fg, #ffffff);
             border-bottom-color: var(--color-brand-primary-emphasis, #1e40af);
-            --mfp-nav-item-fg: rgba(255, 255, 255, 0.78);
+            /* Items use the full fg color: white at 78% opacity measured ~3.7:1 on
+               the blue, emerald and orange bars. The ring takes the fg color too,
+               because the default ring is the brand color, invisible on this bar. */
+            --mfp-nav-item-fg: var(--color-brand-primary-fg, #ffffff);
+            --focus-ring-color: var(--color-brand-primary-fg, #ffffff);
             --mfp-nav-item-fg-strong: var(--color-brand-primary-fg, #ffffff);
             --mfp-nav-item-hover-bg: rgba(255, 255, 255, 0.12);
             --mfp-nav-item-active-bg: rgba(255, 255, 255, 0.2);
@@ -443,7 +447,11 @@ export class MfpSideNav extends LitElement {
             background: var(--color-brand-primary, #2563eb);
             color: var(--color-brand-primary-fg, #ffffff);
             border-right-color: var(--color-brand-primary-emphasis, #1e40af);
-            --mfp-nav-item-fg: rgba(255, 255, 255, 0.78);
+            /* Items use the full fg color: white at 78% opacity measured ~3.7:1 on
+               the blue, emerald and orange bars. The ring takes the fg color too,
+               because the default ring is the brand color, invisible on this bar. */
+            --mfp-nav-item-fg: var(--color-brand-primary-fg, #ffffff);
+            --focus-ring-color: var(--color-brand-primary-fg, #ffffff);
             --mfp-nav-item-fg-strong: var(--color-brand-primary-fg, #ffffff);
             --mfp-nav-item-hover-bg: rgba(255, 255, 255, 0.12);
             --mfp-nav-item-active-bg: rgba(255, 255, 255, 0.2);

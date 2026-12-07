@@ -326,3 +326,30 @@ describe('nav accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('brand variant colors', () => {
+    for (const tag of ['mfp-nav-bar', 'mfp-side-nav'] as const) {
+        it(`${tag} gives items and the focus ring the bar's fg color`, async () => {
+            const wrapper = await fixture<HTMLDivElement>(
+                tag === 'mfp-nav-bar'
+                    ? html`<div style="--color-brand-primary-fg: rgb(1, 2, 3)">
+                          <mfp-nav-bar variant="brand"
+                              ><mfp-nav-item href="/a">A</mfp-nav-item></mfp-nav-bar
+                          >
+                      </div>`
+                    : html`<div style="--color-brand-primary-fg: rgb(1, 2, 3)">
+                          <mfp-side-nav variant="brand"
+                              ><mfp-nav-item href="/a">A</mfp-nav-item></mfp-side-nav
+                          >
+                      </div>`,
+            );
+            const item = wrapper.querySelector<MfpNavItem>('mfp-nav-item')!;
+            await item.updateComplete;
+            const link = item.shadowRoot!.querySelector('a')!;
+            expect(getComputedStyle(link).color).to.equal('rgb(1, 2, 3)');
+            expect(getComputedStyle(item).getPropertyValue('--focus-ring-color').trim()).to.equal(
+                'rgb(1, 2, 3)',
+            );
+        });
+    }
+});
