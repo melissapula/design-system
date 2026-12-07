@@ -29,6 +29,8 @@ const ANGULAR_PACKAGE = '@mfp-design-system/angular';
 const REACT_PACKAGE = '@mfp-design-system/react';
 const THEME_EXPORT_PREFIX = './themes/';
 const STACKABLE_THEME = 'dark';
+// The same dark theme, applied only when the OS is in dark mode.
+const STACKABLE_AUTO_THEME = 'dark-auto';
 const FORM_CONTROLS_PATTERN = /MFP_FORM_CONTROLS\s*=\s*\[([^\]]*)\]/;
 const WRAPPER_NAME_PATTERN = /\b(Mfp\w+)Component\b/g;
 // `export type ButtonSize = 'sm' | 'md' | 'lg';` in a package's dist/*.d.ts.
@@ -171,7 +173,9 @@ function functionSection(fn) {
 }
 
 function header({ elements, themes, formControlTags, angularFormControls }) {
-    const colorThemes = themes.filter((theme) => theme !== STACKABLE_THEME);
+    const colorThemes = themes.filter(
+        (theme) => theme !== STACKABLE_THEME && theme !== STACKABLE_AUTO_THEME,
+    );
     const packages = [...new Set(elements.map((e) => e.packageName))].sort();
     return [
         '# @mfp-design-system',
@@ -192,7 +196,7 @@ function header({ elements, themes, formControlTags, angularFormControls }) {
         "import '@mfp-design-system/button';",
         '```',
         '',
-        `Color themes: ${colorThemes.map(code).join(', ')}.${themes.includes(STACKABLE_THEME) ? ` ${code(STACKABLE_THEME)} stacks on top of a color theme: import it after the color theme.` : ''}`,
+        `Color themes: ${colorThemes.map(code).join(', ')}.${themes.includes(STACKABLE_THEME) ? ` ${code(STACKABLE_THEME)} stacks on top of a color theme: import it after the color theme.` : ''}${themes.includes(STACKABLE_AUTO_THEME) ? ` ${code(STACKABLE_AUTO_THEME)} is the same, but applies only when the operating system is in dark mode; import one or the other.` : ''}`,
         '',
         `Component packages: ${packages.map(code).join(', ')}.`,
         '',

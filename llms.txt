@@ -16,7 +16,7 @@ import '@mfp-design-system/tokens/themes/blue';
 import '@mfp-design-system/button';
 ```
 
-Color themes: `blue`, `terracotta`, `orange`, `sand`, `navy`, `emerald`. `dark` stacks on top of a color theme: import it after the color theme.
+Color themes: `blue`, `terracotta`, `orange`, `sand`, `navy`, `emerald`. `dark` stacks on top of a color theme: import it after the color theme. `dark-auto` is the same, but applies only when the operating system is in dark mode; import one or the other.
 
 Component packages: `@mfp-design-system/accordion`, `@mfp-design-system/alert`, `@mfp-design-system/avatar`, `@mfp-design-system/badge`, `@mfp-design-system/button`, `@mfp-design-system/card`, `@mfp-design-system/checkbox`, `@mfp-design-system/date-picker`, `@mfp-design-system/divider`, `@mfp-design-system/footer`, `@mfp-design-system/form-field`, `@mfp-design-system/icon-button`, `@mfp-design-system/input`, `@mfp-design-system/layout`, `@mfp-design-system/modal`, `@mfp-design-system/nav`, `@mfp-design-system/progress`, `@mfp-design-system/radio`, `@mfp-design-system/select`, `@mfp-design-system/spinner`, `@mfp-design-system/stepper`, `@mfp-design-system/switch`, `@mfp-design-system/tabs`, `@mfp-design-system/textarea`, `@mfp-design-system/toast`, `@mfp-design-system/tooltip`.
 

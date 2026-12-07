@@ -14,9 +14,10 @@
  *   import '@mfp-design-system/tokens/themes/terracotta';
  *   import '@mfp-design-system/tokens/themes/dark';
  *
- * Or auto-apply with prefers-color-scheme by wrapping the body in a
- * media query in your app's own CSS — the file is a flat :root block
- * so it's easy to copy into a media query if you want it gated.
+ * To follow the operating system's dark mode setting instead, import
+ * themes/dark-auto in place of this file. The build generates it from
+ * this file, wrapped in a prefers-color-scheme media query, so keep this
+ * file a single :root block after this comment.
  */
 :root {
     /* Text — light end of the neutral ramp */

@@ -160,6 +160,23 @@ Theme names are the **color** (not the project) so any app can pick any theme â€
 | `./themes/navy`       | portfolio         | `#1a2744` navy                                  |
 | `./themes/emerald`    | frula-homes       | `#177e5d` emerald                               |
 
+### Dark mode
+
+Dark mode stacks on top of any brand theme. It changes text, backgrounds, borders, status colors and shadows, and leaves the brand color alone. Import it after the brand theme so its rules win. Pick one of two files:
+
+| Subpath              | When it applies                                                 |
+| -------------------- | --------------------------------------------------------------- |
+| `./themes/dark`      | Always. Use it when the app decides, for example from a toggle. |
+| `./themes/dark-auto` | Only when the operating system is set to dark mode.             |
+
+```ts
+import '@mfp-design-system/tokens/css';
+import '@mfp-design-system/tokens/themes/terracotta';
+import '@mfp-design-system/tokens/themes/dark-auto';
+```
+
+`dark-auto.css` is generated from `dark.css` at build time, wrapped in `@media (prefers-color-scheme: dark)`, so edit `src/themes/dark.css` only.
+
 ### Authoring a new theme
 
 Create `src/themes/<name>.css` and at minimum override the brand semantic tokens:
