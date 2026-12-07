@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/badge",
-    "version": "5.0.2",
+    "version": "5.0.3",
     "description": "Badge / pill / chip web component for the mfp-design-system, built with Lit.",
     "license": "MIT",
     "repository": {

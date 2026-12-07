@@ -1,5 +1,25 @@
 # @mfp-design-system/toast
 
+## 5.0.3
+
+### Patch Changes
+
+- 3941992: Make toasts usable over a modal, announce them reliably, and pause them on hover or focus.
+    - The `showToast()` container is now a manual popover, so it renders above page content. A modal dialog makes everything outside it inert, popovers included, so while a modal dialog has focus the container moves inside that dialog and moves back when it closes. Toasts can then be seen and dismissed over an open `<mfp-modal>`.
+    - The container and its live regions are created when the module loads, not together with the first toast, which screen readers often skipped. Error toasts go to an assertive region and the rest to a polite one, and a toast inside a live region no longer adds its own `role="status"`. A toast used on its own gets `role="alert"` for errors and `role="status"` otherwise.
+    - The `duration` timer pauses while the pointer is over the toast or focus is inside it, and resumes with the time that was left. Changing `duration` after the toast is shown restarts the timer.
+
+- a35ed1d: Fix dark-mode surfaces and replace hardcoded colors with semantic tokens.
+    - New tokens `--color-background-inverse` (dark gray; light gray under the `dark` theme) and `--color-background-backdrop` (`rgba(0, 0, 0, 0.5)`).
+    - Tooltip, the default toast and the `dark` footer use `--color-background-inverse`. Under the `dark` theme they now turn light, so they no longer disappear into the page (1:1 before) and the dark footer's text is 7.2:1 instead of 2.4:1. The dark footer therefore renders light in dark mode.
+    - The `dark` theme's `--color-text-brand` is now a light tint of the loaded brand color instead of always blue, so warm themes keep warm brand text in dark mode.
+    - The switch's unchecked track uses `--color-border-strong`, like checkbox and radio borders. The white thumb on the track goes from 1.5:1 to 2.5:1 in light mode and 4.8:1 in dark mode.
+    - Focus and invalid rings on input, textarea, select and date-picker follow `--focus-ring-color` and `--color-status-error-solid` instead of fixed blue and red, so they match the theme. The modal backdrop uses `--color-background-backdrop`.
+
+    The components still work with tokens 0.9.x: where `--color-background-inverse` is missing, tooltip, toast and the dark footer use `--color-text-default` for their surface, which flips with the 0.9 `dark` theme too.
+
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 5.0.2
 
 ### Patch Changes

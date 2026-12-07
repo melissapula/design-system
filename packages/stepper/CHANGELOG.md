@@ -1,5 +1,12 @@
 # @mfp-design-system/stepper
 
+## 5.0.3
+
+### Patch Changes
+
+- 7c41d8c: Announce each step's status and follow `error` changes. A non-clickable step put its status in an `aria-label` on a generic `<div>`, where the attribute isn't allowed and isn't reliably announced. The status ("completed", "in progress" or "error") is now visually hidden text after the label; clickable steps keep their `aria-label`. Setting a step's `error` after it renders now updates its status; before, the stepper only re-derived statuses when `current`, `orientation` or `clickable` changed, or when steps were added.
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 5.0.2
 
 ### Patch Changes

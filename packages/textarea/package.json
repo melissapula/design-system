@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/textarea",
-    "version": "5.0.2",
+    "version": "5.0.3",
     "description": "Textarea web component for the mfp-design-system, built with Lit.",
     "license": "MIT",
     "repository": {

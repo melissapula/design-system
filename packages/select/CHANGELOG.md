@@ -1,5 +1,23 @@
 # @mfp-design-system/select
 
+## 7.0.3
+
+### Patch Changes
+
+- 19067bc: Support form reset and disabled fieldsets, like native controls. `form.reset()` now puts each control back to the value or checked state it had when it was first added to the page, and the form value follows. Inside `<fieldset disabled>`, the inner control is disabled and the host looks disabled, while the public `disabled` property keeps whatever you set. Before, reset left user-entered values in place and a disabled fieldset left the controls editable. If your code relied on values surviving `form.reset()`, set them again after the reset. The date picker also closes its calendar when the form resets or the control becomes disabled.
+- aa4d7de: Use native constraint validation and point the browser's message at the control. `mfp-input` and `mfp-textarea` now report the inner control's own validity, so `<mfp-input type="email" value="abc">` is invalid (`typeMismatch`) and blocks submit, just like a native input. An explicit `error` still takes priority. When a submit is blocked or `reportValidity()` fails, all four components now move focus to the inner control (the trigger for the date picker), so the browser can show its validation message there. Before, only `error` and `required` counted, and the browser had nothing to focus or point at.
+- 9722b0f: Honor `<option selected>`. When `value` is empty, `mfp-select` now shows the option marked `selected`, or the first option when there is no placeholder, and sets `value` to match, so the form submits what is shown. A form reset also returns to that option. Before, the select showed blank and submitted an empty value. An explicit `value` still wins, and a placeholder still keeps the value empty.
+- a35ed1d: Fix dark-mode surfaces and replace hardcoded colors with semantic tokens.
+    - New tokens `--color-background-inverse` (dark gray; light gray under the `dark` theme) and `--color-background-backdrop` (`rgba(0, 0, 0, 0.5)`).
+    - Tooltip, the default toast and the `dark` footer use `--color-background-inverse`. Under the `dark` theme they now turn light, so they no longer disappear into the page (1:1 before) and the dark footer's text is 7.2:1 instead of 2.4:1. The dark footer therefore renders light in dark mode.
+    - The `dark` theme's `--color-text-brand` is now a light tint of the loaded brand color instead of always blue, so warm themes keep warm brand text in dark mode.
+    - The switch's unchecked track uses `--color-border-strong`, like checkbox and radio borders. The white thumb on the track goes from 1.5:1 to 2.5:1 in light mode and 4.8:1 in dark mode.
+    - Focus and invalid rings on input, textarea, select and date-picker follow `--focus-ring-color` and `--color-status-error-solid` instead of fixed blue and red, so they match the theme. The modal backdrop uses `--color-background-backdrop`.
+
+    The components still work with tokens 0.9.x: where `--color-background-inverse` is missing, tooltip, toast and the dark footer use `--color-text-default` for their surface, which flips with the 0.9 `dark` theme too.
+
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 7.0.2
 
 ### Patch Changes

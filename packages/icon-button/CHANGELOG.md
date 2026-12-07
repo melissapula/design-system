@@ -1,5 +1,15 @@
 # @mfp-design-system/icon-button
 
+## 7.1.0
+
+### Minor Changes
+
+- ed28f23: Make `type="submit"` and `type="reset"` work. `<mfp-icon-button>` is now form-associated like `<mfp-button>`: clicking it submits or resets its enclosing `<form>`, and a new read-only `form` property returns that form. Before, the inner `<button>` sat in the shadow root with no form owner, so these types did nothing. A missing `label` no longer renders an empty `aria-label`, and its console warning fires once per element instead of on every update.
+
+### Patch Changes
+
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 7.0.2
 
 ### Patch Changes

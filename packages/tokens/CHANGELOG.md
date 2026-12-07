@@ -1,5 +1,25 @@
 # @mfp-design-system/tokens
 
+## 1.0.0
+
+### Major Changes
+
+- fcc8eaa: Darken the brand colors in the `orange`, `emerald` and `terracotta` themes so text on them meets the WCAG AA 4.5:1 minimum. Before, the label on a primary button was 2.8:1 in `orange`, 3.4:1 in `emerald` and 3.9:1 in `terracotta`.
+    - `orange`: primary `#f97316` to `#c2410c` (orange-700), hover `#ea580c` to `#9a3412`, emphasis `#c2410c` to `#7c2d12`.
+    - `emerald`: primary `#1d9e75` to `#177e5d`, hover `#177e5d` to `#125f46`, emphasis `#125f46` to `#0d4634`.
+    - `terracotta`: primary `#c4622a` to `#a3501f`, hover `#a3501f` to `#87421a`, emphasis `#8b6914` to `#7a5c12` (the brand badge was 4.2:1).
+
+    Apps on these themes will see a visibly darker accent on primary buttons, focus rings, selected states and brand nav bars. This release is tokens 1.0.0: from here on, renaming or removing a token name needs a major.
+
+- a35ed1d: Fix dark-mode surfaces and replace hardcoded colors with semantic tokens.
+    - New tokens `--color-background-inverse` (dark gray; light gray under the `dark` theme) and `--color-background-backdrop` (`rgba(0, 0, 0, 0.5)`).
+    - Tooltip, the default toast and the `dark` footer use `--color-background-inverse`. Under the `dark` theme they now turn light, so they no longer disappear into the page (1:1 before) and the dark footer's text is 7.2:1 instead of 2.4:1. The dark footer therefore renders light in dark mode.
+    - The `dark` theme's `--color-text-brand` is now a light tint of the loaded brand color instead of always blue, so warm themes keep warm brand text in dark mode.
+    - The switch's unchecked track uses `--color-border-strong`, like checkbox and radio borders. The white thumb on the track goes from 1.5:1 to 2.5:1 in light mode and 4.8:1 in dark mode.
+    - Focus and invalid rings on input, textarea, select and date-picker follow `--focus-ring-color` and `--color-status-error-solid` instead of fixed blue and red, so they match the theme. The modal backdrop uses `--color-background-backdrop`.
+
+    The components still work with tokens 0.9.x: where `--color-background-inverse` is missing, tooltip, toast and the dark footer use `--color-text-default` for their surface, which flips with the 0.9 `dark` theme too.
+
 ## 0.9.0
 
 ### Minor Changes

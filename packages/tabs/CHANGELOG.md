@@ -1,5 +1,12 @@
 # @mfp-design-system/tabs
 
+## 5.0.3
+
+### Patch Changes
+
+- a7b9e4f: Fix keyboard selection, disabled tabs and tabs added later. Arrow keys, Home and End now fire `change`, like a click already did. Keyboard moves and the default selection skip disabled tabs. Tabs and panels added or removed after the first render get their roles and ids; if the selected tab is removed, the first enabled tab is selected so one tab stays in the Tab order. Also removes the Lit dev-mode warning about scheduling an update after an update completed.
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 5.0.2
 
 ### Patch Changes

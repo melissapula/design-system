@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/progress",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Progress bar web component (single and stacked) for the mfp-design-system, built with Lit.",
     "license": "MIT",
     "repository": {

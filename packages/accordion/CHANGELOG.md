@@ -1,5 +1,12 @@
 # @mfp-design-system/accordion
 
+## 6.0.3
+
+### Patch Changes
+
+- f290743: A disabled accordion item can no longer be opened from the keyboard. Before, disabling only blocked the mouse: the header stayed in the Tab order and Enter or Space still toggled it. Its header now leaves the Tab order and ignores clicks, Enter and Space. Setting `open` from code still opens it.
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 6.0.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @mfp-design-system/form-field
 
+## 7.0.3
+
+### Patch Changes
+
+- 0433ffa: Make the hint and error reachable by assistive technology. The slotted control now gets the error text (or the hint text) as `aria-description`. Before, it got an `aria-describedby` pointing at ids inside the shadow root, which can't resolve from the light DOM, so nothing was announced. Setting `error`, `hint` or `required` after the first render now updates the control's `aria-description`, `aria-invalid` and `aria-required`; before, they were only set when the control was first slotted.
+- d8e24e5: Widen the `@mfp-design-system/tokens` peer range from `^0.9.0` to `^0.9.0 || ^1.0.0`. Below 1.0, a caret range allows only the same minor, so `^0.9.0` would reject the upcoming tokens 1.0.0 and installing it next to these components would fail with a peer-dependency conflict. Apps on tokens 0.9.x keep working unchanged.
+
 ## 7.0.2
 
 ### Patch Changes
