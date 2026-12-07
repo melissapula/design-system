@@ -777,6 +777,8 @@ CSS parts (style with ::part(name)):
 
 Package: `@mfp-design-system/toast`. Import: `import '@mfp-design-system/toast';`
 
+A toast message. Usually created with `showToast()`.
+
 Attributes (each also settable as a property):
 - `duration` (`number`, default `4000`)
 - `message` (`string`, default `''`)
@@ -821,3 +823,8 @@ Show a toast notification.
 
 Returns the created `<mfp-toast>` element so callers can dismiss it
 imperatively by calling `.remove()`.
+
+Toasts show above an open `<mfp-modal>` or other modal dialog and can be
+dismissed there, as long as the dialog holds focus when the toast is
+shown. A modal opened after a toast covers that toast until the next
+`showToast()` call.
