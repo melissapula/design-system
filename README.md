@@ -142,13 +142,14 @@ pnpm storybook     # http://localhost:6006
 | `pnpm storybook`        | Run Storybook locally                                                      |
 | `pnpm build-storybook`  | Build static Storybook output                                              |
 | `pnpm changeset`        | Create a new changeset                                                     |
+| `pnpm validate:quick`   | Run CI's fast checks (audit, contrast, format, lint, typecheck)            |
 | `pnpm validate`         | Run the full CI gate locally (audit, format, lint, typecheck, build, test) |
 | `pnpm release`          | Build and publish (CI uses this; don't run manually)                       |
 
 ### Pre-commit / pre-push gates
 
 - **Pre-commit** (husky): runs lint-staged — Prettier + ESLint on staged files only. Fast.
-- **Pre-push** (husky): runs `pnpm validate` — the full CI gate (audit-peers, format:check, lint, typecheck, build, test). Slow but catches everything CI would catch before you wait on GitHub.
+- **Pre-push** (husky): runs `pnpm validate:quick` — CI's fast checks (audit-peers, check-contrast, format:check, lint, typecheck). Takes under a minute. Build, tests and the Storybook and Angular example builds run in CI on the pull request; run `pnpm validate` to run all of them locally first.
 
 If you need to push WIP for backup, skip the pre-push hook with `git push --no-verify`. Don't skip on `main` — broken main blocks the release workflow.
 

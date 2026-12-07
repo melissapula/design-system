@@ -1,14 +1,15 @@
 #
-# Pre-push gate: runs the same checks CI runs, so failures surface here
-# instead of after you've pushed and waited for GitHub Actions.
+# Pre-push gate: the fast checks from CI (peer ranges, theme contrast,
+# format, lint, typecheck), so the common mistakes surface in under a minute.
+# Build, tests, the Storybook build and the Angular example build run in
+# CI on the pull request; run `pnpm validate` to run all of CI locally.
 #
-# Mirrors .github/workflows/ci.yml. Skip with `git push --no-verify` if
-# you intentionally want to push a WIP branch (don't skip on main).
+# Skip with `git push --no-verify` if you intentionally want to push a WIP
+# branch (don't skip on main).
 #
-# Skipped automatically when invoked from inside a CI environment —
-# the release workflow does its own `git push` to changeset-release/main
-# and CI doesn't install Playwright browsers, so running `pnpm test`
-# there would fail spuriously. CI has its own validation gates.
+# Skipped automatically when invoked from inside a CI environment: the
+# release workflow does its own `git push` to changeset-release/main, and
+# CI has its own validation gates.
 #
 
 if [ -n "$CI" ]; then
@@ -16,4 +17,4 @@ if [ -n "$CI" ]; then
     exit 0
 fi
 
-pnpm validate
+pnpm validate:quick
