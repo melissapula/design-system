@@ -8,11 +8,12 @@ An alert banner using the status color tokens. Optional heading + dismiss button
 <mfp-alert variant="error" heading="Couldn't save" dismissible>Try again in a moment.</mfp-alert>
 ```
 
-| Attribute     | Type                                          | Default  |
-| ------------- | --------------------------------------------- | -------- |
-| `variant`     | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` |
-| `heading`     | `string`                                      | `''`     |
-| `dismissible` | `boolean`                                     | `false`  |
+| Attribute       | Type                                          | Default     |
+| --------------- | --------------------------------------------- | ----------- |
+| `variant`       | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'`    |
+| `heading`       | `string`                                      | `''`        |
+| `dismissible`   | `boolean`                                     | `false`     |
+| `dismiss-label` | `string`                                      | `'Dismiss'` |
 
 Message content goes in the default slot. For `warning` and `error` the inner body has `role="alert"`, which interrupts the screen reader; for `info` and `success` it has `role="status"`, which waits for a pause.
 

@@ -83,6 +83,7 @@ Package: `@mfp-design-system/alert`. Import: `import '@mfp-design-system/alert';
 The dismiss button hides the alert by setting its `hidden` attribute; it never removes the element, so a framework that rendered it stays in control. To own the visibility yourself, call `preventDefault()` on `close` and remove the alert from your state (or bind `hidden`).
 
 Attributes (each also settable as a property):
+- `dismiss-label` (`string`, default `'Dismiss'`): Accessible name of the dismiss button. Translate it for non-English pages. Property: `dismissLabel`.
 - `dismissible` (`boolean`, default `false`)
 - `heading` (`string`, default `''`)
 - `variant` (`'info' | 'success' | 'warning' | 'error'`, default `'info'`)
@@ -230,6 +231,7 @@ Angular form control: `MfpDatePickerComponent` from `@mfp-design-system/angular`
 `<mfp-date-picker>` — a custom date picker. Renders a trigger button that opens a calendar popover below. Form-associated like the other input components: pair with `<form>` + `name=` and the selected date submits as an ISO `YYYY-MM-DD` string.
 
 Attributes (each also settable as a property):
+- `calendar-label` (`string`, default `'Choose date'`): Accessible name of the calendar popup. Translate it for non-English pages. Property: `calendarLabel`.
 - `disabled` (`boolean`, default `false`)
 - `error` (`string`, default `''`)
 - `hint` (`string`, default `''`)
@@ -238,7 +240,9 @@ Attributes (each also settable as a property):
 - `max` (`string`, default `''`): Latest selectable date as `YYYY-MM-DD`.
 - `min` (`string`, default `''`): Earliest selectable date as `YYYY-MM-DD`.
 - `name` (`string`, default `''`)
+- `next-month-label` (`string`, default `'Next month'`): Accessible name of the next-month button. Property: `nextMonthLabel`.
 - `placeholder` (`string`, default `'Select a date'`)
+- `previous-month-label` (`string`, default `'Previous month'`): Accessible name of the previous-month button. Property: `previousMonthLabel`.
 - `required` (`boolean`, default `false`)
 - `value` (`string`, default `''`): Selected date as `YYYY-MM-DD`. Empty string when no selection.
 
@@ -377,6 +381,7 @@ Package: `@mfp-design-system/modal`. Import: `import '@mfp-design-system/modal';
 `<mfp-modal>` — a modal dialog built on the native `<dialog>` element.
 
 Attributes (each also settable as a property):
+- `close-label` (`string`, default `'Close'`): Accessible name of the × close button. Translate it for non-English pages. Property: `closeLabel`.
 - `dismissible` (`boolean`, default `true`): If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true. In HTML, write `dismissible="false"`.
 - `label` (`string`, default `''`): Accessible name for the dialog, read by screen readers when it opens. Set it to the dialog's title. Without it, the dialog points `aria-labelledby` at the header wrapper.
 - `no-close-button` (`boolean`, default `false`): If true, hides the built-in × close button in the header. Default: false. Property: `noCloseButton`.
@@ -410,8 +415,10 @@ Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
 
 Attributes (each also settable as a property):
 - `breakpoint` (`number`, default `768`): Width (px) below which the bar collapses into a hamburger-toggleable dropdown. Set to 0 to disable responsive collapse entirely.
+- `close-menu-label` (`string`, default `'Close menu'`): Accessible name of the menu button while the menu is open. Property: `closeMenuLabel`.
 - `label` (`string`, default `'Main'`): Accessible name of the navigation landmark. Give each nav bar on a page a distinct label (e.g. "Main", "Account").
 - `menu-open` (`boolean`, default `false`): Whether the collapsed dropdown menu is open. No effect above the breakpoint. Reflected for CSS / test hooks. Property: `menuOpen`.
+- `open-menu-label` (`string`, default `'Open menu'`): Accessible name of the menu button while the menu is closed. Property: `openMenuLabel`.
 - `sticky` (`boolean`, default `false`)
 - `variant` (`'default' | 'brand'`, default `'default'`)
 
@@ -621,6 +628,9 @@ Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
 
 Attributes (each also settable as a property):
 - `breakpoint` (`number`, default `768`): Viewport width (px) below which the side nav collapses into a menu button and a drawer. Set to 0 to disable. Default: 768.
+- `drawer-label` (`string`, default `'Navigation'`): Accessible name of the drawer shown below the breakpoint. Property: `drawerLabel`.
+- `label` (`string`, default `'Side navigation'`): Accessible name of the navigation landmark.
+- `menu-label` (`string`, default `'Open navigation'`): Accessible name of the menu button shown below the breakpoint. Property: `menuLabel`.
 - `open` (`boolean`, default `false`): Whether the drawer is open. No effect above the breakpoint.
 - `variant` (`'default' | 'brand'`, default `'default'`)
 
@@ -673,6 +683,9 @@ Attributes (each also settable as a property):
 - `status` (`'pending' | 'current' | 'completed' | 'error'`, default `'pending'`)
 - `total` (`number`, default `0`)
 
+Properties (JavaScript only):
+- `statusLabels` (`StepStatusLabels`, default `{ completed: 'completed', current: 'in progress', error: 'error', }`)
+
 CSS parts (style with ::part(name)):
 - `circle`: The step number or status icon.
 - `connector`: The line to the next step.
@@ -687,7 +700,10 @@ Package: `@mfp-design-system/stepper`. Import: `import '@mfp-design-system/stepp
 
 Attributes (each also settable as a property):
 - `clickable` (`boolean`, default `false`)
+- `completed-label`: Read after a completed step's label. Translate it for non-English pages. Property: `completedLabel`.
 - `current` (`number`, default `0`)
+- `current-label`: Read after the current step's label. Property: `currentLabel`.
+- `error-label`: Read after a failed step's label. Property: `errorLabel`.
 - `orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`)
 
 Events:
@@ -814,6 +830,7 @@ Package: `@mfp-design-system/toast`. Import: `import '@mfp-design-system/toast';
 A toast message. Usually created with `showToast()`.
 
 Attributes (each also settable as a property):
+- `dismiss-label` (`string`, default `'Dismiss'`): Accessible name of the dismiss button. Translate it for non-English pages. Property: `dismissLabel`.
 - `duration` (`number`, default `4000`)
 - `message` (`string`, default `''`)
 - `variant` (`'info' | 'success' | 'warning' | 'error'`, default `'info'`)

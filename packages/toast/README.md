@@ -16,11 +16,12 @@ persistent.remove();
 
 ## `showToast(options)`
 
-| Option     | Type                                          | Default    | Description                                           |
-| ---------- | --------------------------------------------- | ---------- | ----------------------------------------------------- |
-| `message`  | string                                        | (required) | Toast text                                            |
-| `variant`  | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'`   | Background color                                      |
-| `duration` | number (ms)                                   | `4000`     | Auto-dismiss after this many ms. Pass `0` for sticky. |
+| Option         | Type                                          | Default     | Description                                                                        |
+| -------------- | --------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `message`      | string                                        | (required)  | Toast text                                                                         |
+| `variant`      | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'`    | Background color                                                                   |
+| `duration`     | number (ms)                                   | `4000`      | Auto-dismiss after this many ms. Pass `0` for sticky.                              |
+| `dismissLabel` | string                                        | `'Dismiss'` | Accessible name of the dismiss button (`dismiss-label` attribute on `<mfp-toast>`) |
 
 Returns the created `<mfp-toast>` element so you can dismiss it manually via `.remove()`.
 

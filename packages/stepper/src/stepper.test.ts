@@ -380,3 +380,60 @@ describe('<mfp-step> visuals', () => {
         expect(getComputedStyle(circle).outlineStyle).to.equal('solid');
     });
 });
+
+describe('<mfp-stepper> built-in strings', () => {
+    const statusText = (step: MfpStep) =>
+        step.shadowRoot!.querySelector('.visually-hidden')?.textContent ?? '';
+
+    async function setup(attrs: { completed?: string; current?: string; error?: string } = {}) {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper
+                current="1"
+                completed-label=${attrs.completed ?? 'completed'}
+                current-label=${attrs.current ?? 'in progress'}
+                error-label=${attrs.error ?? 'error'}
+            >
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+                <mfp-step label="C" error></mfp-step>
+            </mfp-stepper>
+        `);
+        await el.updateComplete;
+        const steps = [...el.querySelectorAll<MfpStep>('mfp-step')];
+        await Promise.all(steps.map((s) => s.updateComplete));
+        return { el, steps };
+    }
+
+    it('reads English status words by default', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper current="1">
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+            </mfp-stepper>
+        `);
+        await el.updateComplete;
+        const steps = [...el.querySelectorAll<MfpStep>('mfp-step')];
+        await Promise.all(steps.map((s) => s.updateComplete));
+        expect(statusText(steps[0]!)).to.equal(', completed');
+        expect(statusText(steps[1]!)).to.equal(', in progress');
+    });
+
+    it('reads status words from the stepper attributes', async () => {
+        const { steps } = await setup({
+            completed: 'terminé',
+            current: 'en cours',
+            error: 'erreur',
+        });
+        expect(statusText(steps[0]!)).to.equal(', terminé');
+        expect(statusText(steps[1]!)).to.equal(', en cours');
+        expect(statusText(steps[2]!)).to.equal(', erreur');
+    });
+
+    it('updates the steps when a status word changes after render', async () => {
+        const { el, steps } = await setup();
+        el.completedLabel = 'terminé';
+        await el.updateComplete;
+        await steps[0]!.updateComplete;
+        expect(statusText(steps[0]!)).to.equal(', terminé');
+    });
+});

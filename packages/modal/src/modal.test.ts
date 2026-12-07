@@ -339,3 +339,20 @@ describe('<mfp-modal> dismissible attribute', () => {
         expect(el.open).to.equal(true);
     });
 });
+
+describe('<mfp-modal> built-in strings', () => {
+    const closeLabel = (el: MfpModal) =>
+        el.shadowRoot!.querySelector('.close')!.getAttribute('aria-label');
+
+    it('names the close button "Close" by default', async () => {
+        const el = await fixture<MfpModal>(html`<mfp-modal>Hello</mfp-modal>`);
+        expect(closeLabel(el)).to.equal('Close');
+    });
+
+    it('names the close button from close-label', async () => {
+        const el = await fixture<MfpModal>(
+            html`<mfp-modal close-label="Fermer">Bonjour</mfp-modal>`,
+        );
+        expect(closeLabel(el)).to.equal('Fermer');
+    });
+});

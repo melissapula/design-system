@@ -119,6 +119,8 @@ export class MfpAlert extends LitElement {
     @property({ reflect: true }) variant: AlertVariant = 'info';
     @property() heading = '';
     @property({ type: Boolean, attribute: 'dismissible' }) dismissible = false;
+    /** Accessible name of the dismiss button. Translate it for non-English pages. */
+    @property({ attribute: 'dismiss-label' }) dismissLabel = 'Dismiss';
 
     private _onClose = () => {
         const proceed = this.dispatchEvent(
@@ -147,7 +149,7 @@ export class MfpAlert extends LitElement {
                       type="button"
                       class="close"
                       part="close"
-                      aria-label="Dismiss"
+                      aria-label=${this.dismissLabel}
                       @click=${this._onClose}
                   >
                       <svg viewBox="0 0 16 16" width="16" height="16" fill="none">

@@ -451,3 +451,59 @@ describe('<mfp-side-nav> drawer below the breakpoint', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('nav built-in strings', () => {
+    it('names the nav bar menu button from open-menu-label and close-menu-label', async () => {
+        const el = await fixture<MfpNavBar>(html`
+            <mfp-nav-bar open-menu-label="Ouvrir le menu" close-menu-label="Fermer le menu">
+                <mfp-nav-item href="/a">A</mfp-nav-item>
+            </mfp-nav-bar>
+        `);
+        await el.updateComplete;
+        const toggle = el.shadowRoot!.querySelector<HTMLButtonElement>('.menu-toggle')!;
+        expect(toggle.getAttribute('aria-label')).to.equal('Ouvrir le menu');
+
+        el.menuOpen = true;
+        await el.updateComplete;
+        expect(toggle.getAttribute('aria-label')).to.equal('Fermer le menu');
+    });
+
+    it('keeps the English side nav names by default', async () => {
+        const el = await fixture<MfpSideNav>(html`
+            <mfp-side-nav breakpoint="100000">
+                <mfp-nav-item href="/a">A</mfp-nav-item>
+            </mfp-side-nav>
+        `);
+        await el.updateComplete;
+        const root = el.shadowRoot!;
+        expect(root.querySelector('nav')!.getAttribute('aria-label')).to.equal('Side navigation');
+        expect(root.querySelector('.toggle')!.getAttribute('aria-label')).to.equal(
+            'Open navigation',
+        );
+        expect(root.querySelector('.drawer')!.getAttribute('aria-label')).to.equal('Navigation');
+    });
+
+    it('names the side nav landmark, menu button and drawer from attributes', async () => {
+        const el = await fixture<MfpSideNav>(html`
+            <mfp-side-nav
+                breakpoint="100000"
+                label="Navigation latérale"
+                menu-label="Ouvrir la navigation"
+                drawer-label="Navigation principale"
+            >
+                <mfp-nav-item href="/a">A</mfp-nav-item>
+            </mfp-side-nav>
+        `);
+        await el.updateComplete;
+        const root = el.shadowRoot!;
+        expect(root.querySelector('nav')!.getAttribute('aria-label')).to.equal(
+            'Navigation latérale',
+        );
+        expect(root.querySelector('.toggle')!.getAttribute('aria-label')).to.equal(
+            'Ouvrir la navigation',
+        );
+        expect(root.querySelector('.drawer')!.getAttribute('aria-label')).to.equal(
+            'Navigation principale',
+        );
+    });
+});

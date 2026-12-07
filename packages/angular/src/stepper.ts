@@ -29,8 +29,20 @@ export class MfpStepperComponent {
     @Input() set clickable(v: MfpStepper['clickable']) {
         this.el.clickable = v;
     }
+    /** Read after a completed step's label. Translate it for non-English pages. */
+    @Input() set completedLabel(v: MfpStepper['completedLabel']) {
+        this.el.completedLabel = v;
+    }
     @Input() set current(v: MfpStepper['current']) {
         this.el.current = v;
+    }
+    /** Read after the current step's label. */
+    @Input() set currentLabel(v: MfpStepper['currentLabel']) {
+        this.el.currentLabel = v;
+    }
+    /** Read after a failed step's label. */
+    @Input() set errorLabel(v: MfpStepper['errorLabel']) {
+        this.el.errorLabel = v;
     }
     @Input() set orientation(v: MfpStepper['orientation']) {
         this.el.orientation = v;

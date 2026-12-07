@@ -295,6 +295,12 @@ export class MfpDatePicker extends LitElement {
     @property() name = '';
     @property() label = '';
     @property() placeholder = 'Select a date';
+    /** Accessible name of the calendar popup. Translate it for non-English pages. */
+    @property({ attribute: 'calendar-label' }) calendarLabel = 'Choose date';
+    /** Accessible name of the previous-month button. */
+    @property({ attribute: 'previous-month-label' }) previousMonthLabel = 'Previous month';
+    /** Accessible name of the next-month button. */
+    @property({ attribute: 'next-month-label' }) nextMonthLabel = 'Next month';
     @property() hint = '';
     @property() error = '';
     /** Earliest selectable date as `YYYY-MM-DD`. */
@@ -755,14 +761,14 @@ export class MfpDatePicker extends LitElement {
                 class="popup"
                 part="popup"
                 role="dialog"
-                aria-label="Choose date"
+                aria-label=${this.calendarLabel}
                 @click=${(e: Event) => e.stopPropagation()}
             >
                 <div class="nav">
                     <button
                         type="button"
                         class="nav-btn"
-                        aria-label="Previous month"
+                        aria-label=${this.previousMonthLabel}
                         @click=${() => this._navMonth(-1)}
                     >
                         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -781,7 +787,7 @@ export class MfpDatePicker extends LitElement {
                     <button
                         type="button"
                         class="nav-btn"
-                        aria-label="Next month"
+                        aria-label=${this.nextMonthLabel}
                         @click=${() => this._navMonth(1)}
                     >
                         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">

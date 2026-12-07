@@ -18,6 +18,10 @@ export class MfpAlertComponent {
     @Input() set dismissible(v: MfpAlert['dismissible']) {
         this.el.dismissible = v;
     }
+    /** Accessible name of the dismiss button. Translate it for non-English pages. */
+    @Input() set dismissLabel(v: MfpAlert['dismissLabel']) {
+        this.el.dismissLabel = v;
+    }
     @Input() set heading(v: MfpAlert['heading']) {
         this.el.heading = v;
     }

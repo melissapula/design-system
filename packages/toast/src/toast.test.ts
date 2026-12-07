@@ -211,3 +211,31 @@ describe('<mfp-toast> colors', () => {
         });
     }
 });
+
+describe('<mfp-toast> built-in strings', () => {
+    afterEach(() => {
+        document.getElementById(CONTAINER_ID)?.remove();
+    });
+
+    const closeLabel = (el: MfpToast) =>
+        el.shadowRoot!.querySelector('.close')!.getAttribute('aria-label');
+
+    it('names the dismiss button "Dismiss" by default', async () => {
+        const el = await fixture<MfpToast>(html`<mfp-toast message="Saved"></mfp-toast>`);
+        expect(closeLabel(el)).to.equal('Dismiss');
+    });
+
+    it('names the dismiss button from dismiss-label', async () => {
+        const el = await fixture<MfpToast>(
+            html`<mfp-toast message="Enregistré" dismiss-label="Fermer"></mfp-toast>`,
+        );
+        expect(closeLabel(el)).to.equal('Fermer');
+    });
+
+    it('passes dismissLabel through showToast()', async () => {
+        const toast = showToast({ message: 'Enregistré', dismissLabel: 'Fermer' });
+        await toast.updateComplete;
+        expect(closeLabel(toast)).to.equal('Fermer');
+        toast.remove();
+    });
+});

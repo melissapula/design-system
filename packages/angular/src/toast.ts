@@ -15,6 +15,10 @@ import type { MfpToast } from '@mfp-design-system/toast';
 })
 export class MfpToastComponent {
     private readonly el = inject<ElementRef<MfpToast>>(ElementRef).nativeElement;
+    /** Accessible name of the dismiss button. Translate it for non-English pages. */
+    @Input() set dismissLabel(v: MfpToast['dismissLabel']) {
+        this.el.dismissLabel = v;
+    }
     @Input() set duration(v: MfpToast['duration']) {
         this.el.duration = v;
     }

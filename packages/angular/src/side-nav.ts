@@ -19,6 +19,18 @@ export class MfpSideNavComponent {
     @Input() set breakpoint(v: MfpSideNav['breakpoint']) {
         this.el.breakpoint = v;
     }
+    /** Accessible name of the drawer shown below the breakpoint. */
+    @Input() set drawerLabel(v: MfpSideNav['drawerLabel']) {
+        this.el.drawerLabel = v;
+    }
+    /** Accessible name of the navigation landmark. */
+    @Input() set label(v: MfpSideNav['label']) {
+        this.el.label = v;
+    }
+    /** Accessible name of the menu button shown below the breakpoint. */
+    @Input() set menuLabel(v: MfpSideNav['menuLabel']) {
+        this.el.menuLabel = v;
+    }
     /** Whether the drawer is open. No effect above the breakpoint. */
     @Input() set open(v: MfpSideNav['open']) {
         this.el.open = v;
