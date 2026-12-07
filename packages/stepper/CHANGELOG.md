@@ -1,5 +1,15 @@
 # @mfp-design-system/stepper
 
+## 5.1.0
+
+### Minor Changes
+
+- bdce5f3: Horizontal steppers no longer overlap their labels on narrow screens. When there is less than 96px per step, the step labels are hidden visually (screen readers still read them) and the current step's label shows below the row. The caption is exposed as the `caption` CSS part. Before, a six-step stepper at 375px drew its labels on top of each other.
+
+### Patch Changes
+
+- 5b04ce9: The current step shows only its pulsing dot, as documented, instead of drawing the dot on top of the step number. A focused clickable step shows one focus ring, on its circle, instead of the browser's outline around the whole step as well.
+
 ## 5.0.3
 
 ### Patch Changes

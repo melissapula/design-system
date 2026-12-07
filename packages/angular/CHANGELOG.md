@@ -1,5 +1,52 @@
 # @mfp-design-system/angular
 
+## 0.2.1
+
+### Patch Changes
+
+- 5079bab: `<mfp-side-nav>` now works on phones. Below `breakpoint` (default 768px, measured against the viewport; 0 disables it) it collapses to a menu button, and its header, items and footer open in a drawer over the page. Before, it kept its 240px width, which left 135px of a 375px screen for content.
+
+    The drawer is a native modal `<dialog>`, so focus stays inside while it is open. It closes on Escape, a backdrop click, choosing an item or `close()`, then returns focus to the menu button and fires `close`. New API: `breakpoint`, `open`, `show()`, `close()`, the `close` event, and the `toggle` and `drawer` CSS parts. Apps with their own menu button can hide the built-in one with `::part(toggle)`.
+
+- 16e436f: `dismissible="false"` in HTML now turns dismissal off. `dismissible` was a Boolean attribute defaulting to true, and a Boolean attribute can only turn a property on, so there was no way to disable it from markup. The attribute now reads `"false"` as false and anything else, or no attribute, as true. Setting the property from JavaScript or a framework binding works as before.
+- Updated dependencies [5079bab]
+- Updated dependencies [bdce5f3]
+- Updated dependencies [f1e63e7]
+- Updated dependencies [550b66d]
+- Updated dependencies [14d3724]
+- Updated dependencies [58ec1fb]
+- Updated dependencies [16e436f]
+- Updated dependencies [83d0d4c]
+- Updated dependencies [ce787c2]
+- Updated dependencies [5b04ce9]
+- Updated dependencies [904ebd5]
+    - @mfp-design-system/nav@5.2.0
+    - @mfp-design-system/stepper@5.1.0
+    - @mfp-design-system/tabs@5.0.4
+    - @mfp-design-system/badge@5.0.4
+    - @mfp-design-system/footer@5.0.4
+    - @mfp-design-system/form-field@7.0.4
+    - @mfp-design-system/layout@1.1.1
+    - @mfp-design-system/modal@7.1.1
+    - @mfp-design-system/toast@5.0.4
+    - @mfp-design-system/button@7.0.4
+    - @mfp-design-system/icon-button@7.1.1
+    - @mfp-design-system/tooltip@5.0.4
+    - @mfp-design-system/accordion@6.0.3
+    - @mfp-design-system/alert@5.1.0
+    - @mfp-design-system/avatar@5.0.3
+    - @mfp-design-system/card@7.0.3
+    - @mfp-design-system/checkbox@7.0.3
+    - @mfp-design-system/date-picker@1.0.3
+    - @mfp-design-system/divider@5.0.3
+    - @mfp-design-system/input@7.0.3
+    - @mfp-design-system/progress@0.1.2
+    - @mfp-design-system/radio@5.1.2
+    - @mfp-design-system/select@7.0.3
+    - @mfp-design-system/spinner@5.0.3
+    - @mfp-design-system/switch@7.0.3
+    - @mfp-design-system/textarea@5.0.3
+
 ## 0.2.0
 
 ### Minor Changes
