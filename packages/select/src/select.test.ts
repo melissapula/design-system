@@ -1,5 +1,5 @@
 import { aTimeout, expect, fixture, html } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { emulateMedia, sendKeys } from '@web/test-runner-commands';
 import './select.js';
 import type { MfpSelect } from './select.js';
 
@@ -312,5 +312,26 @@ describe('<mfp-select> focus', () => {
         el.focus();
         // Compare by identity: chai stalls formatting elements in a failed equal.
         expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});
+
+describe('<mfp-select> option colors', () => {
+    afterEach(async () => {
+        await emulateMedia({ colorScheme: 'light' });
+    });
+
+    it('gives options the theme surface and text colors when the OS is in dark mode', async () => {
+        await emulateMedia({ colorScheme: 'dark' });
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Theme">
+                <option value="a">A</option>
+                <option value="b">B</option>
+            </mfp-select>
+        `);
+        const option = el.shadowRoot!.querySelector('option')!;
+        const control = el.shadowRoot!.querySelector('.control')!;
+        const optionStyle = getComputedStyle(option);
+        expect(optionStyle.backgroundColor).to.equal(getComputedStyle(control).backgroundColor);
+        expect(optionStyle.color).to.equal(getComputedStyle(el).color);
     });
 });
