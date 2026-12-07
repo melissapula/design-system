@@ -121,3 +121,13 @@ describe('<mfp-switch> mouse', () => {
         expect(changes).to.equal(1);
     });
 });
+
+describe('<mfp-switch> focus', () => {
+    it('focus() moves focus to the inner <input>', async () => {
+        const el = await fixture<MfpSwitch>(html`<mfp-switch>Wi-Fi</mfp-switch>`);
+        const inner = el.shadowRoot!.querySelector('input');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});

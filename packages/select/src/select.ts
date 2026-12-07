@@ -30,6 +30,15 @@ let selectIdCounter = 0;
  */
 @customElement('mfp-select')
 export class MfpSelect extends LitElement {
+    /**
+     * Sends focus to the inner <select>, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static override styles = css`
         :host {
             display: block;

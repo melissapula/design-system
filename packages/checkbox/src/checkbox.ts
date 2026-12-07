@@ -12,6 +12,15 @@ let checkboxIdCounter = 0;
  */
 @customElement('mfp-checkbox')
 export class MfpCheckbox extends LitElement {
+    /**
+     * Sends focus to the inner <input>, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static formAssociated = true;
 
     static override styles = css`

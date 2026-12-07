@@ -10,6 +10,15 @@ export type IconButtonSize = 'sm' | 'md' | 'lg';
  */
 @customElement('mfp-icon-button')
 export class MfpIconButton extends LitElement {
+    /**
+     * Sends focus to the inner <button>, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static formAssociated = true;
 
     private _internals: ElementInternals;

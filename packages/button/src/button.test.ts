@@ -103,3 +103,13 @@ describe('<mfp-button> colors', () => {
         expect(getComputedStyle(button).color).to.equal('rgb(1, 2, 3)');
     });
 });
+
+describe('<mfp-button> focus', () => {
+    it('focus() moves focus to the inner <button>', async () => {
+        const el = await fixture<MfpButton>(html`<mfp-button>Save</mfp-button>`);
+        const inner = el.shadowRoot!.querySelector('button');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});

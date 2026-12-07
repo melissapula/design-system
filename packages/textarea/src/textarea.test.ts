@@ -138,3 +138,13 @@ describe('<mfp-textarea> constraint validation', () => {
         expect(el.shadowRoot!.activeElement === ta, 'inner textarea focused').to.equal(true);
     });
 });
+
+describe('<mfp-textarea> focus', () => {
+    it('focus() moves focus to the inner <textarea>', async () => {
+        const el = await fixture<MfpTextarea>(html`<mfp-textarea label="Notes"></mfp-textarea>`);
+        const inner = el.shadowRoot!.querySelector('textarea');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});

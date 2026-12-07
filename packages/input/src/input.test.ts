@@ -177,3 +177,13 @@ describe('<mfp-input> constraint validation', () => {
         expect(el.shadowRoot!.activeElement === input, 'inner input focused').to.equal(true);
     });
 });
+
+describe('<mfp-input> focus', () => {
+    it('focus() moves focus to the inner <input>', async () => {
+        const el = await fixture<MfpInput>(html`<mfp-input label="Name"></mfp-input>`);
+        const inner = el.shadowRoot!.querySelector('input');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});

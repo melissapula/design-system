@@ -42,6 +42,15 @@ function validityFlags(validity: ValidityState): ValidityStateFlags {
  */
 @customElement('mfp-textarea')
 export class MfpTextarea extends LitElement {
+    /**
+     * Sends focus to the inner <textarea>, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static formAssociated = true;
 
     static override styles = css`

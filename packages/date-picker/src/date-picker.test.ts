@@ -454,3 +454,15 @@ describe('<mfp-date-picker> built-in strings', () => {
         });
     });
 });
+
+describe('<mfp-date-picker> focus', () => {
+    it('focus() moves focus to the inner trigger button', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start date"></mfp-date-picker>`,
+        );
+        const inner = el.shadowRoot!.querySelector('.trigger');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});
