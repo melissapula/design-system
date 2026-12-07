@@ -24,12 +24,17 @@
     --color-text-muted: var(--color-neutral-400);
     --color-text-inverse: var(--color-neutral-900);
     --color-text-inverse-muted: var(--color-neutral-600);
-    --color-text-brand: var(--color-brand-300);
+    /* A light tint of whichever brand theme is loaded, so a warm theme
+       keeps a warm brand text color in dark mode. */
+    --color-text-brand: color-mix(in srgb, var(--color-brand-primary) 50%, var(--color-neutral-0));
 
     /* Backgrounds — dark grays. neutral-900 is the page base. */
     --color-background-default: var(--color-neutral-900);
     --color-background-subtle: var(--color-neutral-800);
     --color-background-muted: var(--color-neutral-700);
+    /* Inverse surfaces (tooltip, toast, dark footer) turn light so they
+       still stand out from the dark page. */
+    --color-background-inverse: var(--color-neutral-50);
 
     /* Borders — mid gray so they read on dark backgrounds */
     --color-border-default: var(--color-neutral-700);

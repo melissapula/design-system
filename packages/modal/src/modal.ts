@@ -69,7 +69,7 @@ export class MfpModal extends LitElement {
         }
 
         dialog::backdrop {
-            background: rgba(0, 0, 0, 0.5);
+            background: var(--color-background-backdrop, rgba(0, 0, 0, 0.5));
             animation: mfp-modal-fade-in var(--motion-duration-fast, 150ms)
                 var(--motion-easing-standard, ease) forwards;
         }

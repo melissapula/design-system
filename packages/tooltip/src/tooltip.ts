@@ -49,8 +49,10 @@ export class MfpTooltip extends LitElement {
         .bubble {
             position: absolute;
             z-index: var(--z-tooltip, 700);
-            background: var(--color-neutral-900, #111827);
-            color: var(--color-neutral-0, #ffffff);
+            /* text-default fallback: tokens 0.9.x has no background-inverse, and
+               its dark theme flips text-inverse, so the surface must flip too. */
+            background: var(--color-background-inverse, var(--color-text-default, #111827));
+            color: var(--color-text-inverse, #ffffff);
             font-size: var(--text-caption, 12px);
             line-height: var(--font-line-height-tight, 1.2);
             padding: var(--space-component-sm, 8px) var(--space-component-md, 12px);

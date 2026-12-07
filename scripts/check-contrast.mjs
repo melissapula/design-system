@@ -14,7 +14,8 @@
  * `:root` custom properties on top, then dark.css on top of that.
  *
  * Add a pair to PAIRS when a component puts one token on top of another.
- * Text pairs need 4.5:1 (WCAG 1.4.3 AA).
+ * Text pairs need 4.5:1 (WCAG 1.4.3 AA); a surface that must be told
+ * apart from what is behind it needs 3:1 (WCAG 1.4.11).
  */
 
 import { readdir, readFile } from 'node:fs/promises';
@@ -28,6 +29,7 @@ const THEMES_DIR = join(TOKENS_SRC, 'themes');
 const DARK_THEME = 'dark';
 
 const TEXT = 4.5;
+const NON_TEXT = 3;
 
 /** [foreground, background, minimum ratio, where it is used] */
 const PAIRS = [
@@ -49,6 +51,15 @@ const PAIRS = [
         TEXT,
         'brand badge, active nav item',
     ],
+    ['--color-text-inverse', '--color-background-inverse', TEXT, 'tooltip, toast'],
+    ['--color-text-inverse-muted', '--color-background-inverse', TEXT, 'dark footer text'],
+    [
+        '--color-background-inverse',
+        '--color-background-default',
+        NON_TEXT,
+        'tooltip and toast surface against the page',
+    ],
+    ['--color-text-brand', '--color-background-default', TEXT, 'brand-colored text'],
 ];
 
 const isVerbose = process.argv.includes('--verbose');
@@ -75,18 +86,45 @@ function parseThemeCss(css) {
     return declarations;
 }
 
-/** Resolves a token to a hex string, following `{a.b}` and `var(--x)`. */
+const COLOR_MIX = /^color-mix\(in srgb,\s*(.+?)\s+(\d+(?:\.\d+)?)%\s*,\s*(.+)\)$/;
+
+/**
+ * Mixes two hex colors the way `color-mix(in srgb, a p%, b)` does:
+ * channel by channel in gamma-encoded sRGB.
+ */
+function mixSrgb(a, b, weightOfA) {
+    const channel = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+    return `#${[1, 3, 5]
+        .map((i) => Math.round(channel(a, i) * weightOfA + channel(b, i) * (1 - weightOfA)))
+        .map((c) => c.toString(16).padStart(2, '0'))
+        .join('')}`;
+}
+
+/**
+ * Resolves a raw token value to a hex string. Follows `{a.b}` and
+ * `var(--x)` references and evaluates `color-mix(in srgb, ...)`.
+ */
+function resolveValue(vars, raw, seen) {
+    const dtcgRef = /^\{([\w.-]+)\}$/.exec(raw);
+    if (dtcgRef) return resolve(vars, `--${dtcgRef[1].replace(/\./g, '-')}`, seen);
+    const cssRef = /^var\((--[\w-]+)\)$/.exec(raw);
+    if (cssRef) return resolve(vars, cssRef[1], seen);
+    const mix = COLOR_MIX.exec(raw);
+    if (mix) {
+        const a = resolveValue(vars, mix[1].trim(), new Set(seen));
+        const b = resolveValue(vars, mix[3].trim(), new Set(seen));
+        return mixSrgb(a, b, Number(mix[2]) / 100);
+    }
+    if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
+    throw new Error(`This check can't read the color value: ${raw}`);
+}
+
 function resolve(vars, name, seen = new Set()) {
     if (seen.has(name)) throw new Error(`Circular token reference at ${name}`);
     seen.add(name);
     const raw = vars.get(name);
     if (raw === undefined) throw new Error(`Unknown token ${name}`);
-    const dtcgRef = /^\{([\w.-]+)\}$/.exec(raw);
-    if (dtcgRef) return resolve(vars, `--${dtcgRef[1].replace(/\./g, '-')}`, seen);
-    const cssRef = /^var\((--[\w-]+)\)$/.exec(raw);
-    if (cssRef) return resolve(vars, cssRef[1], seen);
-    if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
-    throw new Error(`Token ${name} has a value this check can't read: ${raw}`);
+    return resolveValue(vars, raw, seen);
 }
 
 function relativeLuminance(hex) {

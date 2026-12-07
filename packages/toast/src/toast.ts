@@ -16,8 +16,10 @@ export class MfpToast extends LitElement {
             font-family: var(--font-family-sans, system-ui, -apple-system, sans-serif);
             font-size: var(--text-body-sm, 14px);
             line-height: var(--font-line-height-normal, 1.5);
-            background: var(--color-neutral-900, #111827);
-            color: var(--color-neutral-0, #ffffff);
+            /* text-default fallback: tokens 0.9.x has no background-inverse, and
+               its dark theme flips text-inverse, so the surface must flip too. */
+            background: var(--color-background-inverse, var(--color-text-default, #111827));
+            color: var(--color-text-inverse, #ffffff);
             padding: var(--space-component-md, 12px) var(--space-component-lg, 16px);
             border-radius: var(--radius-control, 8px);
             box-shadow: var(--elevation-float, 0 8px 24px rgba(0, 0, 0, 0.15));
@@ -42,9 +44,11 @@ export class MfpToast extends LitElement {
         }
         :host([variant='error']) {
             background: var(--color-status-error-solid, #dc2626);
+            color: var(--color-neutral-0, #ffffff);
         }
         :host([variant='info']) {
             background: var(--color-status-info-solid, #2563eb);
+            color: var(--color-neutral-0, #ffffff);
         }
 
         .message {

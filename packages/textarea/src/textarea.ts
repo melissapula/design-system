@@ -80,7 +80,8 @@ export class MfpTextarea extends LitElement {
 
         .control:focus-within {
             border-color: var(--color-brand-primary, #2563eb);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--focus-ring-color, #2563eb) 15%, transparent);
         }
 
         .control.invalid {

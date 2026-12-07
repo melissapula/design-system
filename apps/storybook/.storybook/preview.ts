@@ -111,11 +111,12 @@ const themeStyles = `
     --color-text-muted: var(--color-neutral-400);
     --color-text-inverse: var(--color-neutral-900);
     --color-text-inverse-muted: var(--color-neutral-600);
-    --color-text-brand: var(--color-brand-300);
+    --color-text-brand: color-mix(in srgb, var(--color-brand-primary) 50%, var(--color-neutral-0));
 
     --color-background-default: var(--color-neutral-900);
     --color-background-subtle: var(--color-neutral-800);
     --color-background-muted: var(--color-neutral-700);
+    --color-background-inverse: var(--color-neutral-50);
 
     --color-border-default: var(--color-neutral-700);
     --color-border-strong: var(--color-neutral-500);

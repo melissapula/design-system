@@ -10,7 +10,9 @@
         "background": {
             "default": { "$value": "{color.neutral.0}", "$type": "color" },
             "subtle": { "$value": "{color.neutral.50}", "$type": "color" },
-            "muted": { "$value": "{color.neutral.100}", "$type": "color" }
+            "muted": { "$value": "{color.neutral.100}", "$type": "color" },
+            "inverse": { "$value": "{color.neutral.900}", "$type": "color" },
+            "backdrop": { "$value": "rgba(0, 0, 0, 0.5)", "$type": "color" }
         },
         "border": {
             "default": { "$value": "{color.neutral.200}", "$type": "color" },

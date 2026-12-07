@@ -94,7 +94,8 @@ export class MfpDatePicker extends LitElement {
         :host([data-open]) .trigger {
             outline: none;
             border-color: var(--color-brand-primary, #2563eb);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--focus-ring-color, #2563eb) 15%, transparent);
         }
 
         .trigger.invalid {
@@ -102,7 +103,8 @@ export class MfpDatePicker extends LitElement {
         }
         .trigger.invalid:focus-visible,
         :host([data-open]) .trigger.invalid {
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--color-status-error-solid, #dc2626) 15%, transparent);
         }
 
         .placeholder {

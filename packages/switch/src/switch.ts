@@ -38,7 +38,7 @@ export class MfpSwitch extends LitElement {
             width: 36px;
             height: 20px;
             flex: none;
-            background: var(--color-neutral-300, #d1d5db);
+            background: var(--color-border-strong, #9ca3af);
             border-radius: 999px;
             transition: background var(--motion-duration-fast, 150ms)
                 var(--motion-easing-standard, ease);
