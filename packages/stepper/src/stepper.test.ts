@@ -319,6 +319,27 @@ describe('<mfp-stepper> narrow screens', () => {
         expect(caption(stepper)).to.equal(null);
     });
 
+    // Lit warns "change-in-update" when an update sets state that schedules
+    // another one; updateComplete resolves false in that case.
+    it('finishes its first render without scheduling a second update', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`<div style="width: 300px"></div>`);
+        const stepper = document.createElement('mfp-stepper') as MfpStepper;
+        for (const label of ['One', 'Two', 'Three', 'Four', 'Five']) {
+            const step = document.createElement('mfp-step') as MfpStep;
+            step.label = label;
+            stepper.append(step);
+        }
+        wrapper.append(stepper);
+        expect(await stepper.updateComplete).to.equal(true);
+    });
+
+    it('goes compact in the same update when switched to horizontal while narrow', async () => {
+        const { stepper } = await setup(300, 'vertical');
+        stepper.orientation = 'horizontal';
+        expect(await stepper.updateComplete).to.equal(true);
+        expect(caption(stepper)).to.not.equal(null);
+    });
+
     it('switches modes when the stepper is resized', async () => {
         const { wrapper, stepper } = await setup(800);
         wrapper.style.width = '375px';
