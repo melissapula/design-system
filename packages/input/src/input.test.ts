@@ -1,4 +1,5 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './input.js';
 import type { MfpInput } from './input.js';
 
@@ -34,10 +35,25 @@ describe('<mfp-input>', () => {
         const input = el.shadowRoot!.querySelector('input')!;
         input.value = 'Ada';
         setTimeout(() => input.dispatchEvent(new Event('input', { bubbles: true })));
-        // Waits for the first `input` the host sees; doesn't assert there is only one.
         const event = await oneEvent(el, 'input');
         expect(el.value).to.equal('Ada');
-        expect((event as CustomEvent).detail?.value ?? el.value).to.equal('Ada');
+        expect((event as CustomEvent).detail.value).to.equal('Ada');
+    });
+
+    it('fires one input CustomEvent per keystroke when the user types', async () => {
+        const el = await fixture<MfpInput>(html`<mfp-input label="Name"></mfp-input>`);
+        const events: Event[] = [];
+        el.addEventListener('input', (e) => events.push(e));
+        el.shadowRoot!.querySelector('input')!.focus();
+        await sendKeys({ type: 'Ada' });
+        expect(events.length, 'host input events').to.equal(3);
+        expect(events.every((e) => e instanceof CustomEvent)).to.equal(true);
+        expect(events.map((e) => (e as CustomEvent).detail.value)).to.deep.equal([
+            'A',
+            'Ad',
+            'Ada',
+        ]);
+        expect(el.value).to.equal('Ada');
     });
 
     it('fires change with detail.value when the user commits', async () => {
