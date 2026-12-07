@@ -1,5 +1,51 @@
 # @mfp-design-system/angular
 
+## 0.3.0
+
+### Minor Changes
+
+- 9fcca91: Every built-in English string is now a property, so pages in other languages can translate it. The defaults are unchanged.
+    - `<mfp-alert>` and `<mfp-toast>`: `dismiss-label` (`'Dismiss'`). `showToast()` takes `dismissLabel`.
+    - `<mfp-modal>`: `close-label` (`'Close'`).
+    - `<mfp-nav-bar>`: `open-menu-label` (`'Open menu'`) and `close-menu-label` (`'Close menu'`).
+    - `<mfp-side-nav>`: `label` (`'Side navigation'`), `menu-label` (`'Open navigation'`) and `drawer-label` (`'Navigation'`).
+    - `<mfp-date-picker>`: `calendar-label` (`'Choose date'`), `previous-month-label` and `next-month-label`.
+    - `<mfp-stepper>`: `completed-label`, `current-label` and `error-label`, the status words read after each step's label (`'completed'`, `'in progress'`, `'error'`).
+
+    The Angular wrappers accept the same inputs.
+
+### Patch Changes
+
+- Updated dependencies [9fcca91]
+- Updated dependencies [265ea74]
+- Updated dependencies [cf012f1]
+    - @mfp-design-system/alert@5.2.0
+    - @mfp-design-system/toast@5.1.0
+    - @mfp-design-system/modal@7.2.0
+    - @mfp-design-system/nav@5.3.0
+    - @mfp-design-system/date-picker@1.1.0
+    - @mfp-design-system/stepper@5.2.0
+    - @mfp-design-system/button@7.0.5
+    - @mfp-design-system/icon-button@7.1.2
+    - @mfp-design-system/input@7.0.4
+    - @mfp-design-system/select@7.0.4
+    - @mfp-design-system/textarea@5.0.4
+    - @mfp-design-system/checkbox@7.0.4
+    - @mfp-design-system/switch@7.0.4
+    - @mfp-design-system/radio@5.1.3
+    - @mfp-design-system/progress@0.1.3
+    - @mfp-design-system/tabs@5.0.5
+    - @mfp-design-system/spinner@5.0.4
+    - @mfp-design-system/accordion@6.0.3
+    - @mfp-design-system/avatar@5.0.3
+    - @mfp-design-system/badge@5.0.4
+    - @mfp-design-system/card@7.0.3
+    - @mfp-design-system/divider@5.0.3
+    - @mfp-design-system/footer@5.0.4
+    - @mfp-design-system/form-field@7.0.4
+    - @mfp-design-system/layout@1.1.1
+    - @mfp-design-system/tooltip@5.0.4
+
 ## 0.2.1
 
 ### Patch Changes
