@@ -1,10 +1,34 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 
 export type InputSize = 'sm' | 'md' | 'lg';
 export type InputType = 'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'url';
 
 let inputIdCounter = 0;
+
+/** The `ValidityState` flags a native control can raise on its own. */
+const NATIVE_VALIDITY_FLAGS = [
+    'valueMissing',
+    'typeMismatch',
+    'patternMismatch',
+    'tooLong',
+    'tooShort',
+    'rangeUnderflow',
+    'rangeOverflow',
+    'stepMismatch',
+    'badInput',
+] as const;
+
+const FALLBACK_INVALID_MESSAGE = 'Please enter a valid value.';
+
+/** Copy a native control's validity into flags `ElementInternals.setValidity` accepts. */
+function validityFlags(validity: ValidityState): ValidityStateFlags {
+    const flags: ValidityStateFlags = {};
+    for (const flag of NATIVE_VALIDITY_FLAGS) {
+        if (validity[flag]) flags[flag] = true;
+    }
+    return flags;
+}
 
 /**
  * @fires {CustomEvent<{ value: string }>} input - Fired on every keystroke. `detail.value` is the current value.
@@ -27,7 +51,8 @@ export class MfpInput extends LitElement {
             color: var(--color-text-default, #111827);
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             opacity: var(--opacity-disabled, 0.5);
         }
 
@@ -58,7 +83,8 @@ export class MfpInput extends LitElement {
 
         .control:focus-within {
             border-color: var(--color-brand-primary, #2563eb);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--focus-ring-color, #2563eb) 15%, transparent);
         }
 
         .control.invalid {
@@ -66,7 +92,8 @@ export class MfpInput extends LitElement {
         }
 
         .control.invalid:focus-within {
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--color-status-error-solid, #dc2626) 15%, transparent);
         }
 
         ::slotted([slot='prefix']),
@@ -207,12 +234,52 @@ export class MfpInput extends LitElement {
 
     private _id = `mfp-input-${++inputIdCounter}`;
 
+    @query('input')
+    private _inputEl!: HTMLInputElement | null;
+
+    /** Value at first connect, restored by a form reset. */
+    private _defaultValue = '';
+    private _hasDefault = false;
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.value = this._defaultValue;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
     private _syncFormValue() {
         this._internals.setFormValue(this.value);
+        this._syncValidity();
+    }
 
-        // Validity: explicit error wins; otherwise enforce required.
+    /**
+     * An explicit `error` wins. Otherwise mirror the inner input's own validity
+     * (`required`, `type="email"` and so on). Passing the inner input as the anchor lets the browser
+     * focus it and point its validation message at it when a submit is
+     * blocked. Before the first render there is no inner input, so only
+     * `required` is checked.
+     */
+    private _syncValidity() {
+        const control = this._inputEl;
         if (this.error) {
-            this._internals.setValidity({ customError: true }, this.error);
+            this._internals.setValidity({ customError: true }, this.error, control ?? undefined);
+        } else if (control) {
+            this._internals.setValidity(
+                validityFlags(control.validity),
+                control.validationMessage || FALLBACK_INVALID_MESSAGE,
+                control,
+            );
         } else if (this.required && !this.value) {
             this._internals.setValidity({ valueMissing: true }, 'Please fill out this field.');
         } else {
@@ -221,13 +288,22 @@ export class MfpInput extends LitElement {
     }
 
     override willUpdate(changed: Map<string, unknown>) {
-        if (changed.has('value') || changed.has('required') || changed.has('error')) {
-            this._syncFormValue();
+        if (changed.has('value')) {
+            this._internals.setFormValue(this.value);
         }
+    }
+
+    override updated() {
+        // The inner input now holds the rendered value and attributes.
+        this._syncValidity();
     }
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultValue = this.value;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
     }
 
@@ -283,7 +359,7 @@ export class MfpInput extends LitElement {
                     .value=${this.value}
                     name=${this.name}
                     placeholder=${this.placeholder}
-                    ?disabled=${this.disabled}
+                    ?disabled=${this._isDisabled}
                     ?readonly=${this.readonly}
                     ?required=${this.required}
                     aria-invalid=${invalid ? 'true' : 'false'}

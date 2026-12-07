@@ -97,6 +97,8 @@ export class MfpStepper extends LitElement {
 
     private _onSlotChange = () => this._sync();
 
+    private _onStepErrorChange = () => this._sync();
+
     private _onStepClick = (e: Event) => {
         const detail = (e as CustomEvent).detail;
         if (!detail || typeof detail.index !== 'number') return;
@@ -112,7 +114,12 @@ export class MfpStepper extends LitElement {
 
     override render() {
         return html`
-            <ol class="list" role="list" @mfp-step-activate=${this._onStepClick}>
+            <ol
+                class="list"
+                role="list"
+                @mfp-step-activate=${this._onStepClick}
+                @mfp-step-error-change=${this._onStepErrorChange}
+            >
                 <slot @slotchange=${this._onSlotChange}></slot>
             </ol>
         `;
@@ -126,6 +133,7 @@ export class MfpStepper extends LitElement {
  * optional `description` / `error`.
  *
  * @fires {CustomEvent<{ index: number }>} mfp-step-activate - Internal: tells the parent `<mfp-stepper>` this step was activated. Listen to `step-click` on the stepper instead.
+ * @fires {Event} mfp-step-error-change - Internal: tells the parent `<mfp-stepper>` this step's `error` changed so it can re-derive statuses.
  *
  * @csspart circle - The step number or status icon.
  * @csspart label - The step label.
@@ -312,6 +320,19 @@ export class MfpStep extends LitElement {
             margin-top: var(--space-stack-xs, 4px);
         }
 
+        /* Read by screen readers, not shown */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         /* Interactive */
         :host([clickable]) .row {
             cursor: pointer;
@@ -342,6 +363,12 @@ export class MfpStep extends LitElement {
     }
 
     override willUpdate(changed: Map<string, unknown>) {
+        // The parent derives status, so tell it when error changes after the
+        // first render. The first value is picked up by the parent's own sync.
+        if (changed.has('error') && changed.get('error') !== undefined) {
+            this.dispatchEvent(new CustomEvent('mfp-step-error-change', { bubbles: true }));
+        }
+
         // Mark the last step so the connector can be hidden via [data-last]
         if (changed.has('index') || changed.has('total')) {
             if (this.index === this.total - 1 && this.total > 0) {
@@ -371,18 +398,23 @@ export class MfpStep extends LitElement {
         }
     };
 
-    private _ariaLabel(): string {
-        const base = this.label || `Step ${this.index + 1}`;
+    private _statusText(): string {
         switch (this.status) {
             case 'completed':
-                return `${base} — completed`;
+                return 'completed';
             case 'current':
-                return `${base} — in progress`;
+                return 'in progress';
             case 'error':
-                return `${base} — error`;
+                return 'error';
             default:
-                return base;
+                return '';
         }
+    }
+
+    private _ariaLabel(): string {
+        const base = this.label || `Step ${this.index + 1}`;
+        const status = this._statusText();
+        return status ? `${base} — ${status}` : base;
     }
 
     override render() {
@@ -412,28 +444,28 @@ export class MfpStep extends LitElement {
                     ? html`<span class="pulse" aria-hidden="true"></span>${stepNumber}`
                     : html`${stepNumber}`;
 
-        const rowProps = this.clickable
-            ? {
-                  role: 'button',
-                  tabindex: '0',
-                  onclick: this._onActivate,
-                  onkeydown: this._onKey,
-              }
-            : {};
+        const statusText = this._statusText();
 
+        // A non-clickable row is a generic <div>, where aria-label is not
+        // allowed and not announced, so the status is visually hidden text.
+        // A clickable row is a button and keeps its aria-label as its name.
         return html`
             <div
                 class="row"
-                role=${rowProps.role || nothing}
-                tabindex=${rowProps.tabindex || nothing}
+                role=${this.clickable ? 'button' : nothing}
+                tabindex=${this.clickable ? '0' : nothing}
                 aria-current=${this.status === 'current' ? 'step' : nothing}
-                aria-label=${this._ariaLabel()}
+                aria-label=${this.clickable ? this._ariaLabel() : nothing}
                 @click=${this.clickable ? this._onActivate : null}
                 @keydown=${this.clickable ? this._onKey : null}
             >
                 <span class="circle" part="circle" aria-hidden="true">${icon}</span>
                 <div class="text">
-                    <div class="label" part="label">${this.label || `Step ${stepNumber}`}</div>
+                    <div class="label" part="label">
+                        ${this.label || `Step ${stepNumber}`}${statusText
+                            ? html`<span class="visually-hidden">, ${statusText}</span>`
+                            : nothing}
+                    </div>
                     ${this.description
                         ? html`<div class="description" part="description">
                               ${this.description}

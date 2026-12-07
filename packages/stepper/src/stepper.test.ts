@@ -189,7 +189,75 @@ describe('<mfp-stepper> keyboard', () => {
     });
 });
 
+describe('<mfp-stepper> status', () => {
+    it('updates a step to error when error is set after mount, and back when cleared', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper current="1">
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+                <mfp-step label="C"></mfp-step>
+            </mfp-stepper>
+        `);
+        await el.updateComplete;
+        const steps = el.querySelectorAll<MfpStep>('mfp-step');
+        steps[0]!.error = true;
+        await steps[0]!.updateComplete;
+        expect(steps[0]!.status).to.equal('error');
+
+        steps[0]!.error = false;
+        await steps[0]!.updateComplete;
+        expect(steps[0]!.status).to.equal('completed');
+    });
+
+    it('puts the status in text, not in an aria-label on a generic element', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper current="1">
+                <mfp-step label="Account"></mfp-step>
+                <mfp-step label="Payment"></mfp-step>
+                <mfp-step label="Confirm" error></mfp-step>
+            </mfp-stepper>
+        `);
+        await el.updateComplete;
+        const steps = [...el.querySelectorAll<MfpStep>('mfp-step')];
+        await Promise.all(steps.map((s) => s.updateComplete));
+        const rows = steps.map((s) => s.shadowRoot!.querySelector('.row')!);
+        for (const row of rows) expect(row.hasAttribute('aria-label')).to.equal(false);
+        const text = rows.map((row) => row.textContent!.replace(/\s+/g, ' ').trim());
+        expect(text[0]).to.include('Account').and.include('completed');
+        expect(text[1]).to.include('Payment').and.include('in progress');
+        expect(text[2]).to.include('Confirm').and.include('error');
+    });
+
+    it('updates the status text when error changes after mount', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper current="0">
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+            </mfp-stepper>
+        `);
+        await el.updateComplete;
+        const step = el.querySelectorAll<MfpStep>('mfp-step')[1]!;
+        step.error = true;
+        await step.updateComplete;
+        expect(step.shadowRoot!.querySelector('.row')!.textContent).to.include('error');
+    });
+});
+
 describe('<mfp-stepper> accessibility', () => {
+    for (const orientation of ['horizontal', 'vertical']) {
+        it(`passes axe ${orientation} and not clickable, with an error step`, async () => {
+            const el = await fixture<MfpStepper>(html`
+                <mfp-stepper current="1" orientation=${orientation}>
+                    <mfp-step label="Account" description="Your details"></mfp-step>
+                    <mfp-step label="Payment"></mfp-step>
+                    <mfp-step label="Confirm" error></mfp-step>
+                </mfp-stepper>
+            `);
+            await el.updateComplete;
+            await expect(el).to.be.accessible();
+        });
+    }
+
     for (const orientation of ['horizontal', 'vertical']) {
         it(`passes axe ${orientation} and clickable, with an error step`, async () => {
             const el = await fixture<MfpStepper>(html`

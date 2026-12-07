@@ -171,6 +171,221 @@ describe('<mfp-date-picker> keyboard', () => {
         expectFocused(trigger, el.shadowRoot!);
         expect(trigger.getAttribute('aria-expanded')).to.equal('false');
     });
+
+    it('Enter on the Next month button changes the month without selecting a date', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        const next = el.shadowRoot!.querySelector<HTMLButtonElement>(
+            '.nav-btn[aria-label="Next month"]',
+        )!;
+        next.focus();
+        await press(el, 'Enter');
+        expect(el.value).to.equal('2026-12-04');
+        expect(isOpen(el)).to.equal(true);
+        expect(el.shadowRoot!.querySelector('.day[data-iso="2027-01-15"]') !== null).to.equal(true);
+    });
+
+    it('Space on the Previous month button does not select a date', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        el.shadowRoot!.querySelector<HTMLButtonElement>(
+            '.nav-btn[aria-label="Previous month"]',
+        )!.focus();
+        await press(el, 'Space');
+        expect(el.value).to.equal('2026-12-04');
+        expect(isOpen(el)).to.equal(true);
+    });
+
+    it('PageDown from the 31st lands on the last day of a shorter month', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-date-picker label="Start" value="2027-01-31"></mfp-date-picker>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'PageDown');
+        expect(focusedDay(el)).to.equal('2027-02-28');
+        await press(el, 'PageUp');
+        expect(focusedDay(el)).to.equal('2027-01-28');
+    });
+
+    it('Arrow keys stop at max instead of moving onto a disabled day', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-date-picker
+                    label="Start"
+                    value="2026-12-04"
+                    min="2026-12-03"
+                    max="2026-12-05"
+                ></mfp-date-picker>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        await press(el, 'ArrowRight');
+        expect(focusedDay(el)).to.equal('2026-12-05');
+        await press(el, 'ArrowUp');
+        expect(focusedDay(el)).to.equal('2026-12-03');
+    });
+});
+
+describe('<mfp-date-picker> form reset and fieldset', () => {
+    it('form.reset() restores the starting value and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-date-picker name="start" value="2026-12-04" label="Start"></mfp-date-picker>
+            </form>
+        `);
+        const el = form.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        el.show();
+        await el.updateComplete;
+        el.shadowRoot!.querySelector<HTMLButtonElement>('.day[data-iso="2026-12-10"]')!.click();
+        await el.updateComplete;
+        expect(new FormData(form).get('start')).to.equal('2026-12-10');
+
+        el.show();
+        await el.updateComplete;
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('2026-12-04');
+        expect(new FormData(form).get('start')).to.equal('2026-12-04');
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(
+            false,
+        );
+    });
+
+    it('a disabled fieldset disables the trigger and show() without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled><mfp-date-picker label="Start"></mfp-date-picker></fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!;
+        expect(trigger.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+        el.show();
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(
+            false,
+        );
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(trigger.disabled).to.equal(false);
+    });
+
+    it('disabling the fieldset closes an open calendar', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset><mfp-date-picker label="Start"></mfp-date-picker></fieldset>
+            </form>
+        `);
+        const el = form.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        el.show();
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(true);
+        form.querySelector('fieldset')!.disabled = true;
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(
+            false,
+        );
+    });
+});
+
+describe('<mfp-date-picker> constraint validation', () => {
+    it('reportValidity() moves focus to the trigger when invalid', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start" required></mfp-date-picker>`,
+        );
+        expect(el.reportValidity()).to.equal(false);
+        const trigger = el.shadowRoot!.querySelector('.trigger')!;
+        expect(el.shadowRoot!.activeElement === trigger, 'trigger focused').to.equal(true);
+    });
+});
+
+describe('<mfp-date-picker> value validation', () => {
+    it('treats an impossible date as invalid input instead of rolling it over', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start" value="2024-02-30"></mfp-date-picker>`,
+        );
+        expect(el.checkValidity()).to.equal(false);
+        const trigger = el.shadowRoot!.querySelector('.trigger')!;
+        expect(trigger.textContent!.includes('Mar'), 'shows a rolled-over date').to.equal(false);
+    });
+
+    it('keeps years below 100 instead of mapping them to 19xx', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start" value="0050-06-15"></mfp-date-picker>`,
+        );
+        expect(el.checkValidity()).to.equal(true);
+        el.show();
+        await el.updateComplete;
+        const day = el.shadowRoot!.querySelector('.day[data-iso="0050-06-15"]');
+        expect(day !== null, 'the calendar shows June 50').to.equal(true);
+    });
+
+    it('is rangeUnderflow before min and rangeOverflow after max', async () => {
+        const el = await fixture<MfpDatePicker>(html`
+            <mfp-date-picker
+                label="Start"
+                min="2026-02-01"
+                max="2026-02-28"
+                value="2026-01-10"
+            ></mfp-date-picker>
+        `);
+        expect(el.checkValidity()).to.equal(false);
+        el.value = '2026-03-01';
+        await el.updateComplete;
+        expect(el.checkValidity()).to.equal(false);
+        el.value = '2026-02-14';
+        await el.updateComplete;
+        expect(el.checkValidity()).to.equal(true);
+    });
+
+    it('an out-of-range starting value blocks form submit', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-date-picker name="d" min="2026-02-01" value="2026-01-10"></mfp-date-picker>
+            </form>
+        `);
+        await form.querySelector<MfpDatePicker>('mfp-date-picker')!.updateComplete;
+        expect(form.checkValidity()).to.equal(false);
+    });
+
+    it('the trigger is described by the hint, then by the error', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start" hint="Weekdays only"></mfp-date-picker>`,
+        );
+        const trigger = el.shadowRoot!.querySelector('.trigger')!;
+        const describedText = () =>
+            el.shadowRoot!.getElementById(trigger.getAttribute('aria-describedby') ?? '')
+                ?.textContent ?? '';
+        expect(describedText()).to.equal('Weekdays only');
+        el.error = 'Pick a weekday';
+        await el.updateComplete;
+        expect(describedText()).to.equal('Pick a weekday');
+    });
+
+    it('the calendar grid is named by the month it shows', async () => {
+        const el = await fixture<MfpDatePicker>(html`
+            <mfp-date-picker label="Start" value="2026-12-04" locale="en-US"></mfp-date-picker>
+        `);
+        el.show();
+        await el.updateComplete;
+        const grid = el.shadowRoot!.querySelector('[role="grid"]')!;
+        const label = el.shadowRoot!.getElementById(grid.getAttribute('aria-labelledby') ?? '');
+        expect(label?.textContent?.trim() ?? '').to.equal('December 2026');
+    });
 });
 
 describe('<mfp-date-picker> accessibility', () => {

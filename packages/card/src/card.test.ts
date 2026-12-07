@@ -33,6 +33,36 @@ describe('<mfp-card>', () => {
         expect(footer.hasAttribute('data-empty')).to.equal(true);
     });
 
+    it('draws the footer divider and padding above slotted footer content', async () => {
+        const el = await fixture<MfpCard>(html`
+            <mfp-card>
+                <p>Body</p>
+                <div slot="footer" style="height: 20px">Footer</div>
+            </mfp-card>
+        `);
+        await el.updateComplete;
+        const footer = el.shadowRoot!.querySelector<HTMLElement>('[part="footer"]')!;
+        const content = el.querySelector<HTMLElement>('[slot="footer"]')!;
+        const footerBox = footer.getBoundingClientRect();
+        const contentBox = content.getBoundingClientRect();
+        // 1px border + 16px padding-top sit between the footer's edge and its content.
+        expect(footerBox.height).to.be.closeTo(contentBox.height + 17, 1);
+        expect(contentBox.top - footerBox.top).to.be.closeTo(17, 1);
+    });
+
+    it('drops only the footer padding when padding="none"', async () => {
+        const el = await fixture<MfpCard>(html`
+            <mfp-card padding="none">
+                <div slot="footer" style="height: 20px">Footer</div>
+            </mfp-card>
+        `);
+        await el.updateComplete;
+        const footer = el.shadowRoot!.querySelector<HTMLElement>('[part="footer"]')!;
+        const content = el.querySelector<HTMLElement>('[slot="footer"]')!;
+        const gap = content.getBoundingClientRect().top - footer.getBoundingClientRect().top;
+        expect(gap).to.be.closeTo(1, 0.5);
+    });
+
     it('passes axe with a header, body and footer', async () => {
         const el = await fixture<MfpCard>(html`
             <mfp-card variant="elevated">

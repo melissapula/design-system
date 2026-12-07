@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 
 export type SelectSize = 'sm' | 'md' | 'lg';
 
@@ -37,7 +37,8 @@ export class MfpSelect extends LitElement {
             color: var(--color-text-default, #111827);
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             opacity: var(--opacity-disabled, 0.5);
         }
 
@@ -68,7 +69,8 @@ export class MfpSelect extends LitElement {
 
         .control:focus-within {
             border-color: var(--color-brand-primary, #2563eb);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--focus-ring-color, #2563eb) 15%, transparent);
         }
 
         .control.invalid {
@@ -76,7 +78,8 @@ export class MfpSelect extends LitElement {
         }
 
         .control.invalid:focus-within {
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--color-status-error-solid, #dc2626) 15%, transparent);
         }
 
         select {
@@ -210,25 +213,65 @@ export class MfpSelect extends LitElement {
         return this._internals.reportValidity();
     }
 
+    /** Value at first connect, restored by a form reset. */
+    private _defaultValue = '';
+    private _hasDefault = false;
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.value = this._defaultValue;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
     private _syncFormValue() {
         this._internals.setFormValue(this.value);
+        this._syncValidity();
+    }
+
+    /**
+     * An explicit `error` wins; otherwise enforce `required`. Passing the inner
+     * select as the anchor (once rendered) lets the browser focus it and point
+     * its validation message at it when a submit is blocked.
+     */
+    private _syncValidity() {
+        const anchor = this._selectEl ?? undefined;
         if (this.error) {
-            this._internals.setValidity({ customError: true }, this.error);
+            this._internals.setValidity({ customError: true }, this.error, anchor);
         } else if (this.required && !this.value) {
-            this._internals.setValidity({ valueMissing: true }, 'Please select an option.');
+            this._internals.setValidity({ valueMissing: true }, 'Please select an option.', anchor);
         } else {
             this._internals.setValidity({});
         }
     }
 
     override willUpdate(changed: Map<string, unknown>) {
-        if (changed.has('value') || changed.has('required') || changed.has('error')) {
-            this._syncFormValue();
+        if (changed.has('value')) {
+            this._internals.setFormValue(this.value);
         }
+    }
+
+    override updated() {
+        // After a render the inner select exists and can be the anchor.
+        this._syncValidity();
     }
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultValue = this.value;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
     }
 
@@ -285,8 +328,20 @@ export class MfpSelect extends LitElement {
             select.appendChild(clone);
         }
 
-        // Restore the value (reflect attribute → DOM value)
-        select.value = currentValue;
+        if (currentValue) {
+            // Restore the value (property → DOM value)
+            select.value = currentValue;
+            return;
+        }
+
+        // No value set: like a native select, show the option marked `selected`,
+        // else the first option (or the placeholder when there is one), and
+        // adopt it so the form value matches what is shown.
+        const shown = select.value;
+        if (shown === currentValue) return;
+        // Until the user picks something, that option is also what a form reset returns to.
+        if (this._defaultValue === currentValue) this._defaultValue = shown;
+        this.value = shown;
     };
 
     override render() {
@@ -311,7 +366,7 @@ export class MfpSelect extends LitElement {
                     part="select"
                     .value=${this.value}
                     name=${this.name}
-                    ?disabled=${this.disabled}
+                    ?disabled=${this._isDisabled}
                     ?required=${this.required}
                     aria-invalid=${invalid ? 'true' : 'false'}
                     aria-describedby=${describedBy ?? nothing}

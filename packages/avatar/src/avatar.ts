@@ -126,7 +126,9 @@ export class MfpAvatar extends LitElement {
         this._imgFailed = true;
     };
 
-    override updated(changed: Map<string, unknown>) {
+    // Reset before rendering, so a new src renders in the same update
+    // instead of scheduling a second one.
+    override willUpdate(changed: Map<string, unknown>) {
         if (changed.has('src')) this._imgFailed = false;
     }
 
@@ -139,12 +141,17 @@ export class MfpAvatar extends LitElement {
                 ${showImage
                     ? html`<img src=${this.src} alt=${altText} @error=${this._onError} />`
                     : initials
-                      ? html`<span aria-label=${altText || nothing}>${initials}</span>`
+                      ? html`<span
+                            role=${altText ? 'img' : nothing}
+                            aria-label=${altText || nothing}
+                            >${initials}</span
+                        >`
                       : html`<svg
                             viewBox="0 0 20 20"
                             fill="currentColor"
                             width="60%"
                             height="60%"
+                            role="img"
                             aria-label=${altText || 'User avatar'}
                         >
                             <path

@@ -29,7 +29,7 @@ Do:
 - Read the current value from the element (`el.value`, `el.checked`) or from `event.detail` as listed under each event. Never query the native control inside the shadow root.
 - Listen for the events listed under each element, on that element. They bubble and are composed, so a listener on an ancestor also works.
 - Style through `::part()` and the listed CSS custom properties, or by changing tokens. Shadow DOM blocks every other selector.
-- Give form controls a `name` inside a `<form>`: they are form-associated, so `FormData` and native validation include them. Form-associated tags: `<mfp-button>`, `<mfp-checkbox>`, `<mfp-date-picker>`, `<mfp-input>`, `<mfp-radio>`, `<mfp-radio-group>`, `<mfp-select>`, `<mfp-switch>`, `<mfp-textarea>`.
+- Give form controls a `name` inside a `<form>`: they are form-associated, so `FormData` and native validation include them. Form-associated tags: `<mfp-button>`, `<mfp-checkbox>`, `<mfp-date-picker>`, `<mfp-icon-button>`, `<mfp-input>`, `<mfp-radio>`, `<mfp-radio-group>`, `<mfp-select>`, `<mfp-switch>`, `<mfp-textarea>`.
 - In Angular, import the form-control wrappers from `@mfp-design-system/angular` (`MfpCheckboxComponent`, `MfpDatePickerComponent`, `MfpInputComponent`, `MfpRadioComponent`, `MfpRadioGroupComponent`, `MfpSelectComponent`, `MfpSwitchComponent`, `MfpTextareaComponent`, or all of them as `MFP_FORM_CONTROLS`) and bind `formControl`, `formControlName` or `ngModel`. Every other tag has a wrapper named after its class plus `Component` (`MfpTabsComponent`, or all of them as `MFP_COMPONENTS`): import it instead of adding `CUSTOM_ELEMENTS_SCHEMA`. Bind single-word events natively (`(change)`) and kebab-case events through their camelCase output (`mfp-toggle` → `(mfpToggle)`).
 - In React, import the components from `@mfp-design-system/react` (`<MfpSwitch onChange={...} />`): they set props as element properties and map each event to an `on` + PascalCase prop (`change` → `onChange`, `mfp-toggle` → `onMfpToggle`).
 - In Vue, set `compilerOptions.isCustomElement: (tag) => tag.startsWith('mfp-')`.
@@ -80,13 +80,15 @@ CSS parts (style with ::part(name)):
 
 Package: `@mfp-design-system/alert`. Import: `import '@mfp-design-system/alert';`
 
+The dismiss button hides the alert by setting its `hidden` attribute; it never removes the element, so a framework that rendered it stays in control. To own the visibility yourself, call `preventDefault()` on `close` and remove the alert from your state (or bind `hidden`).
+
 Attributes (each also settable as a property):
 - `dismissible` (`boolean`, default `false`)
 - `heading` (`string`, default `''`)
 - `variant` (`'info' | 'success' | 'warning' | 'error'`, default `'info'`)
 
 Events:
-- `close` (`CustomEvent`): Fired when the dismiss button is clicked, just before the alert removes itself.
+- `close` (`CustomEvent`): Fired when the dismiss button is clicked. Cancelable: call `preventDefault()` to keep the alert visible; otherwise the alert sets `hidden` on itself.
 
 Slots:
 - default slot (no `slot` attribute): The alert message.
@@ -202,12 +204,19 @@ Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout
 
 Bootstrap-style column intended to sit inside `<mfp-row>`. The 12-col grid is conceptual: spans use `flex-basis: span/12 * 100%`. With a sibling gap on the row, columns flex-shrink slightly to absorb it, which keeps the row fitting without overflow.
 
+Attributes (each also settable as a property):
+- `align` (`'start' | 'center' | 'end' | 'stretch' | undefined`): Per-column cross-axis alignment (`align-self`). Unset inherits the row's.
+- `span` (`1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | undefined`): Columns out of 12. Unset, the column shares the row equally with its siblings. Reflected, since the styles key off the attribute.
+
 Slots:
 - default slot (no `slot` attribute): The column content.
 
 ### `<mfp-container>`
 
 Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Attributes (each also settable as a property):
+- `size` (`'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | undefined`): Max-width breakpoint, or `full` for none. Unset is `lg`. Reflected, since the styles key off the attribute.
 
 Slots:
 - default slot (no `slot` attribute): The container content.
@@ -311,6 +320,9 @@ Attributes (each also settable as a property):
 - `type` (`'button' | 'submit' | 'reset'`, default `'button'`)
 - `variant` (`'primary' | 'secondary' | 'danger' | 'ghost'`, default `'ghost'`)
 
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`): The associated <form>, if any.
+
 Slots:
 - default slot (no `slot` attribute): The icon.
 
@@ -365,7 +377,8 @@ Package: `@mfp-design-system/modal`. Import: `import '@mfp-design-system/modal';
 `<mfp-modal>` — a modal dialog built on the native `<dialog>` element.
 
 Attributes (each also settable as a property):
-- `dismissible` (`boolean`, default `true`): If false, clicking the backdrop will not close the modal. Default: true.
+- `dismissible` (`boolean`, default `true`): If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true.
+- `label` (`string`, default `''`): Accessible name for the dialog, read by screen readers when it opens. Set it to the dialog's title. Without it, the dialog points `aria-labelledby` at the header wrapper.
 - `no-close-button` (`boolean`, default `false`): If true, hides the built-in × close button in the header. Default: false. Property: `noCloseButton`.
 - `open` (`boolean`, default `false`)
 - `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
@@ -375,7 +388,7 @@ Methods:
 - `show(): void`: Open the modal.
 
 Events:
-- `cancel` (`CustomEvent`): Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open.
+- `cancel` (`CustomEvent`): Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open. Not fired when `dismissible` is false.
 - `close` (`CustomEvent`): Fired after the dialog closes, however it was closed.
 
 Slots:
@@ -397,6 +410,7 @@ Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
 
 Attributes (each also settable as a property):
 - `breakpoint` (`number`, default `768`): Width (px) below which the bar collapses into a hamburger-toggleable dropdown. Set to 0 to disable responsive collapse entirely.
+- `label` (`string`, default `'Main'`): Accessible name of the navigation landmark. Give each nav bar on a page a distinct label (e.g. "Main", "Account").
 - `menu-open` (`boolean`, default `false`): Whether the collapsed dropdown menu is open. No effect above the breakpoint. Reflected for CSS / test hooks. Property: `menuOpen`.
 - `sticky` (`boolean`, default `false`)
 - `variant` (`'default' | 'brand'`, default `'default'`)
@@ -489,7 +503,7 @@ Package: `@mfp-design-system/radio`. Import: `import '@mfp-design-system/radio';
 
 Angular form control: `MfpRadioComponent` from `@mfp-design-system/angular`.
 
-`<mfp-radio>` — a single radio button. To get single-select behavior across a group, give multiple radios the same `name` attribute (native form semantics) and wrap them in a `<fieldset>` with a `<legend>` for accessibility. Browsers handle the mutual exclusion.
+`<mfp-radio>` — a single radio button. To get single-select behavior across a group, give multiple radios the same `name` attribute and wrap them in a `<fieldset>` with a `<legend>` for accessibility. The browser can't see radios in different shadow roots as one group, so selecting a radio unchecks the others with the same name in the same document or shadow root itself. If any of them is `required`, all of them are invalid until one is checked, as with native radios.
 
 Attributes (each also settable as a property):
 - `checked` (`boolean`, default `false`)
@@ -549,6 +563,12 @@ CSS parts (style with ::part(name)):
 ### `<mfp-row>`
 
 Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Attributes (each also settable as a property):
+- `align` (`'start' | 'center' | 'end' | 'stretch' | 'baseline' | undefined`): Cross-axis alignment (`align-items`). Unset is `stretch`.
+- `gap` (`'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | undefined`): Space between children. Unset is `md`.
+- `justify` (`'start' | 'center' | 'end' | 'between' | 'around' | 'evenly' | undefined`): Main-axis distribution (`justify-content`). Unset is `start`.
+- `wrap` (`boolean`, default `false`): Lets children wrap onto the next line.
 
 Slots:
 - default slot (no `slot` attribute): `<mfp-col>` elements.
@@ -729,7 +749,7 @@ Attributes (each also settable as a property):
 - `value` (`string`, default `''`)
 
 Events:
-- `change` (`CustomEvent<{ value: string }>`): Fired when the selected tab changes. `detail.value` is the selected tab's value.
+- `change` (`CustomEvent<{ value: string }>`): Fired when the user selects a tab by click or keyboard. `detail.value` is the selected tab's value. Not fired when `value` is set from code.
 
 Slots:
 - default slot (no `slot` attribute): `<mfp-tab-panel>` elements.
@@ -777,6 +797,8 @@ CSS parts (style with ::part(name)):
 
 Package: `@mfp-design-system/toast`. Import: `import '@mfp-design-system/toast';`
 
+A toast message. Usually created with `showToast()`.
+
 Attributes (each also settable as a property):
 - `duration` (`number`, default `4000`)
 - `message` (`string`, default `''`)
@@ -821,3 +843,8 @@ Show a toast notification.
 
 Returns the created `<mfp-toast>` element so callers can dismiss it
 imperatively by calling `.remove()`.
+
+Toasts show above an open `<mfp-modal>` or other modal dialog and can be
+dismissed there, as long as the dialog holds focus when the toast is
+shown. A modal opened after a toast covers that toast until the next
+`showToast()` call.

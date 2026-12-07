@@ -26,7 +26,9 @@ The keyboard tests cover each row above in Chromium, Firefox and WebKit.
 
 After the last control, Firefox wraps `Tab` back to the first control in the dialog; Chromium and WebKit move focus to the browser's own UI instead. Both are the engines' native behavior, and in neither does focus reach the page behind.
 
-`dismissible="false"` only stops a backdrop click from closing the dialog. `Escape` still closes it unless `cancel` is prevented.
+Setting `dismissible` to false (`.dismissible=${false}` in Lit, or the property in a framework wrapper) keeps the dialog open on `Escape` and on backdrop clicks, and no `cancel` event fires. Close it with `close()`, the built-in close button or your own controls.
+
+A backdrop click closes the dialog only when the press both starts and ends on the backdrop, so a drag that starts inside the dialog (selecting text, say) and ends outside it doesn't close it.
 
 ### Roles and states
 
@@ -35,7 +37,7 @@ After the last control, Firefox wraps `Tab` back to the first control in the dia
 
 ### Screen reader notes
 
-- The dialog doesn't take its accessible name from the `header` slot yet, so screen readers announce it without a title. Tracked as its own issue.
+- Set `label` to give the dialog its accessible name (`aria-label` on the native `<dialog>`). Without `label`, the dialog points `aria-labelledby` at the header wrapper, which holds the `header` slot; whether a screen reader reads slotted text through that reference hasn't been checked, so set `label`.
 - Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
 
 <Stories />

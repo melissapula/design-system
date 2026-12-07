@@ -44,11 +44,11 @@ const themeStyles = `
 }
 
 [data-theme='terracotta'] {
-    --color-brand-primary: #c4622a;
-    --color-brand-primary-hover: #a3501f;
+    --color-brand-primary: #a3501f;
+    --color-brand-primary-hover: #87421a;
     --color-brand-primary-fg: #fcfaf7;
     --color-brand-primary-subtle: #f5e6d8;
-    --color-brand-primary-emphasis: #8b6914;
+    --color-brand-primary-emphasis: #7a5c12;
 
     --color-text-default: #2c2416;
     --color-text-muted: #6b5d4f;
@@ -64,11 +64,11 @@ const themeStyles = `
 }
 
 [data-theme='orange'] {
-    --color-brand-primary: #f97316;
-    --color-brand-primary-hover: #ea580c;
+    --color-brand-primary: #c2410c;
+    --color-brand-primary-hover: #9a3412;
     --color-brand-primary-fg: #ffffff;
     --color-brand-primary-subtle: #fff7ed;
-    --color-brand-primary-emphasis: #c2410c;
+    --color-brand-primary-emphasis: #7c2d12;
 }
 
 [data-theme='sand'] {
@@ -99,11 +99,11 @@ const themeStyles = `
 }
 
 [data-theme='emerald'] {
-    --color-brand-primary: #1d9e75;
-    --color-brand-primary-hover: #177e5d;
+    --color-brand-primary: #177e5d;
+    --color-brand-primary-hover: #125f46;
     --color-brand-primary-fg: #ffffff;
     --color-brand-primary-subtle: #e8f7f1;
-    --color-brand-primary-emphasis: #125f46;
+    --color-brand-primary-emphasis: #0d4634;
 }
 
 [data-mode='dark'] {
@@ -111,11 +111,12 @@ const themeStyles = `
     --color-text-muted: var(--color-neutral-400);
     --color-text-inverse: var(--color-neutral-900);
     --color-text-inverse-muted: var(--color-neutral-600);
-    --color-text-brand: var(--color-brand-300);
+    --color-text-brand: color-mix(in srgb, var(--color-brand-primary) 50%, var(--color-neutral-0));
 
     --color-background-default: var(--color-neutral-900);
     --color-background-subtle: var(--color-neutral-800);
     --color-background-muted: var(--color-neutral-700);
+    --color-background-inverse: var(--color-neutral-50);
 
     --color-border-default: var(--color-neutral-700);
     --color-border-strong: var(--color-neutral-500);

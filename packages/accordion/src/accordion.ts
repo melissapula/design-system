@@ -73,6 +73,9 @@ export class MfpAccordion extends LitElement {
  * Provide a header via the `label` attribute or the `header` slot
  * (slot wins). Body content goes in the default slot.
  *
+ * A `disabled` item can't be toggled by mouse or keyboard, and its header
+ * leaves the Tab order. Setting `open` from code still opens it.
+ *
  * @fires {CustomEvent<{ open: boolean }>} mfp-toggle - Fired when the item opens or closes. `detail.open` is the new state.
  * @fires {CustomEvent<{ open: boolean }>} mfp-accordion-toggle - Internal: tells the parent `<mfp-accordion>` an item toggled, so single-open mode can close the others. Listen to `mfp-toggle` instead.
  *
@@ -193,10 +196,24 @@ export class MfpAccordionItem extends LitElement {
         );
     };
 
+    /**
+     * Enter and Space on a summary arrive as a click too, so cancelling the
+     * click blocks mouse, keyboard and summary.click() alike. Setting `open`
+     * from code still works.
+     */
+    private _onSummaryClick = (e: MouseEvent) => {
+        if (this.disabled) e.preventDefault();
+    };
+
     override render() {
         return html`
             <details ?open=${this.open} @toggle=${this._onToggle}>
-                <summary part="summary" aria-disabled=${this.disabled ? 'true' : nothing}>
+                <summary
+                    part="summary"
+                    aria-disabled=${this.disabled ? 'true' : nothing}
+                    tabindex=${this.disabled ? '-1' : nothing}
+                    @click=${this._onSummaryClick}
+                >
                     <slot name="header">${this.label}</slot>
                     <svg
                         class="chevron"

@@ -8,19 +8,25 @@
 
         <mfp-tab-panel value="form">
             <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-                <mfp-input
-                    label="Name"
-                    formControlName="name"
-                    [required]="true"
-                    [error]="errorFor('name', 'Enter your name.')"
-                />
-                <mfp-input
-                    label="Email"
-                    type="email"
-                    formControlName="email"
-                    [required]="true"
-                    [error]="errorFor('email', 'Enter a valid email address.')"
-                />
+                <mfp-row [wrap]="true">
+                    <mfp-col [span]="6">
+                        <mfp-input
+                            label="Name"
+                            formControlName="name"
+                            [required]="true"
+                            [error]="errorFor('name', 'Enter your name.')"
+                        />
+                    </mfp-col>
+                    <mfp-col [span]="6">
+                        <mfp-input
+                            label="Email"
+                            type="email"
+                            formControlName="email"
+                            [required]="true"
+                            [error]="errorFor('email', 'Enter a valid email address.')"
+                        />
+                    </mfp-col>
+                </mfp-row>
                 <mfp-select
                     label="Role"
                     placeholder="Choose a role"

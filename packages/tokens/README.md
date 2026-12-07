@@ -154,11 +154,11 @@ Theme names are the **color** (not the project) so any app can pick any theme â€
 | Subpath               | Intended for      | Brand color                                     |
 | --------------------- | ----------------- | ----------------------------------------------- |
 | `./themes/blue`       | default           | `#2563eb` blue                                  |
-| `./themes/terracotta` | fourseasonsstudio | `#c4622a` terracotta + warm cream/brown palette |
-| `./themes/orange`     | garage-sales      | `#f97316` orange                                |
+| `./themes/terracotta` | fourseasonsstudio | `#a3501f` terracotta + warm cream/brown palette |
+| `./themes/orange`     | garage-sales      | `#c2410c` orange                                |
 | `./themes/sand`       | lessonforge       | Blue accent on warm sand neutrals               |
 | `./themes/navy`       | portfolio         | `#1a2744` navy                                  |
-| `./themes/emerald`    | frula-homes       | `#1d9e75` emerald                               |
+| `./themes/emerald`    | frula-homes       | `#177e5d` emerald                               |
 
 ### Authoring a new theme
 
@@ -166,11 +166,11 @@ Create `src/themes/<name>.css` and at minimum override the brand semantic tokens
 
 ```css
 :root {
-    --color-brand-primary: #c4622a;
-    --color-brand-primary-hover: #a3501f;
+    --color-brand-primary: #a3501f;
+    --color-brand-primary-hover: #87421a;
     --color-brand-primary-fg: #fcfaf7;
     --color-brand-primary-subtle: #f5e6d8;
-    --color-brand-primary-emphasis: #8b6914;
+    --color-brand-primary-emphasis: #7a5c12;
 }
 ```
 

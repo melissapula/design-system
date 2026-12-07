@@ -20,6 +20,18 @@ export class MfpSpinner extends LitElement {
             animation: mfp-spinner-spin 0.7s linear infinite;
         }
 
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         :host(:not([size])),
         :host([size='md']) {
             font-size: var(--size-icon-lg, 24px);
@@ -50,8 +62,13 @@ export class MfpSpinner extends LitElement {
     @property({ reflect: true }) size: SpinnerSize = 'md';
     @property() label = 'Loading';
 
+    // A live region announces its text content, not its aria-label, so the
+    // label is visually hidden text inside the status element.
     override render() {
-        return html`<div class="ring" role="status" aria-label=${this.label}></div>`;
+        return html`<div role="status">
+            <div class="ring" aria-hidden="true"></div>
+            <span class="visually-hidden">${this.label}</span>
+        </div>`;
     }
 }
 

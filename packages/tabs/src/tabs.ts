@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property, queryAssignedElements } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 let tabsIdCounter = 0;
 
@@ -16,13 +16,17 @@ let tabsIdCounter = 0;
  *   </mfp-tabs>
  *
  * Each tab's `value` is matched against each panel's `value` to decide
- * which panel is visible. The first tab is selected by default unless
- * `value` is set on the wrapper.
+ * which panel is visible. The first enabled tab is selected by default
+ * unless `value` is set on the wrapper. If `value` stops matching any tab
+ * (for example the selected tab is removed), the first enabled tab is
+ * selected instead, without a `change` event. Tabs and panels added or
+ * removed later get their roles and ids re-applied.
  *
  * Keyboard: arrow keys move between tabs (with wrap), Home/End jump to
- * first/last, Enter/Space activate. Selection follows focus.
+ * first/last, Enter/Space activate. Selection follows focus. Disabled tabs
+ * are skipped.
  *
- * @fires {CustomEvent<{ value: string }>} change - Fired when the selected tab changes. `detail.value` is the selected tab's value.
+ * @fires {CustomEvent<{ value: string }>} change - Fired when the user selects a tab by click or keyboard. `detail.value` is the selected tab's value. Not fired when `value` is set from code.
  *
  * @slot tab - `<mfp-tab>` elements.
  * @slot - `<mfp-tab-panel>` elements.
@@ -50,11 +54,21 @@ export class MfpTabs extends LitElement {
 
     @property() value = '';
 
-    @queryAssignedElements({ slot: 'tab' })
-    private _tabs!: HTMLElement[];
+    // Read from light-DOM children rather than the slots so the default tab
+    // can be chosen in willUpdate, before the first render creates the slots.
+    // A direct child is assigned to a slot by its slot attribute, so this
+    // matches what the slots hold.
+    private get _tabs(): MfpTab[] {
+        return [...this.children].filter(
+            (el): el is MfpTab => el.localName === 'mfp-tab' && el.slot === 'tab',
+        );
+    }
 
-    @queryAssignedElements({ selector: 'mfp-tab-panel' })
-    private _panels!: HTMLElement[];
+    private get _panels(): MfpTabPanel[] {
+        return [...this.children].filter(
+            (el): el is MfpTabPanel => el.localName === 'mfp-tab-panel' && el.slot === '',
+        );
+    }
 
     private _id = `mfp-tabs-${++tabsIdCounter}`;
 
@@ -70,28 +84,35 @@ export class MfpTabs extends LitElement {
         this.removeEventListener('keydown', this._onKey);
     }
 
-    override firstUpdated() {
-        if (!this.value && this._tabs.length > 0) {
-            this.value = (this._tabs[0] as MfpTab).value;
-        }
+    override willUpdate() {
+        // Choose the default here rather than in firstUpdated: setting a
+        // property after an update has finished schedules a second update.
+        const tabs = this._tabs;
+        const first = tabs[0];
+        if (!first) return;
+        if (tabs.some((t) => t.value === this.value)) return;
+        this.value = (tabs.find((t) => !t.disabled) ?? first).value;
+    }
+
+    override updated() {
         this._sync();
     }
 
-    override updated(changed: Map<string, unknown>) {
-        if (changed.has('value')) this._sync();
-    }
+    /** Tabs or panels were added or removed: pick a default if needed and re-apply roles and ids. */
+    private _onSlotChange = () => {
+        this.requestUpdate();
+    };
 
     private _sync() {
         const groupId = this._id;
-        this._tabs.forEach((tab, i) => {
-            const t = tab as MfpTab;
+        this._tabs.forEach((t, i) => {
             const selected = t.value === this.value;
             t.selected = selected;
             t.setAttribute('role', 'tab');
             t.setAttribute('aria-selected', selected ? 'true' : 'false');
             t.setAttribute('tabindex', selected ? '0' : '-1');
             t.id = `${groupId}-tab-${i}`;
-            const panel = this._panels.find((p) => (p as MfpTabPanel).value === t.value);
+            const panel = this._panels.find((p) => p.value === t.value);
             if (panel) {
                 panel.id = `${groupId}-panel-${i}`;
                 t.setAttribute('aria-controls', panel.id);
@@ -99,8 +120,7 @@ export class MfpTabs extends LitElement {
                 panel.setAttribute('aria-labelledby', t.id);
             }
         });
-        this._panels.forEach((panel) => {
-            const p = panel as MfpTabPanel;
+        this._panels.forEach((p) => {
             p.hidden = p.value !== this.value;
         });
     }
@@ -119,43 +139,59 @@ export class MfpTabs extends LitElement {
     private _onKey = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement | null;
         if (!target || target.tagName !== 'MFP-TAB') return;
-        const tabs = this._tabs as MfpTab[];
+        const tabs = this._tabs;
         const currentIndex = tabs.indexOf(target as MfpTab);
         if (currentIndex < 0) return;
 
-        let next = currentIndex;
+        const count = tabs.length;
+        // Walk in one direction from a starting index, skipping disabled tabs.
+        const findEnabled = (start: number, step: 1 | -1): MfpTab | undefined => {
+            for (let i = 0; i < count; i++) {
+                const tab = tabs[(((start + step * i) % count) + count) % count];
+                if (tab && !tab.disabled) return tab;
+            }
+            return undefined;
+        };
+
+        let nextTab: MfpTab | undefined;
         switch (e.key) {
             case 'ArrowRight':
             case 'ArrowDown':
-                next = (currentIndex + 1) % tabs.length;
+                nextTab = findEnabled(currentIndex + 1, 1);
                 break;
             case 'ArrowLeft':
             case 'ArrowUp':
-                next = (currentIndex - 1 + tabs.length) % tabs.length;
+                nextTab = findEnabled(currentIndex - 1, -1);
                 break;
             case 'Home':
-                next = 0;
+                nextTab = findEnabled(0, 1);
                 break;
             case 'End':
-                next = tabs.length - 1;
+                nextTab = findEnabled(count - 1, -1);
                 break;
             default:
                 return;
         }
         e.preventDefault();
-        const nextTab = tabs[next];
-        if (nextTab) {
-            this.value = nextTab.value;
-            nextTab.focus();
-        }
+        if (!nextTab) return;
+        nextTab.focus();
+        if (nextTab.value === this.value) return;
+        this.value = nextTab.value;
+        this.dispatchEvent(
+            new CustomEvent('change', {
+                bubbles: true,
+                composed: true,
+                detail: { value: this.value },
+            }),
+        );
     };
 
     override render() {
         return html`
             <div class="tablist" role="tablist">
-                <slot name="tab"></slot>
+                <slot name="tab" @slotchange=${this._onSlotChange}></slot>
             </div>
-            <div class="panels"><slot></slot></div>
+            <div class="panels"><slot @slotchange=${this._onSlotChange}></slot></div>
         `;
     }
 }

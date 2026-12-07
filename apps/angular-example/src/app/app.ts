@@ -3,12 +3,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { inject } from '@angular/core';
 import {
     MFP_FORM_CONTROLS,
+    MfpColComponent,
     MfpModalComponent,
+    MfpRowComponent,
     MfpTabComponent,
     MfpTabPanelComponent,
     MfpTabsComponent,
 } from '@mfp-design-system/angular';
-
 /**
  * A sign-up form built only from mfp components, bound with Reactive Forms.
  * Each field shows its error once the user has left it. The form and its state
@@ -23,6 +24,8 @@ import {
         MfpTabComponent,
         MfpTabPanelComponent,
         MfpModalComponent,
+        MfpRowComponent,
+        MfpColComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './app.html',

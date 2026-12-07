@@ -1,6 +1,16 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { resetMouse, sendMouse } from '@web/test-runner-commands';
 import './switch.js';
 import type { MfpSwitch } from './switch.js';
+
+/** Click the middle of an element with the real mouse. */
+async function clickCenter(node: Element) {
+    const rect = node.getBoundingClientRect();
+    await sendMouse({
+        type: 'click',
+        position: [Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)],
+    });
+}
 
 describe('<mfp-switch>', () => {
     it('renders unchecked by default', async () => {
@@ -58,5 +68,56 @@ describe('<mfp-switch> accessibility', () => {
             </div>
         `);
         await expect(el).to.be.accessible();
+    });
+});
+
+describe('<mfp-switch> form reset and fieldset', () => {
+    it('form.reset() restores the starting checked state and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form><mfp-switch name="wifi" value="on" checked label="Wi-Fi"></mfp-switch></form>
+        `);
+        const el = form.querySelector<MfpSwitch>('mfp-switch')!;
+        const input = el.shadowRoot!.querySelector('input')!;
+        input.click();
+        await el.updateComplete;
+        expect(new FormData(form).get('wifi')).to.equal(null);
+
+        form.reset();
+        await el.updateComplete;
+        expect(el.checked).to.equal(true);
+        expect(input.checked).to.equal(true);
+        expect(new FormData(form).get('wifi')).to.equal('on');
+    });
+
+    it('a disabled fieldset disables the inner input without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled><mfp-switch label="Wi-Fi"></mfp-switch></fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpSwitch>('mfp-switch')!;
+        await el.updateComplete;
+        const input = el.shadowRoot!.querySelector('input')!;
+        expect(input.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(input.disabled).to.equal(false);
+    });
+});
+
+describe('<mfp-switch> mouse', () => {
+    afterEach(() => resetMouse());
+
+    it('clicking the visual track toggles it and fires change', async () => {
+        const el = await fixture<MfpSwitch>(html`<mfp-switch label="Wi-Fi"></mfp-switch>`);
+        let changes = 0;
+        el.addEventListener('change', () => changes++);
+        await clickCenter(el.shadowRoot!.querySelector('.track')!);
+        await el.updateComplete;
+        expect(el.checked).to.equal(true);
+        expect(changes).to.equal(1);
     });
 });

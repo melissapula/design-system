@@ -15,14 +15,14 @@ import * as TooltipStories from './tooltip.stories';
 
 Follows the Tooltip pattern: the tooltip appears on hover and on keyboard focus, and never takes focus itself.
 
-| Key / event            | Action                                         |
-| ---------------------- | ---------------------------------------------- |
-| `Tab` onto the trigger | Shows the tooltip.                             |
-| `Escape`               | Hides the tooltip. Focus stays on the trigger. |
-| `Tab` away             | Hides the tooltip.                             |
-| Mouse enter / leave    | Shows and hides the tooltip.                   |
+| Key / event            | Action                                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Tab` onto the trigger | Shows the tooltip.                                                                                                         |
+| `Escape`               | Hides the visible tooltip wherever focus is. Focus doesn't move. The press is consumed, so an enclosing dialog stays open. |
+| `Tab` away             | Hides the tooltip.                                                                                                         |
+| Mouse enter / leave    | Shows the tooltip, and hides it 150ms after the pointer leaves. Moving the pointer onto the bubble keeps it open.          |
 
-The keyboard tests cover each row above in Chromium, Firefox and WebKit.
+The tests cover each row above in Chromium, Firefox and WebKit, including Escape inside a modal `<dialog>` and moving a real pointer from the trigger onto the bubble. Together these meet WCAG 1.4.13 (content on hover or focus): the tooltip is dismissible without moving the pointer or focus, and hoverable.
 
 The trigger must be focusable on its own, such as a `<button>`, `<a href>` or `<mfp-icon-button>`. The tooltip doesn't add a `tabindex`.
 

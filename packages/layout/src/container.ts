@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 export type ContainerSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
@@ -37,6 +37,12 @@ export class MfpContainer extends LitElement {
             max-width: none;
         }
     `;
+
+    /**
+     * Max-width breakpoint, or `full` for none. Unset is `lg`. Reflected,
+     * since the styles key off the attribute.
+     */
+    @property({ reflect: true }) size?: ContainerSize;
 
     override render() {
         return html`<slot></slot>`;

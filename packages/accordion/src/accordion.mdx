@@ -27,7 +27,7 @@ Arrow keys between headers aren't implemented; the Authoring Practices pattern m
 ### Roles and states
 
 - The browser exposes each `<summary>` as an expandable control with its expanded state, so there is no `aria-expanded` attribute to set. `open` is reflected on `<mfp-accordion-item>`.
-- A disabled item's header gets `aria-disabled="true"`.
+- A disabled item's header gets `aria-disabled="true"` and `tabindex="-1"`, so `Tab` skips it, and clicking it or pressing `Enter` or `Space` on it does nothing. Setting `open` from code still opens it.
 - The chevron icon is `aria-hidden="true"`.
 
 ### Screen reader notes

@@ -1,4 +1,4 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { aTimeout, expect, fixture, html } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import './select.js';
 import type { MfpSelect } from './select.js';
@@ -155,5 +155,150 @@ describe('<mfp-select> accessibility', () => {
         `);
         await el.updateComplete;
         await expect(el).to.be.accessible();
+    });
+});
+
+describe('<mfp-select> form reset and fieldset', () => {
+    it('form.reset() restores the starting value and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="color" value="green" label="Color">
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await el.updateComplete;
+        const select = el.shadowRoot!.querySelector('select')!;
+        select.value = 'red';
+        select.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+        expect(new FormData(form).get('color')).to.equal('red');
+
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('green');
+        expect(select.value).to.equal('green');
+        expect(new FormData(form).get('color')).to.equal('green');
+    });
+
+    it('a disabled fieldset disables the inner select without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled>
+                    <mfp-select label="Color"><option value="red">Red</option></mfp-select>
+                </fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await el.updateComplete;
+        const select = el.shadowRoot!.querySelector('select')!;
+        expect(select.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(select.disabled).to.equal(false);
+    });
+});
+
+describe('<mfp-select> starting option', () => {
+    /** Wait for slotchange to clone the options and any value it adopts to render. */
+    async function settle(el: MfpSelect) {
+        await el.updateComplete;
+        await aTimeout(0);
+        await el.updateComplete;
+    }
+
+    it('takes its value from the option marked selected', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="size" label="Size">
+                    <option value="sm">Small</option>
+                    <option value="md" selected>Medium</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await settle(el);
+        expect(el.value).to.equal('md');
+        expect(el.shadowRoot!.querySelector('select')!.value).to.equal('md');
+        expect(new FormData(form).get('size')).to.equal('md');
+    });
+
+    it('takes the first option when none is selected and there is no placeholder', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="size" label="Size">
+                    <option value="sm">Small</option>
+                    <option value="md">Medium</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await settle(el);
+        expect(el.value).to.equal('sm');
+        expect(el.shadowRoot!.querySelector('select')!.value).to.equal('sm');
+        expect(new FormData(form).get('size')).to.equal('sm');
+    });
+
+    it('keeps an empty value when a placeholder is shown', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Size" placeholder="Pick one">
+                <option value="sm">Small</option>
+            </mfp-select>
+        `);
+        await settle(el);
+        expect(el.value).to.equal('');
+    });
+
+    it('an explicit value wins over the option marked selected', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Size" value="sm">
+                <option value="sm">Small</option>
+                <option value="md" selected>Medium</option>
+            </mfp-select>
+        `);
+        await settle(el);
+        expect(el.value).to.equal('sm');
+        expect(el.shadowRoot!.querySelector('select')!.value).to.equal('sm');
+    });
+
+    it('form.reset() returns to the option marked selected', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="size" label="Size">
+                    <option value="sm">Small</option>
+                    <option value="md" selected>Medium</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await settle(el);
+        const select = el.shadowRoot!.querySelector('select')!;
+        select.value = 'sm';
+        select.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('md');
+        expect(select.value).to.equal('md');
+    });
+});
+
+describe('<mfp-select> constraint validation', () => {
+    it('reportValidity() moves focus to the inner select when invalid', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Color" required placeholder="Pick one">
+                <option value="red">Red</option>
+            </mfp-select>
+        `);
+        await el.updateComplete;
+        expect(el.reportValidity()).to.equal(false);
+        const select = el.shadowRoot!.querySelector('select')!;
+        expect(el.shadowRoot!.activeElement === select, 'inner select focused').to.equal(true);
     });
 });

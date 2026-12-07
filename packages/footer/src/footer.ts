@@ -42,9 +42,11 @@ export class MfpFooter extends LitElement {
         }
 
         :host([variant='dark']) {
-            background: var(--color-neutral-900, #111827);
+            /* text-default fallback: tokens 0.9.x has no background-inverse, and
+               its dark theme flips text-inverse, so the surface must flip too. */
+            background: var(--color-background-inverse, var(--color-text-default, #111827));
             color: var(--color-text-inverse-muted, #d1d5db);
-            border-top-color: var(--color-neutral-900, #111827);
+            border-top-color: var(--color-background-inverse, var(--color-text-default, #111827));
         }
 
         .inner {

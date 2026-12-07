@@ -15,7 +15,7 @@ describe('<mfp-alert>', () => {
         expect(el2.shadowRoot?.querySelector('.close')).to.exist;
     });
 
-    it('dismissing fires close event and removes the alert', async () => {
+    it('dismissing fires close and hides the alert without removing it', async () => {
         const container = await fixture<HTMLDivElement>(html`
             <div>
                 <mfp-alert dismissible>dismiss me</mfp-alert>
@@ -26,8 +26,45 @@ describe('<mfp-alert>', () => {
         alert.addEventListener('close', () => (closed = true));
         alert.shadowRoot!.querySelector<HTMLButtonElement>('.close')!.click();
         expect(closed).to.equal(true);
-        expect(container.querySelector('mfp-alert')).to.equal(null);
+        expect(container.querySelector('mfp-alert') === alert, 'alert stays in the DOM').to.equal(
+            true,
+        );
+        expect(alert.hidden).to.equal(true);
+        expect(getComputedStyle(alert).display).to.equal('none');
     });
+
+    it('stays visible when close is canceled', async () => {
+        const alert = await fixture<MfpAlert>(html`<mfp-alert dismissible>keep me</mfp-alert>`);
+        alert.addEventListener('close', (e) => e.preventDefault());
+        alert.shadowRoot!.querySelector<HTMLButtonElement>('.close')!.click();
+        expect(alert.isConnected).to.equal(true);
+        expect(alert.hidden).to.equal(false);
+        expect(getComputedStyle(alert).display).to.equal('flex');
+    });
+
+    it('can be shown again by clearing hidden', async () => {
+        const alert = await fixture<MfpAlert>(html`<mfp-alert dismissible>again</mfp-alert>`);
+        alert.shadowRoot!.querySelector<HTMLButtonElement>('.close')!.click();
+        alert.hidden = false;
+        expect(getComputedStyle(alert).display).to.equal('flex');
+    });
+});
+
+describe('<mfp-alert> live region role', () => {
+    const expected: Record<string, string> = {
+        info: 'status',
+        success: 'status',
+        warning: 'alert',
+        error: 'alert',
+    };
+    for (const [variant, role] of Object.entries(expected)) {
+        it(`uses role="${role}" for ${variant}`, async () => {
+            const el = await fixture<MfpAlert>(
+                html`<mfp-alert variant=${variant}>Message</mfp-alert>`,
+            );
+            expect(el.shadowRoot!.querySelector('.body')!.getAttribute('role')).to.equal(role);
+        });
+    }
 });
 
 describe('<mfp-alert> accessibility', () => {

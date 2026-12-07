@@ -1,5 +1,5 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import './modal.js';
 import type { MfpModal } from './modal.js';
 
@@ -176,6 +176,111 @@ describe('<mfp-modal> keyboard', () => {
         await closed;
         await el.updateComplete;
         expectFocused(trigger);
+    });
+});
+
+describe('<mfp-modal> closing', () => {
+    afterEach(async () => {
+        await resetMouse();
+    });
+
+    async function openModal(dismissible = true) {
+        const el = await fixture<MfpModal>(html`
+            <mfp-modal .dismissible=${dismissible}>
+                <h2 slot="header">Delete file?</h2>
+                <p id="body-text">This can't be undone.</p>
+            </mfp-modal>
+        `);
+        el.show();
+        await el.updateComplete;
+        await settled(el);
+        let cancels = 0;
+        el.addEventListener('cancel', () => cancels++);
+        return { el, cancelCount: () => cancels };
+    }
+
+    /** A point on the backdrop: the top-left corner of the viewport, outside the dialog box. */
+    const BACKDROP: [number, number] = [5, 5];
+
+    function centerOf(node: Element): [number, number] {
+        const r = node.getBoundingClientRect();
+        return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+    }
+
+    /** Give a close event, if any, time to fire. */
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+    it('a click on the backdrop closes it', async () => {
+        const { el } = await openModal();
+        const closed = oneEvent(el, 'close');
+        await sendMouse({ type: 'click', position: BACKDROP });
+        await nextTask();
+        expect(el.open).to.equal(false);
+        await closed;
+        expect(el.open).to.equal(false);
+    });
+
+    it('a drag that starts inside and ends on the backdrop does not close it', async () => {
+        const { el } = await openModal();
+        await sendMouse({ type: 'move', position: centerOf(el.querySelector('#body-text')!) });
+        await sendMouse({ type: 'down' });
+        await sendMouse({ type: 'move', position: BACKDROP });
+        await sendMouse({ type: 'up' });
+        await nextTask();
+        expect(el.open, 'still open').to.equal(true);
+    });
+
+    describe('with dismissible set to false', () => {
+        it('a click on the backdrop does not close it', async () => {
+            const { el } = await openModal(false);
+            await sendMouse({ type: 'click', position: BACKDROP });
+            await nextTask();
+            expect(el.open).to.equal(true);
+        });
+
+        it('Escape, pressed twice, does not close it or fire cancel', async () => {
+            const { el, cancelCount } = await openModal(false);
+            await sendKeys({ press: 'Escape' });
+            await nextTask();
+            await sendKeys({ press: 'Escape' });
+            await nextTask();
+            expect(el.open, 'still open').to.equal(true);
+            expect(el.shadowRoot!.querySelector('dialog')!.open, 'native dialog open').to.equal(
+                true,
+            );
+            expect(cancelCount()).to.equal(0);
+        });
+
+        it('the close button still closes it', async () => {
+            const { el } = await openModal(false);
+            const closed = oneEvent(el, 'close');
+            el.shadowRoot!.querySelector<HTMLButtonElement>('.close')!.click();
+            await closed;
+            expect(el.open).to.equal(false);
+        });
+    });
+});
+
+describe('<mfp-modal> accessible name', () => {
+    it('names the dialog with label', async () => {
+        const el = await fixture<MfpModal>(html`
+            <mfp-modal label="Delete file?"><p>This can't be undone.</p></mfp-modal>
+        `);
+        const dialog = el.shadowRoot!.querySelector('dialog')!;
+        expect(dialog.getAttribute('aria-label')).to.equal('Delete file?');
+        expect(dialog.hasAttribute('aria-labelledby')).to.equal(false);
+    });
+
+    it('points aria-labelledby at the header wrapper without a label', async () => {
+        const el = await fixture<MfpModal>(html`
+            <mfp-modal><h2 slot="header">Delete file?</h2></mfp-modal>
+        `);
+        const dialog = el.shadowRoot!.querySelector('dialog')!;
+        const id = dialog.getAttribute('aria-labelledby') ?? '';
+        const target = el.shadowRoot!.getElementById(id);
+        expect(target !== null, `element #${id} in the shadow root`).to.equal(true);
+        expect(target!.querySelector('slot[name="header"]') !== null).to.equal(true);
+        expect(dialog.hasAttribute('aria-label')).to.equal(false);
     });
 });
 

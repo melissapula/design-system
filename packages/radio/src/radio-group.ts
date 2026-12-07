@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import type { MfpRadio } from './radio.js';
 
 let radioGroupIdCounter = 0;
@@ -57,6 +57,12 @@ export class MfpRadioGroup extends LitElement {
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean, reflect: true }) required = false;
 
+    /** Value after the first update (which adopts a pre-checked radio), restored by a form reset. */
+    private _defaultValue = '';
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
     private _internals: ElementInternals;
     private _labelId = `mfp-radio-group-${++radioGroupIdCounter}-label`;
 
@@ -71,6 +77,20 @@ export class MfpRadioGroup extends LitElement {
 
     checkValidity(): boolean {
         return this._internals.checkValidity();
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.value = this._defaultValue;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
     }
 
     override connectedCallback() {
@@ -94,11 +114,17 @@ export class MfpRadioGroup extends LitElement {
     }
 
     override firstUpdated() {
+        this._defaultValue = this.value;
         this._sync();
     }
 
     override updated(changed: Map<string, unknown>) {
-        if (changed.has('value') || changed.has('disabled') || changed.has('required')) {
+        if (
+            changed.has('value') ||
+            changed.has('disabled') ||
+            changed.has('_formDisabled') ||
+            changed.has('required')
+        ) {
             this._sync();
         }
     }
@@ -116,12 +142,12 @@ export class MfpRadioGroup extends LitElement {
         const radios = this._radios();
         const enabled = radios.filter((r) => !r.disabled);
         const checked = enabled.find((r) => r.value === this.value);
-        const tabStop = this.disabled ? undefined : (checked ?? enabled[0]);
+        const tabStop = this._isDisabled ? undefined : (checked ?? enabled[0]);
         radios.forEach((radio, i) => {
             radio.checked = radio.value === this.value;
             radio.groupState = {
                 tabStop: radio === tabStop,
-                disabled: this.disabled,
+                disabled: this._isDisabled,
                 position: i + 1,
                 size: radios.length,
             };
@@ -154,7 +180,7 @@ export class MfpRadioGroup extends LitElement {
 
     private _onKey = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement | null;
-        if (!target || target.tagName !== 'MFP-RADIO' || this.disabled) return;
+        if (!target || target.tagName !== 'MFP-RADIO' || this._isDisabled) return;
         const radios = this._enabled();
         const currentIndex = radios.indexOf(target as MfpRadio);
         if (currentIndex < 0) return;
@@ -192,7 +218,7 @@ export class MfpRadioGroup extends LitElement {
                 role="radiogroup"
                 aria-labelledby=${this._labelId}
                 aria-required=${this.required ? 'true' : 'false'}
-                aria-disabled=${this.disabled ? 'true' : 'false'}
+                aria-disabled=${this._isDisabled ? 'true' : 'false'}
             >
                 <span part="label" class="label" id=${this._labelId}>${this.label}</span>
                 <div class="radios"><slot @slotchange=${this._sync}></slot></div>

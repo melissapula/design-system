@@ -12,8 +12,20 @@ const ICONS: Record<AlertVariant, string> = {
     error: 'M10 2a8 8 0 100 16 8 8 0 000-16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z',
 };
 
+/*
+ * Warnings and errors interrupt (role="alert"); info and success wait for a
+ * pause (role="status"), so routine messages don't cut off what a screen
+ * reader is saying.
+ */
+const URGENT_VARIANTS: ReadonlySet<AlertVariant> = new Set(['warning', 'error']);
+
 /**
- * @fires {CustomEvent} close - Fired when the dismiss button is clicked, just before the alert removes itself.
+ * The dismiss button hides the alert by setting its `hidden` attribute; it
+ * never removes the element, so a framework that rendered it stays in
+ * control. To own the visibility yourself, call `preventDefault()` on
+ * `close` and remove the alert from your state (or bind `hidden`).
+ *
+ * @fires {CustomEvent} close - Fired when the dismiss button is clicked. Cancelable: call `preventDefault()` to keep the alert visible; otherwise the alert sets `hidden` on itself.
  *
  * @slot - The alert message.
  * @csspart icon - The variant icon.
@@ -34,6 +46,10 @@ export class MfpAlert extends LitElement {
             padding: var(--space-component-md, 12px) var(--space-component-lg, 16px);
             border-radius: var(--radius-control, 8px);
             border: var(--size-border-width-thin, 1px) solid transparent;
+        }
+        /* :host's display: flex would otherwise beat the UA [hidden] rule */
+        :host([hidden]) {
+            display: none;
         }
 
         :host(:not([variant])),
@@ -105,8 +121,10 @@ export class MfpAlert extends LitElement {
     @property({ type: Boolean, attribute: 'dismissible' }) dismissible = false;
 
     private _onClose = () => {
-        this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
-        this.remove();
+        const proceed = this.dispatchEvent(
+            new CustomEvent('close', { bubbles: true, composed: true, cancelable: true }),
+        );
+        if (proceed) this.hidden = true;
     };
 
     override render() {
@@ -120,7 +138,7 @@ export class MfpAlert extends LitElement {
             >
                 <path d=${ICONS[this.variant] ?? ICONS.info} />
             </svg>
-            <div class="body" role="alert">
+            <div class="body" role=${URGENT_VARIANTS.has(this.variant) ? 'alert' : 'status'}>
                 ${this.heading ? html`<p class="title" part="title">${this.heading}</p>` : nothing}
                 <div class="message" part="message"><slot></slot></div>
             </div>

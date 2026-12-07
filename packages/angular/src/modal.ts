@@ -15,9 +15,13 @@ import type { MfpModal } from '@mfp-design-system/modal';
 })
 export class MfpModalComponent {
     private readonly el = inject<ElementRef<MfpModal>>(ElementRef).nativeElement;
-    /** If false, clicking the backdrop will not close the modal. Default: true. */
+    /** If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true. */
     @Input() set dismissible(v: MfpModal['dismissible']) {
         this.el.dismissible = v;
+    }
+    /** Accessible name for the dialog, read by screen readers when it opens. Set it to the dialog's title. Without it, the dialog points `aria-labelledby` at the header wrapper. */
+    @Input() set label(v: MfpModal['label']) {
+        this.el.label = v;
     }
     /** If true, hides the built-in × close button in the header. Default: false. */
     @Input() set noCloseButton(v: MfpModal['noCloseButton']) {

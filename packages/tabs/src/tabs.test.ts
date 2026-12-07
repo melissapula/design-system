@@ -183,6 +183,182 @@ describe('<mfp-tabs> keyboard', () => {
     });
 });
 
+describe('<mfp-tabs> keyboard selection and disabled tabs', () => {
+    async function setup(
+        markup = html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-tabs value="a">
+                    <mfp-tab slot="tab" value="a">A</mfp-tab>
+                    <mfp-tab slot="tab" value="b" disabled>B</mfp-tab>
+                    <mfp-tab slot="tab" value="c">C</mfp-tab>
+                    <mfp-tab slot="tab" value="d" disabled>D</mfp-tab>
+                    <mfp-tab-panel value="a">Panel A</mfp-tab-panel>
+                    <mfp-tab-panel value="b">Panel B</mfp-tab-panel>
+                    <mfp-tab-panel value="c">Panel C</mfp-tab-panel>
+                    <mfp-tab-panel value="d">Panel D</mfp-tab-panel>
+                </mfp-tabs>
+            </div>
+        `,
+    ) {
+        const wrapper = await fixture<HTMLDivElement>(markup);
+        const el = wrapper.querySelector<MfpTabs>('mfp-tabs')!;
+        await el.updateComplete;
+        const tabs = [...el.querySelectorAll<MfpTab>('mfp-tab')];
+        const changes: string[] = [];
+        el.addEventListener('change', (e) =>
+            changes.push((e as CustomEvent<{ value: string }>).detail.value),
+        );
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        return { el, tabs, changes };
+    }
+
+    it('fires change with the new value when an arrow key selects a tab', async () => {
+        const { el, changes } = await setup();
+        await sendKeys({ press: 'ArrowRight' });
+        await el.updateComplete;
+        expect(changes).to.deep.equal(['c']);
+    });
+
+    it('fires change for Home and End', async () => {
+        const { el, changes } = await setup();
+        await sendKeys({ press: 'End' });
+        await el.updateComplete;
+        await sendKeys({ press: 'Home' });
+        await el.updateComplete;
+        expect(changes).to.deep.equal(['c', 'a']);
+    });
+
+    it('arrow keys skip disabled tabs, including across the wrap', async () => {
+        const { el, tabs } = await setup();
+        await sendKeys({ press: 'ArrowRight' });
+        await el.updateComplete;
+        expect(el.value).to.equal('c');
+        expectFocused(tabs[2]);
+        await sendKeys({ press: 'ArrowRight' });
+        await el.updateComplete;
+        expect(el.value).to.equal('a');
+        expectFocused(tabs[0]);
+        await sendKeys({ press: 'ArrowLeft' });
+        await el.updateComplete;
+        expect(el.value).to.equal('c');
+        expectFocused(tabs[2]);
+    });
+
+    it('End lands on the last enabled tab', async () => {
+        const { el, tabs } = await setup();
+        await sendKeys({ press: 'End' });
+        await el.updateComplete;
+        expect(el.value).to.equal('c');
+        expectFocused(tabs[2]);
+    });
+
+    it('selects the first enabled tab by default', async () => {
+        const el = await fixture<MfpTabs>(html`
+            <mfp-tabs>
+                <mfp-tab slot="tab" value="a" disabled>A</mfp-tab>
+                <mfp-tab slot="tab" value="b">B</mfp-tab>
+                <mfp-tab-panel value="a">Panel A</mfp-tab-panel>
+                <mfp-tab-panel value="b">Panel B</mfp-tab-panel>
+            </mfp-tabs>
+        `);
+        await el.updateComplete;
+        expect(el.value).to.equal('b');
+        const tabs = el.querySelectorAll<MfpTab>('mfp-tab');
+        expect(tabs[1]!.getAttribute('tabindex')).to.equal('0');
+    });
+});
+
+describe('<mfp-tabs> dynamic children', () => {
+    async function setup() {
+        const el = await fixture<MfpTabs>(html`
+            <mfp-tabs>
+                <mfp-tab slot="tab" value="a">A</mfp-tab>
+                <mfp-tab slot="tab" value="b">B</mfp-tab>
+                <mfp-tab-panel value="a">Panel A</mfp-tab-panel>
+                <mfp-tab-panel value="b">Panel B</mfp-tab-panel>
+            </mfp-tabs>
+        `);
+        await el.updateComplete;
+        return el;
+    }
+
+    /** Wait for slotchange to run and the update it requests to finish. */
+    async function afterSlotChange(el: MfpTabs) {
+        await new Promise((resolve) => setTimeout(resolve));
+        await el.updateComplete;
+    }
+
+    it('gives a tab and panel added later their roles and ids', async () => {
+        const el = await setup();
+        const tab = document.createElement('mfp-tab');
+        tab.slot = 'tab';
+        tab.value = 'c';
+        tab.textContent = 'C';
+        const panel = document.createElement('mfp-tab-panel');
+        panel.value = 'c';
+        panel.textContent = 'Panel C';
+        el.append(tab, panel);
+        await afterSlotChange(el);
+        expect(tab.getAttribute('role')).to.equal('tab');
+        expect(tab.getAttribute('aria-selected')).to.equal('false');
+        expect(tab.getAttribute('tabindex')).to.equal('-1');
+        expect(tab.id).to.not.equal('');
+        expect(panel.getAttribute('role')).to.equal('tabpanel');
+        expect(panel.getAttribute('aria-labelledby')).to.equal(tab.id);
+        expect(tab.getAttribute('aria-controls')).to.equal(panel.id);
+        expect(panel.hidden).to.equal(true);
+    });
+
+    it('selects the first tab when tabs arrive after the element renders', async () => {
+        const el = await fixture<MfpTabs>(html`<mfp-tabs></mfp-tabs>`);
+        const tab = document.createElement('mfp-tab');
+        tab.slot = 'tab';
+        tab.value = 'a';
+        const panel = document.createElement('mfp-tab-panel');
+        panel.value = 'a';
+        el.append(tab, panel);
+        await afterSlotChange(el);
+        expect(el.value).to.equal('a');
+        expect(tab.getAttribute('tabindex')).to.equal('0');
+        expect(panel.hidden).to.equal(false);
+    });
+
+    it('keeps one tab in the Tab order when the selected tab is removed', async () => {
+        const el = await setup();
+        el.querySelector('mfp-tab[value="a"]')!.remove();
+        await afterSlotChange(el);
+        const remaining = [...el.querySelectorAll<MfpTab>('mfp-tab')];
+        expect(remaining.map((t) => t.getAttribute('tabindex'))).to.deep.equal(['0']);
+        expect(el.value).to.equal('b');
+        expect(el.querySelector<MfpTabPanel>('mfp-tab-panel[value="b"]')!.hidden).to.equal(false);
+    });
+
+    it('does not schedule an update after an update completed', async () => {
+        // Lit dev mode warns once per message per page; forget earlier
+        // warnings so this test sees a fresh one.
+        const issued = (globalThis as { litIssuedWarnings?: Set<string> }).litIssuedWarnings;
+        issued?.forEach((w) => {
+            if (w.includes('mfp-tabs scheduled an update')) issued.delete(w);
+        });
+        const warnings: string[] = [];
+        const original = console.warn;
+        console.warn = (...args: unknown[]) => {
+            warnings.push(args.map(String).join(' '));
+        };
+        try {
+            const el = await setup();
+            await afterSlotChange(el);
+        } finally {
+            console.warn = original;
+        }
+        expect(warnings.filter((w) => w.includes('mfp-tabs scheduled an update'))).to.deep.equal(
+            [],
+        );
+    });
+});
+
 describe('<mfp-tabs> accessibility', () => {
     it('marks a tab aria-disabled while it is disabled', async () => {
         const el = await fixture<MfpTabs>(html`

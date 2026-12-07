@@ -1,4 +1,4 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, waitUntil } from '@open-wc/testing';
 import './avatar.js';
 import type { MfpAvatar } from './avatar.js';
 
@@ -26,6 +26,51 @@ describe('<mfp-avatar>', () => {
         );
         const dot = el.shadowRoot?.querySelector('.status');
         expect(dot?.getAttribute('data-status')).to.equal('online');
+    });
+});
+
+describe('<mfp-avatar> image fallback', () => {
+    const BROKEN = '/__missing-avatar__.png';
+    const GOOD = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
+    it('falls back to initials when the image fails, and shows a new src', async () => {
+        const originalWarn = console.warn;
+        const warnings: string[] = [];
+        console.warn = (...args: unknown[]) => warnings.push(String(args[0]));
+        try {
+            const el = await fixture<MfpAvatar>(
+                html`<mfp-avatar src=${BROKEN} name="Ada Lovelace"></mfp-avatar>`,
+            );
+            await waitUntil(
+                () => !el.shadowRoot!.querySelector('img'),
+                'the broken image is replaced',
+            );
+            expect(el.shadowRoot!.textContent!.trim()).to.equal('AL');
+
+            el.src = GOOD;
+            await el.updateComplete;
+            expect(el.shadowRoot!.querySelector('img')).to.exist;
+            const extraUpdates = warnings.filter((w) => w.includes('scheduled an update'));
+            expect(extraUpdates).to.deep.equal([]);
+        } finally {
+            console.warn = originalWarn;
+        }
+    });
+});
+
+describe('<mfp-avatar> roles', () => {
+    it('exposes initials as an image named by the name', async () => {
+        const el = await fixture<MfpAvatar>(html`<mfp-avatar name="Ada Lovelace"></mfp-avatar>`);
+        const span = el.shadowRoot!.querySelector('[aria-label]')!;
+        expect(span.getAttribute('role')).to.equal('img');
+        expect(span.getAttribute('aria-label')).to.equal('Ada Lovelace');
+    });
+
+    it('exposes the placeholder icon as an image', async () => {
+        const el = await fixture<MfpAvatar>(html`<mfp-avatar></mfp-avatar>`);
+        const icon = el.shadowRoot!.querySelector('svg')!;
+        expect(icon.getAttribute('role')).to.equal('img');
+        expect(icon.getAttribute('aria-label')).to.equal('User avatar');
     });
 });
 

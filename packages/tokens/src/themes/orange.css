@@ -1,13 +1,17 @@
 /*
- * Orange theme — Tailwind orange-500 palette.
+ * Orange theme — Tailwind orange palette.
  * Designed for garage-sales (matches its existing Tailwind theme).
+ *
+ * Primary is orange-700, not the app's orange-500: white text on
+ * orange-500 is only 2.8:1, under the 4.5:1 WCAG AA minimum. Hover and
+ * emphasis move down the ramp with it. `pnpm check-contrast` guards this.
  *
  * Keeps the design system's default neutral grays — only brand is themed.
  */
 :root {
-    --color-brand-primary: #f97316;
-    --color-brand-primary-hover: #ea580c;
+    --color-brand-primary: #c2410c;
+    --color-brand-primary-hover: #9a3412;
     --color-brand-primary-fg: #ffffff;
     --color-brand-primary-subtle: #fff7ed;
-    --color-brand-primary-emphasis: #c2410c;
+    --color-brand-primary-emphasis: #7c2d12;
 }

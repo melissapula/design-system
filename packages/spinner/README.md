@@ -8,9 +8,9 @@ A standalone loading spinner. Inherits `color` from its container, so override v
 <mfp-spinner style="color: #6b7280;"></mfp-spinner>
 ```
 
-| Attribute | Type                           | Default                                |
-| --------- | ------------------------------ | -------------------------------------- |
-| `size`    | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'`                                 |
-| `label`   | `string`                       | `'Loading'` (becomes the `aria-label`) |
+| Attribute | Type                           | Default                                                   |
+| --------- | ------------------------------ | --------------------------------------------------------- |
+| `size`    | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'`                                                    |
+| `label`   | `string`                       | `'Loading'` (visually hidden text read by screen readers) |
 
-The inner element has `role="status"` for screen-reader announcement.
+The label is visually hidden text inside a `role="status"` element. A live region announces its text, not an `aria-label`, so the label is text rather than an attribute.

@@ -1,5 +1,5 @@
 import { expect, fixture, html } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import './tooltip.js';
 import type { MfpTooltip } from './tooltip.js';
 
@@ -29,6 +29,10 @@ function expectFocused(
     ).to.equal(true);
 }
 
+/** Longer than the tooltip's hide delay. */
+const AFTER_HIDE_DELAY_MS = 300;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 describe('<mfp-tooltip>', () => {
     it('wires aria-describedby on the first slotted child', async () => {
         const el = await fixture<MfpTooltip>(html`
@@ -39,7 +43,7 @@ describe('<mfp-tooltip>', () => {
         expect(btn.getAttribute('aria-describedby')).to.match(/^mfp-tooltip-/);
     });
 
-    it('shows on mouseenter and hides on mouseleave', async () => {
+    it('shows on mouseenter and hides shortly after mouseleave', async () => {
         const el = await fixture<MfpTooltip>(html`
             <mfp-tooltip content="hi"><button>x</button></mfp-tooltip>
         `);
@@ -49,6 +53,7 @@ describe('<mfp-tooltip>', () => {
         await el.updateComplete;
         expect(bubble.getAttribute('data-visible')).to.equal('true');
         el.dispatchEvent(new Event('mouseleave'));
+        await wait(AFTER_HIDE_DELAY_MS);
         await el.updateComplete;
         expect(bubble.getAttribute('data-visible')).to.equal('false');
     });
@@ -59,7 +64,9 @@ describe('<mfp-tooltip>', () => {
         `);
         el.dispatchEvent(new Event('mouseenter'));
         await el.updateComplete;
-        el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        el.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+        );
         await el.updateComplete;
         expect(el.shadowRoot!.querySelector('.bubble')!.getAttribute('data-visible')).to.equal(
             'false',
@@ -144,6 +151,104 @@ describe('<mfp-tooltip> keyboard', () => {
         await sendKeys({ press: 'Tab' });
         await el.updateComplete;
         expect(bubble.getAttribute('data-visible')).to.equal('false');
+    });
+});
+
+describe('<mfp-tooltip> dismiss and hover (WCAG 1.4.13)', () => {
+    afterEach(async () => {
+        await resetMouse();
+    });
+
+    function isVisible(el: MfpTooltip) {
+        return el.shadowRoot!.querySelector('.bubble')!.getAttribute('data-visible') === 'true';
+    }
+
+    function centerOf(node: Element): [number, number] {
+        const r = node.getBoundingClientRect();
+        return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+    }
+
+    it('Escape hides a hover-opened tooltip while focus is elsewhere', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="elsewhere">Elsewhere</button>
+                <mfp-tooltip content="Saves a copy"><button>Save</button></mfp-tooltip>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpTooltip>('mfp-tooltip')!;
+        wrapper.querySelector<HTMLButtonElement>('#elsewhere')!.focus();
+        el.dispatchEvent(new Event('mouseenter'));
+        await el.updateComplete;
+        expect(isVisible(el)).to.equal(true);
+        await sendKeys({ press: 'Escape' });
+        await el.updateComplete;
+        expect(isVisible(el)).to.equal(false);
+    });
+
+    it('the first Escape hides the tooltip and leaves an enclosing dialog open', async () => {
+        const dialog = await fixture<HTMLDialogElement>(html`
+            <dialog>
+                <mfp-tooltip content="Saves a copy"><button>Save</button></mfp-tooltip>
+            </dialog>
+        `);
+        dialog.showModal();
+        const el = dialog.querySelector<MfpTooltip>('mfp-tooltip')!;
+        dialog.querySelector('button')!.focus();
+        await el.updateComplete;
+        expect(isVisible(el)).to.equal(true);
+
+        await sendKeys({ press: 'Escape' });
+        await el.updateComplete;
+        expect(isVisible(el), 'tooltip after first Escape').to.equal(false);
+        expect(dialog.open, 'dialog after first Escape').to.equal(true);
+
+        await sendKeys({ press: 'Escape' });
+        expect(dialog.open, 'dialog after second Escape').to.equal(false);
+    });
+
+    it('leaves Escape alone once the tooltip is removed', async () => {
+        const el = await fixture<MfpTooltip>(html`
+            <mfp-tooltip content="hi"><button>x</button></mfp-tooltip>
+        `);
+        el.dispatchEvent(new Event('mouseenter'));
+        await el.updateComplete;
+        el.remove();
+        const press = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+        });
+        document.body.dispatchEvent(press);
+        expect(press.defaultPrevented).to.equal(false);
+    });
+
+    it('stays visible while the pointer moves from the trigger onto the bubble', async () => {
+        const el = await fixture<MfpTooltip>(html`
+            <mfp-tooltip content="Saves a copy of the document" placement="bottom">
+                <button>Save</button>
+            </mfp-tooltip>
+        `);
+        const trigger = el.querySelector('button')!;
+        const bubble = el.shadowRoot!.querySelector('.bubble')!;
+        await sendMouse({ type: 'move', position: centerOf(trigger) });
+        await el.updateComplete;
+        expect(isVisible(el), 'after hovering the trigger').to.equal(true);
+
+        // Cross the gap below the trigger, then rest on the bubble.
+        const [x] = centerOf(trigger);
+        const gapY = Math.round(
+            (trigger.getBoundingClientRect().bottom + bubble.getBoundingClientRect().top) / 2,
+        );
+        await sendMouse({ type: 'move', position: [x, gapY] });
+        await sendMouse({ type: 'move', position: centerOf(bubble) });
+        await wait(AFTER_HIDE_DELAY_MS);
+        await el.updateComplete;
+        expect(isVisible(el), 'resting on the bubble').to.equal(true);
+
+        await sendMouse({ type: 'move', position: [x + 400, gapY + 400] });
+        await wait(AFTER_HIDE_DELAY_MS);
+        await el.updateComplete;
+        expect(isVisible(el), 'after leaving both').to.equal(false);
     });
 });
 

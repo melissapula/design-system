@@ -1,5 +1,5 @@
-import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { LitElement, html, css } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
 
 let checkboxIdCounter = 0;
 
@@ -26,7 +26,8 @@ export class MfpCheckbox extends LitElement {
             user-select: none;
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             cursor: not-allowed;
             opacity: var(--opacity-disabled, 0.5);
         }
@@ -44,6 +45,15 @@ export class MfpCheckbox extends LitElement {
             transition:
                 background var(--motion-duration-fast, 150ms) var(--motion-easing-standard, ease),
                 border-color var(--motion-duration-fast, 150ms) var(--motion-easing-standard, ease);
+        }
+
+        /* One label wraps the input, the visual control and the text, so a click
+           on any of them toggles the input. */
+        .wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: inherit;
+            cursor: inherit;
         }
 
         input {
@@ -89,10 +99,6 @@ export class MfpCheckbox extends LitElement {
         }
         :host([indeterminate]) .indeterminate-mark {
             display: inline-block;
-        }
-
-        :host([invalid]) .box {
-            border-color: var(--color-status-error-solid, #dc2626);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -147,6 +153,27 @@ export class MfpCheckbox extends LitElement {
     @query('input')
     private _inputEl!: HTMLInputElement;
 
+    /** `checked` at first connect, restored by a form reset. */
+    private _defaultChecked = false;
+    private _hasDefault = false;
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.checked = this._defaultChecked;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
     private _syncFormValue() {
         this._internals.setFormValue(this.checked ? this.value : null);
         if (this.required && !this.checked) {
@@ -173,6 +200,10 @@ export class MfpCheckbox extends LitElement {
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultChecked = this.checked;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
     }
 
@@ -191,31 +222,30 @@ export class MfpCheckbox extends LitElement {
 
     override render() {
         return html`
-            <input
-                id=${this._id}
-                type="checkbox"
-                .checked=${this.checked}
-                ?disabled=${this.disabled}
-                ?required=${this.required}
-                aria-checked=${this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false'}
-                @change=${this._onChange}
-            />
-            <span part="box" class="box" aria-hidden="true">
-                <svg class="check" viewBox="0 0 16 16" width="12" height="12" fill="none">
-                    <path
-                        d="M3 8l4 4 6-7"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
-                </svg>
-                <span class="indeterminate-mark"></span>
-            </span>
-            ${this.label
-                ? html`<label part="label" for=${this._id}>${this.label}</label>`
-                : html`<label part="label" for=${this._id}><slot></slot></label>`}
-            ${this.label === '' ? nothing : nothing}
+            <label class="wrapper">
+                <input
+                    id=${this._id}
+                    type="checkbox"
+                    .checked=${this.checked}
+                    ?disabled=${this._isDisabled}
+                    ?required=${this.required}
+                    aria-checked=${this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false'}
+                    @change=${this._onChange}
+                />
+                <span part="box" class="box" aria-hidden="true">
+                    <svg class="check" viewBox="0 0 16 16" width="12" height="12" fill="none">
+                        <path
+                            d="M3 8l4 4 6-7"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span class="indeterminate-mark"></span>
+                </span>
+                <span part="label">${this.label ? this.label : html`<slot></slot>`}</span>
+            </label>
         `;
     }
 }

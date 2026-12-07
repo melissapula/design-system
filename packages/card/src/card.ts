@@ -69,7 +69,15 @@ export class MfpCard extends LitElement {
             line-height: var(--font-line-height-tight, 1.2);
         }
 
+        /*
+         * The footer needs a real box for its divider and padding, so it
+         * can't be display: contents like the header. A column flex box
+         * with the surface's gap lays its children out as before.
+         */
         .footer {
+            display: flex;
+            flex-direction: column;
+            gap: inherit;
             border-top: var(--size-border-width-thin, 1px) solid
                 var(--color-border-default, #e5e7eb);
             padding-top: var(--space-stack-md, 16px);
@@ -79,11 +87,11 @@ export class MfpCard extends LitElement {
             padding-top: 0;
         }
 
-        /* Hide section wrappers that have no slotted content */
-        .header,
-        .footer {
+        .header {
             display: contents;
         }
+
+        /* Hide section wrappers that have no slotted content */
 
         .header[data-empty],
         .footer[data-empty] {

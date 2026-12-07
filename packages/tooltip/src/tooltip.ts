@@ -6,6 +6,12 @@ export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 let tooltipIdCounter = 0;
 
+/**
+ * How long the bubble stays after the pointer leaves, so the pointer can
+ * cross the gap between trigger and bubble without the bubble vanishing.
+ */
+const HIDE_DELAY_MS = 150;
+
 /** Hides an element visually while keeping it in the accessibility tree. */
 const VISUALLY_HIDDEN: Partial<CSSStyleDeclaration> = {
     position: 'absolute',
@@ -26,7 +32,12 @@ const VISUALLY_HIDDEN: Partial<CSSStyleDeclaration> = {
  *     <button>Save</button>
  *   </mfp-tooltip>
  *
- * Shows on hover and on keyboard focus. Hides on blur/mouseleave or Escape.
+ * Shows on hover and on keyboard focus. Hides on blur, shortly after the
+ * pointer leaves, or on Escape. The pointer can move onto the bubble without
+ * hiding it, so its text can be selected or magnified (WCAG 1.4.13). While
+ * the bubble is visible, Escape anywhere in the document hides it. That
+ * Escape press is consumed, so a dialog the tooltip sits in stays open; the
+ * next Escape reaches the dialog.
  * Sets `aria-describedby` on the first slotted child so screen readers
  * announce the tooltip text when the anchor is focused. The text it points at
  * is a visually hidden element the tooltip inserts right after that child.
@@ -49,8 +60,10 @@ export class MfpTooltip extends LitElement {
         .bubble {
             position: absolute;
             z-index: var(--z-tooltip, 700);
-            background: var(--color-neutral-900, #111827);
-            color: var(--color-neutral-0, #ffffff);
+            /* text-default fallback: tokens 0.9.x has no background-inverse, and
+               its dark theme flips text-inverse, so the surface must flip too. */
+            background: var(--color-background-inverse, var(--color-text-default, #111827));
+            color: var(--color-text-inverse, #ffffff);
             font-size: var(--text-caption, 12px);
             line-height: var(--font-line-height-tight, 1.2);
             padding: var(--space-component-sm, 8px) var(--space-component-md, 12px);
@@ -67,6 +80,8 @@ export class MfpTooltip extends LitElement {
 
         .bubble[data-visible='true'] {
             opacity: var(--opacity-full, 1);
+            /* Hoverable while visible; the gap is covered by the hide delay. */
+            pointer-events: auto;
         }
 
         :host(:not([placement])) .bubble,
@@ -117,23 +132,49 @@ export class MfpTooltip extends LitElement {
     @state() private _visible = false;
     private _id = `mfp-tooltip-${++tooltipIdCounter}`;
 
+    private _hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+    private _cancelHide() {
+        clearTimeout(this._hideTimer);
+        this._hideTimer = undefined;
+    }
+
     private _show = () => {
+        this._cancelHide();
         this._visible = true;
+        // Capture phase on the document: runs before handlers inside the
+        // page, and whatever has focus, so a hover-opened tooltip can be
+        // dismissed without moving focus.
+        document.addEventListener('keydown', this._onDocumentKeyDown, true);
     };
+
     private _hide = () => {
+        this._cancelHide();
         this._visible = false;
+        document.removeEventListener('keydown', this._onDocumentKeyDown, true);
     };
-    private _onKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') this._hide();
+
+    private _scheduleHide = () => {
+        this._cancelHide();
+        this._hideTimer = setTimeout(this._hide, HIDE_DELAY_MS);
+    };
+
+    private _onDocumentKeyDown = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || !this._visible) return;
+        // Consume this press: preventDefault stops the browser turning it
+        // into a dialog close request, stopPropagation keeps it from other
+        // Escape handlers. The tooltip is dismissed, the dialog is not.
+        e.preventDefault();
+        e.stopPropagation();
+        this._hide();
     };
 
     override connectedCallback() {
         super.connectedCallback();
         this.addEventListener('mouseenter', this._show);
-        this.addEventListener('mouseleave', this._hide);
+        this.addEventListener('mouseleave', this._scheduleHide);
         this.addEventListener('focusin', this._show);
         this.addEventListener('focusout', this._hide);
-        this.addEventListener('keydown', this._onKey);
         // Reattached after a disconnect: the slot keeps its assignment, so no
         // slotchange fires to rebuild the description.
         const slot = this.hasUpdated ? this.renderRoot.querySelector('slot') : null;
@@ -143,10 +184,11 @@ export class MfpTooltip extends LitElement {
     override disconnectedCallback() {
         super.disconnectedCallback();
         this.removeEventListener('mouseenter', this._show);
-        this.removeEventListener('mouseleave', this._hide);
+        this.removeEventListener('mouseleave', this._scheduleHide);
         this.removeEventListener('focusin', this._show);
         this.removeEventListener('focusout', this._hide);
-        this.removeEventListener('keydown', this._onKey);
+        // Clears the hide timer and the document keydown listener.
+        this._hide();
         this._detachDescription();
     }
 

@@ -56,6 +56,68 @@ describe('<mfp-form-field>', () => {
         expect(el.querySelector('input')!.getAttribute('aria-label')).to.equal('Own name');
     });
 
+    it('describes the control with the hint text, not ids it cannot reach', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Nickname" hint="Shown on your profile"><input /></mfp-form-field>
+        `);
+        const input = el.querySelector('input')!;
+        expect(input.getAttribute('aria-description')).to.equal('Shown on your profile');
+        expect(input.hasAttribute('aria-describedby')).to.equal(false);
+    });
+
+    it('marks the control invalid when error is set after render, and clears it', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Nickname" hint="Shown on your profile"><input /></mfp-form-field>
+        `);
+        const input = el.querySelector('input')!;
+        expect(input.hasAttribute('aria-invalid')).to.equal(false);
+
+        el.error = 'Pick a nickname';
+        await el.updateComplete;
+        expect(input.getAttribute('aria-invalid')).to.equal('true');
+        expect(input.getAttribute('aria-description')).to.equal('Pick a nickname');
+
+        el.error = '';
+        await el.updateComplete;
+        expect(input.hasAttribute('aria-invalid')).to.equal(false);
+        expect(input.getAttribute('aria-description')).to.equal('Shown on your profile');
+    });
+
+    it('follows hint changes after render', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Nickname"><input /></mfp-form-field>
+        `);
+        const input = el.querySelector('input')!;
+        el.hint = 'Shown on your profile';
+        await el.updateComplete;
+        expect(input.getAttribute('aria-description')).to.equal('Shown on your profile');
+        el.hint = '';
+        await el.updateComplete;
+        expect(input.hasAttribute('aria-description')).to.equal(false);
+    });
+
+    it('marks the control required when required changes, keeping a consumer value', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Nickname"><input /></mfp-form-field>
+        `);
+        const input = el.querySelector('input')!;
+        el.required = true;
+        await el.updateComplete;
+        expect(input.getAttribute('aria-required')).to.equal('true');
+        el.required = false;
+        await el.updateComplete;
+        expect(input.hasAttribute('aria-required')).to.equal(false);
+
+        const own = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Nickname"><input aria-required="true" /></mfp-form-field>
+        `);
+        own.required = true;
+        await own.updateComplete;
+        own.required = false;
+        await own.updateComplete;
+        expect(own.querySelector('input')!.getAttribute('aria-required')).to.equal('true');
+    });
+
     it('passes axe with a hint', async () => {
         const el = await fixture<MfpFormField>(html`
             <mfp-form-field label="Nickname" hint="Shown on your profile"><input /></mfp-form-field>
