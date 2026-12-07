@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 export type IconButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -10,6 +10,22 @@ export type IconButtonSize = 'sm' | 'md' | 'lg';
  */
 @customElement('mfp-icon-button')
 export class MfpIconButton extends LitElement {
+    static formAssociated = true;
+
+    private _internals: ElementInternals;
+
+    private _hasWarnedMissingLabel = false;
+
+    constructor() {
+        super();
+        this._internals = this.attachInternals();
+    }
+
+    /** The associated <form>, if any. */
+    get form(): HTMLFormElement | null {
+        return this._internals.form;
+    }
+
     static override styles = css`
         :host {
             display: inline-block;
@@ -143,16 +159,32 @@ export class MfpIconButton extends LitElement {
     @property()
     label = '';
 
-    override render() {
-        if (!this.label) {
-            console.warn('<mfp-icon-button> requires a `label` attribute for accessibility');
+    private _onClick = () => {
+        if (this.disabled) return;
+        if (this.type === 'submit') {
+            this.form?.requestSubmit();
+        } else if (this.type === 'reset') {
+            this.form?.reset();
         }
+    };
+
+    override updated() {
+        if (this.label || this._hasWarnedMissingLabel) return;
+        this._hasWarnedMissingLabel = true;
+        console.warn('<mfp-icon-button> requires a `label` attribute for accessibility');
+    }
+
+    override render() {
+        // The inner button is always type="button": a submit button inside
+        // shadow DOM has no form owner. The host submits or resets its form
+        // through ElementInternals in the click handler above.
         return html`
             <button
-                type=${this.type}
+                type="button"
                 ?disabled=${this.disabled}
-                aria-label=${this.label}
+                aria-label=${this.label || nothing}
                 part="button"
+                @click=${this._onClick}
             >
                 <slot></slot>
             </button>
