@@ -413,6 +413,11 @@ export class MfpStep extends LitElement {
         :host([clickable]) .row {
             cursor: pointer;
         }
+        /* The ring is drawn on the circle; without this the row also got the
+           browser's own outline, so a focused step showed two rings. */
+        :host([clickable]) .row:focus {
+            outline: none;
+        }
         :host([clickable]) .row:focus-visible .circle {
             outline: var(--focus-ring-width, 2px) var(--focus-ring-style, solid)
                 var(--focus-ring-color, #2563eb);
@@ -517,7 +522,7 @@ export class MfpStep extends LitElement {
                         />
                     </svg>`
                   : this.status === 'current'
-                    ? html`<span class="pulse" aria-hidden="true"></span>${stepNumber}`
+                    ? html`<span class="pulse" aria-hidden="true"></span>`
                     : html`${stepNumber}`;
 
         const statusText = this._statusText();

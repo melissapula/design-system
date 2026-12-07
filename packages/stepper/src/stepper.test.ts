@@ -347,3 +347,36 @@ describe('<mfp-stepper> narrow screens', () => {
         }
     });
 });
+
+describe('<mfp-step> visuals', () => {
+    it('shows only the pulse dot, not the number, on the current step', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper current="1">
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+            </mfp-stepper>
+        `);
+        const step = el.querySelectorAll<MfpStep>('mfp-step')[1]!;
+        await step.updateComplete;
+        const circle = step.shadowRoot!.querySelector('.circle')!;
+        expect(circle.querySelector('.pulse')).to.exist;
+        expect(circle.textContent?.trim()).to.equal('');
+    });
+
+    it('draws one focus ring on a clickable step, on the circle only', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper clickable>
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+            </mfp-stepper>
+        `);
+        const step = el.querySelector<MfpStep>('mfp-step')!;
+        await step.updateComplete;
+        await sendKeys({ press: 'Tab' });
+        const row = step.shadowRoot!.querySelector<HTMLElement>('.row')!;
+        expect(row.matches(':focus-visible'), 'row has keyboard focus').to.equal(true);
+        expect(getComputedStyle(row).outlineStyle).to.equal('none');
+        const circle = step.shadowRoot!.querySelector('.circle')!;
+        expect(getComputedStyle(circle).outlineStyle).to.equal('solid');
+    });
+});
