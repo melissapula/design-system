@@ -37,6 +37,9 @@ jobs:
             - name: Audit peer-dep ranges
               run: pnpm audit-peers
 
+            - name: Check theme contrast
+              run: pnpm check-contrast
+
             - name: Format check
               run: pnpm format:check
 

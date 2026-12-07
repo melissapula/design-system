@@ -6,14 +6,19 @@
  * whole UI reads as warm. Apps that only want the terracotta accent
  * (without shifting backgrounds and text) can copy just the
  * --color-brand-* block.
+ *
+ * Primary is #a3501f rather than the studio's #c4622a: cream text on
+ * #c4622a is only 3.9:1, under the 4.5:1 WCAG AA minimum. Hover and
+ * emphasis are darkened so their text stays readable too.
+ * `pnpm check-contrast` guards this.
  */
 :root {
     /* Brand: terracotta accent */
-    --color-brand-primary: #c4622a;
-    --color-brand-primary-hover: #a3501f;
+    --color-brand-primary: #a3501f;
+    --color-brand-primary-hover: #87421a;
     --color-brand-primary-fg: #fcfaf7;
     --color-brand-primary-subtle: #f5e6d8;
-    --color-brand-primary-emphasis: #8b6914;
+    --color-brand-primary-emphasis: #7a5c12;
 
     /* Warm neutral palette */
     --color-text-default: #2c2416;

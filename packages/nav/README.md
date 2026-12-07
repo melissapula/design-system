@@ -129,11 +129,11 @@ When set, the bar/side panel uses the active theme's `--color-brand-primary` as 
 | Theme        | Brand-variant bar color |
 | ------------ | ----------------------- |
 | `blue`       | `#2563eb`               |
-| `terracotta` | `#c4622a`               |
-| `orange`     | `#f97316`               |
+| `terracotta` | `#a3501f`               |
+| `orange`     | `#c2410c`               |
 | `sand`       | `#2563eb`               |
 | `navy`       | `#1a2744`               |
-| `emerald`    | `#1d9e75`               |
+| `emerald`    | `#177e5d`               |
 
 Nested `<mfp-nav-item>`s automatically restyle for the new surface — hover/active states become translucent overlays instead of subtle background tints, so they remain visible on the brand color. This is wired via CSS custom properties that the parent nav sets and the items consume.
 
