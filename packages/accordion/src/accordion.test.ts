@@ -185,6 +185,71 @@ describe('<mfp-accordion-item> keyboard', () => {
     });
 });
 
+describe('<mfp-accordion-item disabled>', () => {
+    async function setup() {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-accordion-item label="Returns" disabled>30-day returns.</mfp-accordion-item>
+                <button id="after">After</button>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpAccordionItem>('mfp-accordion-item')!;
+        await el.updateComplete;
+        let toggles = 0;
+        el.addEventListener('mfp-toggle', () => toggles++);
+        return { wrapper, el, toggleCount: () => toggles };
+    }
+
+    /** Let a native toggle event, if any, fire. */
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+    it('Tab skips the disabled header', async () => {
+        const { wrapper } = await setup();
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+        expectFocused(wrapper.querySelector('#after'));
+    });
+
+    for (const key of ['Enter', 'Space']) {
+        it(`${key} on the focused header does not open it`, async () => {
+            const { el, toggleCount } = await setup();
+            el.shadowRoot!.querySelector('summary')!.focus();
+            await sendKeys({ press: key });
+            await nextTask();
+            expect(el.open).to.equal(false);
+            expect(el.shadowRoot!.querySelector('details')!.open).to.equal(false);
+            expect(toggleCount()).to.equal(0);
+        });
+    }
+
+    it('a click on the header does not open it', async () => {
+        const { el, toggleCount } = await setup();
+        el.shadowRoot!.querySelector('summary')!.click();
+        await nextTask();
+        expect(el.open).to.equal(false);
+        expect(toggleCount()).to.equal(0);
+    });
+
+    it('still opens when open is set from code', async () => {
+        const { el } = await setup();
+        el.open = true;
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('details')!.open).to.equal(true);
+    });
+
+    it('becomes operable again when re-enabled', async () => {
+        const { el } = await setup();
+        el.disabled = false;
+        await el.updateComplete;
+        const summary = el.shadowRoot!.querySelector('summary')!;
+        expect(summary.hasAttribute('tabindex')).to.equal(false);
+        summary.click();
+        await nextTask();
+        expect(el.open).to.equal(true);
+    });
+});
+
 describe('<mfp-accordion> accessibility', () => {
     it('passes axe with items closed', async () => {
         const el = await fixture<MfpAccordion>(html`
