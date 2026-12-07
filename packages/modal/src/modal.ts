@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
@@ -10,7 +10,12 @@ export type ModalSize = 'sm' | 'md' | 'lg';
  * escape-to-close come for free from the browser. We add styling, backdrop
  * click-to-close, header/footer slots, and a Lit-friendly `open` property.
  *
- *   <mfp-modal ?open=${isOpen} @close=${() => isOpen = false}>
+ * Give it an accessible name with `label`, usually the same text as the
+ * header. Set `dismissible` to false to keep the dialog open on Escape and
+ * on backdrop clicks. A backdrop click closes the dialog only when the
+ * press both starts and ends on the backdrop.
+ *
+ *   <mfp-modal ?open=${isOpen} label="Delete account?" @close=${() => isOpen = false}>
  *     <span slot="header">Delete account?</span>
  *     <p>This cannot be undone.</p>
  *     <div slot="footer">
@@ -20,7 +25,7 @@ export type ModalSize = 'sm' | 'md' | 'lg';
  *   </mfp-modal>
  *
  * @fires {CustomEvent} close - Fired after the dialog closes, however it was closed.
- * @fires {CustomEvent} cancel - Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open.
+ * @fires {CustomEvent} cancel - Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open. Not fired when `dismissible` is false.
  *
  * @slot header - The dialog heading.
  * @slot - The dialog body.
@@ -154,7 +159,19 @@ export class MfpModal extends LitElement {
     @property({ reflect: true })
     size: ModalSize = 'md';
 
-    /** If false, clicking the backdrop will not close the modal. Default: true. */
+    /**
+     * Accessible name for the dialog, read by screen readers when it opens.
+     * Set it to the dialog's title. Without it, the dialog points
+     * `aria-labelledby` at the header wrapper.
+     */
+    @property()
+    label = '';
+
+    /**
+     * If false, neither a backdrop click nor Escape closes the modal, and no
+     * `cancel` event fires; close it with `close()`, the close button or
+     * your own controls. Default: true.
+     */
     @property({ type: Boolean })
     dismissible = true;
 
@@ -181,6 +198,10 @@ export class MfpModal extends LitElement {
     };
 
     private _onDialogCancel = (e: Event) => {
+        if (!this.dismissible) {
+            e.preventDefault();
+            return;
+        }
         // Allow consumer to prevent escape-to-close by calling preventDefault().
         const event = new CustomEvent('cancel', {
             bubbles: true,
@@ -192,10 +213,34 @@ export class MfpModal extends LitElement {
         }
     };
 
-    /** Click on the dialog element itself (not a child) → backdrop click. */
+    /*
+     * Chromium and Firefox ignore preventDefault() on a second cancel event
+     * in a row unless the user has clicked or typed in between (seen in the
+     * tests: without this handler a second Escape closes the dialog in
+     * both), so cancelling the
+     * Escape keydown is what keeps a non-dismissible dialog open on repeated
+     * presses. The cancel handler above still covers other close requests.
+     */
+    private _onDialogKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && !this.dismissible) e.preventDefault();
+    };
+
+    /** Whether the current press started on the backdrop (the dialog itself, not a child). */
+    private _pressStartedOnBackdrop = false;
+
+    private _onDialogPointerDown = (e: PointerEvent) => {
+        this._pressStartedOnBackdrop = e.target === this._dialogEl;
+    };
+
+    /**
+     * A backdrop click closes the dialog only when the press also started
+     * there, so a drag (selecting text, say) that ends outside doesn't.
+     */
     private _onDialogClick = (e: MouseEvent) => {
+        const startedOnBackdrop = this._pressStartedOnBackdrop;
+        this._pressStartedOnBackdrop = false;
         if (!this.dismissible) return;
-        if (e.target === this._dialogEl) {
+        if (e.target === this._dialogEl && startedOnBackdrop) {
             this.close();
         }
     };
@@ -226,11 +271,15 @@ export class MfpModal extends LitElement {
         return html`
             <dialog
                 part="dialog"
+                aria-label=${this.label || nothing}
+                aria-labelledby=${this.label ? nothing : 'header'}
                 @close=${this._onDialogClose}
                 @cancel=${this._onDialogCancel}
+                @keydown=${this._onDialogKeyDown}
+                @pointerdown=${this._onDialogPointerDown}
                 @click=${this._onDialogClick}
             >
-                <div part="header" class="header" data-empty>
+                <div part="header" class="header" id="header" data-empty>
                     <slot name="header" @slotchange=${this._onSlotChange}></slot>
                     ${this.noCloseButton
                         ? ''

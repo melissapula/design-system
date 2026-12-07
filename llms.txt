@@ -365,7 +365,8 @@ Package: `@mfp-design-system/modal`. Import: `import '@mfp-design-system/modal';
 `<mfp-modal>` — a modal dialog built on the native `<dialog>` element.
 
 Attributes (each also settable as a property):
-- `dismissible` (`boolean`, default `true`): If false, clicking the backdrop will not close the modal. Default: true.
+- `dismissible` (`boolean`, default `true`): If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true.
+- `label` (`string`, default `''`): Accessible name for the dialog, read by screen readers when it opens. Set it to the dialog's title. Without it, the dialog points `aria-labelledby` at the header wrapper.
 - `no-close-button` (`boolean`, default `false`): If true, hides the built-in × close button in the header. Default: false. Property: `noCloseButton`.
 - `open` (`boolean`, default `false`)
 - `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
@@ -375,7 +376,7 @@ Methods:
 - `show(): void`: Open the modal.
 
 Events:
-- `cancel` (`CustomEvent`): Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open.
+- `cancel` (`CustomEvent`): Fired when the user presses Escape. Cancelable: call `preventDefault()` to keep the dialog open. Not fired when `dismissible` is false.
 - `close` (`CustomEvent`): Fired after the dialog closes, however it was closed.
 
 Slots:
