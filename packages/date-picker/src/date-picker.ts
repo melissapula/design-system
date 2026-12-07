@@ -532,18 +532,40 @@ export class MfpDatePicker extends LitElement {
         if (!e.composedPath().includes(this)) this.hide();
     };
 
+    /** `date` moved by `months`, with the day clamped to the target month's length. */
+    private _addMonths(date: Date, months: number): Date {
+        const target = this._makeDate(date.getFullYear(), date.getMonth() + months, 1);
+        const lastDay = this._makeDate(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        target.setDate(Math.min(date.getDate(), lastDay));
+        return target;
+    }
+
+    /** `date` clamped to `[min, max]`, so keyboard focus never lands on a disabled day. */
+    private _clampToRange(date: Date): Date {
+        const min = this._parseISO(this.min);
+        const max = this._parseISO(this.max);
+        if (min && date < min) return min;
+        if (max && date > max) return max;
+        return date;
+    }
+
     private _onKeyDown = (e: KeyboardEvent) => {
         if (!this._open) return;
-        if (!e.composedPath().includes(this)) return;
+        const path = e.composedPath();
+        if (!path.includes(this)) return;
         if (e.key === 'Escape') {
             e.preventDefault();
             this.hide();
             this._triggerEl?.focus();
             return;
         }
+        // Grid keys only apply inside the grid: Enter on the month buttons or
+        // the trigger must activate that button, not select a date.
+        const grid = this.renderRoot.querySelector('.grid');
+        if (!grid || !path.includes(grid)) return;
         const focused = this._parseISO(this._focusedISO);
         if (!focused) return;
-        const next = new Date(focused);
+        let next = new Date(focused);
         switch (e.key) {
             case 'ArrowLeft':
                 next.setDate(focused.getDate() - 1);
@@ -558,10 +580,10 @@ export class MfpDatePicker extends LitElement {
                 next.setDate(focused.getDate() + 7);
                 break;
             case 'PageUp':
-                next.setMonth(focused.getMonth() - (e.shiftKey ? 12 : 1));
+                next = this._addMonths(focused, e.shiftKey ? -12 : -1);
                 break;
             case 'PageDown':
-                next.setMonth(focused.getMonth() + (e.shiftKey ? 12 : 1));
+                next = this._addMonths(focused, e.shiftKey ? 12 : 1);
                 break;
             case 'Home':
                 next.setDate(focused.getDate() - focused.getDay());
@@ -578,6 +600,7 @@ export class MfpDatePicker extends LitElement {
                 return;
         }
         e.preventDefault();
+        next = this._clampToRange(next);
         this._focusedISO = this._toISO(next);
         this._viewYear = next.getFullYear();
         this._viewMonth = next.getMonth();

@@ -171,6 +171,69 @@ describe('<mfp-date-picker> keyboard', () => {
         expectFocused(trigger, el.shadowRoot!);
         expect(trigger.getAttribute('aria-expanded')).to.equal('false');
     });
+
+    it('Enter on the Next month button changes the month without selecting a date', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        const next = el.shadowRoot!.querySelector<HTMLButtonElement>(
+            '.nav-btn[aria-label="Next month"]',
+        )!;
+        next.focus();
+        await press(el, 'Enter');
+        expect(el.value).to.equal('2026-12-04');
+        expect(isOpen(el)).to.equal(true);
+        expect(el.shadowRoot!.querySelector('.day[data-iso="2027-01-15"]') !== null).to.equal(true);
+    });
+
+    it('Space on the Previous month button does not select a date', async () => {
+        const { wrapper, el } = await setup();
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        el.shadowRoot!.querySelector<HTMLButtonElement>(
+            '.nav-btn[aria-label="Previous month"]',
+        )!.focus();
+        await press(el, 'Space');
+        expect(el.value).to.equal('2026-12-04');
+        expect(isOpen(el)).to.equal(true);
+    });
+
+    it('PageDown from the 31st lands on the last day of a shorter month', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-date-picker label="Start" value="2027-01-31"></mfp-date-picker>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'PageDown');
+        expect(focusedDay(el)).to.equal('2027-02-28');
+        await press(el, 'PageUp');
+        expect(focusedDay(el)).to.equal('2027-01-28');
+    });
+
+    it('Arrow keys stop at max instead of moving onto a disabled day', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div>
+                <button id="before">Before</button>
+                <mfp-date-picker
+                    label="Start"
+                    value="2026-12-04"
+                    min="2026-12-03"
+                    max="2026-12-05"
+                ></mfp-date-picker>
+            </div>
+        `);
+        const el = wrapper.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        await openWithKeyboard(wrapper, el);
+        await press(el, 'ArrowRight');
+        await press(el, 'ArrowRight');
+        expect(focusedDay(el)).to.equal('2026-12-05');
+        await press(el, 'ArrowUp');
+        expect(focusedDay(el)).to.equal('2026-12-03');
+    });
 });
 
 describe('<mfp-date-picker> form reset and fieldset', () => {
