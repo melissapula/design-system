@@ -232,6 +232,9 @@ export class MfpInput extends LitElement {
     }
 
     private _onInput = (e: Event) => {
+        // The native `input` is composed, so it would reach host listeners
+        // alongside the CustomEvent below. Only the CustomEvent should.
+        e.stopPropagation();
         const input = e.target as HTMLInputElement;
         this.value = input.value;
         this.dispatchEvent(

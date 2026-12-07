@@ -1,4 +1,5 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import './textarea.js';
 import type { MfpTextarea } from './textarea.js';
 
@@ -19,6 +20,22 @@ describe('<mfp-textarea>', () => {
         ta.value = 'hello';
         ta.dispatchEvent(new Event('input'));
         expect(value).to.equal('hello');
+    });
+
+    it('fires one input CustomEvent per keystroke when the user types', async () => {
+        const el = await fixture<MfpTextarea>(html`<mfp-textarea label="Notes"></mfp-textarea>`);
+        const events: Event[] = [];
+        el.addEventListener('input', (e) => events.push(e));
+        el.shadowRoot!.querySelector('textarea')!.focus();
+        await sendKeys({ type: 'Ada' });
+        expect(events.length, 'host input events').to.equal(3);
+        expect(events.every((e) => e instanceof CustomEvent)).to.equal(true);
+        expect(events.map((e) => (e as CustomEvent).detail.value)).to.deep.equal([
+            'A',
+            'Ad',
+            'Ada',
+        ]);
+        expect(el.value).to.equal('Ada');
     });
 
     it('submits value to form', async () => {
