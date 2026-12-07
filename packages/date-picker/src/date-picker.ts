@@ -348,11 +348,25 @@ export class MfpDatePicker extends LitElement {
     // would treat it as UTC midnight, which can off-by-one in negative
     // offset zones — so we parse manually.
 
+    /**
+     * A local date at midnight. Unlike `new Date(y, m, d)`, years 0-99 stay as
+     * given instead of becoming 1900-1999.
+     */
+    private _makeDate(year: number, month: number, day: number): Date {
+        const d = new Date(2000, 0, 1);
+        d.setFullYear(year, month, day);
+        return d;
+    }
+
     private _parseISO(iso: string): Date | null {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
         if (!m) return null;
-        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-        return Number.isNaN(d.getTime()) ? null : d;
+        const [year, month, day] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])];
+        const d = this._makeDate(year, month, day);
+        // Reject impossible dates such as 2024-02-30, which Date rolls into March.
+        const roundTrips =
+            d.getFullYear() === year && d.getMonth() === month && d.getDate() === day;
+        return roundTrips ? d : null;
     }
 
     private _toISO(d: Date): string {
@@ -379,7 +393,7 @@ export class MfpDatePicker extends LitElement {
     }
 
     private _stripTime(d: Date): Date {
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        return this._makeDate(d.getFullYear(), d.getMonth(), d.getDate());
     }
 
     private _formatDisplay(d: Date): string {
@@ -399,7 +413,7 @@ export class MfpDatePicker extends LitElement {
             return new Intl.DateTimeFormat(this.locale || undefined, {
                 year: 'numeric',
                 month: 'long',
-            }).format(new Date(year, month, 1));
+            }).format(this._makeDate(year, month, 1));
         } catch {
             return `${year}-${(month + 1).toString().padStart(2, '0')}`;
         }
@@ -424,16 +438,34 @@ export class MfpDatePicker extends LitElement {
     }
 
     /**
-     * An explicit `error` wins; otherwise enforce `required`. Passing the
+     * An explicit `error` wins; then `required`, an impossible date, and
+     * `min`/`max`, as a native date input would check them. Passing the
      * trigger as the anchor (once rendered) lets the browser focus it and
      * point its validation message at it when a submit is blocked.
      */
     private _syncValidity() {
         const anchor = this._triggerEl ?? undefined;
+        const date = this._parseISO(this.value);
+        const min = this._parseISO(this.min);
+        const max = this._parseISO(this.max);
         if (this.error) {
             this._internals.setValidity({ customError: true }, this.error, anchor);
         } else if (this.required && !this.value) {
             this._internals.setValidity({ valueMissing: true }, 'Please select a date.', anchor);
+        } else if (this.value && !date) {
+            this._internals.setValidity({ badInput: true }, 'Please enter a valid date.', anchor);
+        } else if (date && min && date < min) {
+            this._internals.setValidity(
+                { rangeUnderflow: true },
+                `Please select a date on or after ${this._formatDisplay(min)}.`,
+                anchor,
+            );
+        } else if (date && max && date > max) {
+            this._internals.setValidity(
+                { rangeOverflow: true },
+                `Please select a date on or before ${this._formatDisplay(max)}.`,
+                anchor,
+            );
         } else {
             this._internals.setValidity({});
         }
@@ -597,6 +629,9 @@ export class MfpDatePicker extends LitElement {
     override render() {
         const invalid = this.error.length > 0;
         const inputId = this._id;
+        const hintId = `${inputId}-hint`;
+        const errorId = `${inputId}-error`;
+        const describedBy = invalid ? errorId : this.hint ? hintId : undefined;
         const selected = this._parseISO(this.value);
         const display = selected ? this._formatDisplay(selected) : '';
         return html`
@@ -617,6 +652,7 @@ export class MfpDatePicker extends LitElement {
                 aria-haspopup="dialog"
                 aria-expanded=${this._open ? 'true' : 'false'}
                 aria-invalid=${invalid ? 'true' : 'false'}
+                aria-describedby=${describedBy ?? nothing}
                 @click=${this._toggle}
             >
                 <span class=${display ? '' : 'placeholder'}>${display || this.placeholder}</span>
@@ -640,9 +676,9 @@ export class MfpDatePicker extends LitElement {
             </button>
             ${this._open ? this._renderPopup() : nothing}
             ${invalid
-                ? html`<p part="error" class="error" role="alert">${this.error}</p>`
+                ? html`<p part="error" id=${errorId} class="error" role="alert">${this.error}</p>`
                 : this.hint
-                  ? html`<p part="hint" class="hint">${this.hint}</p>`
+                  ? html`<p part="hint" id=${hintId} class="hint">${this.hint}</p>`
                   : nothing}
         `;
     }
@@ -651,7 +687,7 @@ export class MfpDatePicker extends LitElement {
         const today = new Date();
         const selected = this._parseISO(this.value);
         const focused = this._parseISO(this._focusedISO);
-        const firstOfMonth = new Date(this._viewYear, this._viewMonth, 1);
+        const firstOfMonth = this._makeDate(this._viewYear, this._viewMonth, 1);
         const gridStart = new Date(firstOfMonth);
         gridStart.setDate(1 - firstOfMonth.getDay());
 
@@ -689,7 +725,7 @@ export class MfpDatePicker extends LitElement {
                             ></path>
                         </svg>
                     </button>
-                    <span class="nav-label" aria-live="polite">
+                    <span class="nav-label" id=${`${this._id}-month`} aria-live="polite">
                         ${this._monthYearLabel(this._viewYear, this._viewMonth)}
                     </span>
                     <button
@@ -712,7 +748,7 @@ export class MfpDatePicker extends LitElement {
                 <div class="weekdays" aria-hidden="true">
                     ${this._weekdayLabels().map((w) => html`<span>${w}</span>`)}
                 </div>
-                <div class="grid" role="grid">
+                <div class="grid" role="grid" aria-labelledby=${`${this._id}-month`}>
                     ${weeks.map(
                         (week) =>
                             html`<div class="week" role="row">
