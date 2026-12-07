@@ -64,6 +64,15 @@ export class MfpSwitch extends LitElement {
             transform: translateX(16px);
         }
 
+        /* One label wraps the input, the visual control and the text, so a click
+           on any of them toggles the input. */
+        .wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: inherit;
+            cursor: inherit;
+        }
+
         input {
             position: absolute;
             width: 1px;
@@ -187,22 +196,22 @@ export class MfpSwitch extends LitElement {
 
     override render() {
         return html`
-            <input
-                id=${this._id}
-                type="checkbox"
-                role="switch"
-                .checked=${this.checked}
-                ?disabled=${this._isDisabled}
-                ?required=${this.required}
-                aria-checked=${this.checked ? 'true' : 'false'}
-                @change=${this._onChange}
-            />
-            <span part="track" class="track" aria-hidden="true">
-                <span part="thumb" class="thumb"></span>
-            </span>
-            ${this.label
-                ? html`<label part="label" for=${this._id}>${this.label}</label>`
-                : html`<label part="label" for=${this._id}><slot></slot></label>`}
+            <label class="wrapper">
+                <input
+                    id=${this._id}
+                    type="checkbox"
+                    role="switch"
+                    .checked=${this.checked}
+                    ?disabled=${this._isDisabled}
+                    ?required=${this.required}
+                    aria-checked=${this.checked ? 'true' : 'false'}
+                    @change=${this._onChange}
+                />
+                <span part="track" class="track" aria-hidden="true">
+                    <span part="thumb" class="thumb"></span>
+                </span>
+                <span part="label">${this.label ? this.label : html`<slot></slot>`}</span>
+            </label>
         `;
     }
 }

@@ -489,7 +489,7 @@ Package: `@mfp-design-system/radio`. Import: `import '@mfp-design-system/radio';
 
 Angular form control: `MfpRadioComponent` from `@mfp-design-system/angular`.
 
-`<mfp-radio>` — a single radio button. To get single-select behavior across a group, give multiple radios the same `name` attribute (native form semantics) and wrap them in a `<fieldset>` with a `<legend>` for accessibility. Browsers handle the mutual exclusion.
+`<mfp-radio>` — a single radio button. To get single-select behavior across a group, give multiple radios the same `name` attribute and wrap them in a `<fieldset>` with a `<legend>` for accessibility. The browser can't see radios in different shadow roots as one group, so selecting a radio unchecks the others with the same name in the same document or shadow root itself. If any of them is `required`, all of them are invalid until one is checked, as with native radios.
 
 Attributes (each also settable as a property):
 - `checked` (`boolean`, default `false`)

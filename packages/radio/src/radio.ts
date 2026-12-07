@@ -18,9 +18,12 @@ export interface RadioGroupState {
 
 /**
  * `<mfp-radio>` — a single radio button. To get single-select behavior
- * across a group, give multiple radios the same `name` attribute (native
- * form semantics) and wrap them in a `<fieldset>` with a `<legend>` for
- * accessibility. Browsers handle the mutual exclusion.
+ * across a group, give multiple radios the same `name` attribute and wrap
+ * them in a `<fieldset>` with a `<legend>` for accessibility. The browser
+ * can't see radios in different shadow roots as one group, so selecting a
+ * radio unchecks the others with the same name in the same document or
+ * shadow root itself. If any of them is `required`, all of them are invalid
+ * until one is checked, as with native radios.
  *
  *   <fieldset>
  *     <legend>Notification preference</legend>
@@ -90,6 +93,15 @@ export class MfpRadio extends LitElement {
         }
         :host([checked]) .dot {
             transform: scale(1);
+        }
+
+        /* One label wraps the input, the visual control and the text, so a click
+           on any of them toggles the input. */
+        .wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: inherit;
+            cursor: inherit;
         }
 
         input {
@@ -175,6 +187,16 @@ export class MfpRadio extends LitElement {
         this._formDisabled = disabled;
     }
 
+    /** Standalone radios with this one's name in the same document or shadow root, itself included. */
+    private _sameNameRadios(): MfpRadio[] {
+        if (!this.name || this._inGroup) return [this];
+        const root = this.getRootNode() as Document | ShadowRoot | Element;
+        const radios = [
+            ...root.querySelectorAll<MfpRadio>(`mfp-radio[name="${CSS.escape(this.name)}"]`),
+        ].filter((radio) => !radio._inGroup);
+        return radios.includes(this) ? radios : [...radios, this];
+    }
+
     private _syncFormValue() {
         // Inside a group the group submits the value; a grouped radio submits nothing.
         // Standalone radios sharing a name: the form picks up the checked one's value.
@@ -182,10 +204,48 @@ export class MfpRadio extends LitElement {
         this._internals.setFormValue(submits ? this.value : null);
     }
 
+    /**
+     * Like native radios: if any radio with this name is required and none is
+     * checked, each of them is missing a value. A group handles its own validity.
+     */
+    private _syncValidity() {
+        const radios = this._sameNameRadios();
+        const missing =
+            !this._inGroup && radios.some((r) => r.required) && !radios.some((r) => r.checked);
+        if (missing) {
+            const anchor = this.shadowRoot?.querySelector('input') ?? undefined;
+            this._internals.setValidity(
+                { valueMissing: true },
+                'Please select one of these options.',
+                anchor,
+            );
+        } else {
+            this._internals.setValidity({});
+        }
+    }
+
+    /** Re-check validity on every radio with this name, since one radio's state affects all. */
+    private _syncNameValidity() {
+        for (const radio of this._sameNameRadios()) radio._syncValidity();
+    }
+
     override willUpdate(changed: Map<string, unknown>) {
         if (changed.has('checked') || changed.has('value') || changed.has('groupState')) {
             this._syncFormValue();
         }
+        if (
+            changed.has('checked') ||
+            changed.has('required') ||
+            changed.has('name') ||
+            changed.has('groupState')
+        ) {
+            this._syncNameValidity();
+        }
+    }
+
+    override firstUpdated() {
+        // Re-anchor on the inner input now that it exists.
+        this._syncValidity();
     }
 
     override connectedCallback() {
@@ -195,6 +255,7 @@ export class MfpRadio extends LitElement {
             this._hasDefault = true;
         }
         this._syncFormValue();
+        this._syncNameValidity();
     }
 
     private _onChange = (e: Event) => {
@@ -213,12 +274,10 @@ export class MfpRadio extends LitElement {
         }
         this.checked = input.checked;
         // Uncheck sibling radios with the same name in the same root.
-        if (this.checked && this.name) {
-            const root = this.getRootNode() as Document | ShadowRoot;
-            const siblings = root.querySelectorAll<MfpRadio>(`mfp-radio[name="${this.name}"]`);
-            siblings.forEach((sib) => {
+        if (this.checked) {
+            for (const sib of this._sameNameRadios()) {
                 if (sib !== this) sib.checked = false;
-            });
+            }
         }
         this.dispatchEvent(
             new CustomEvent('change', {
@@ -232,24 +291,24 @@ export class MfpRadio extends LitElement {
     override render() {
         const group = this.groupState;
         return html`
-            <input
-                id=${this._id}
-                type="radio"
-                name=${this.name}
-                .checked=${this.checked}
-                ?disabled=${this.disabled || this._formDisabled || group?.disabled === true}
-                ?required=${this.required}
-                tabindex=${ifDefined(group ? (group.tabStop ? 0 : -1) : undefined)}
-                aria-posinset=${ifDefined(group?.position)}
-                aria-setsize=${ifDefined(group?.size)}
-                @change=${this._onChange}
-            />
-            <span part="ring" class="ring" aria-hidden="true">
-                <span class="dot"></span>
-            </span>
-            ${this.label
-                ? html`<label part="label" for=${this._id}>${this.label}</label>`
-                : html`<label part="label" for=${this._id}><slot></slot></label>`}
+            <label class="wrapper">
+                <input
+                    id=${this._id}
+                    type="radio"
+                    name=${this.name}
+                    .checked=${this.checked}
+                    ?disabled=${this.disabled || this._formDisabled || group?.disabled === true}
+                    ?required=${this.required}
+                    tabindex=${ifDefined(group ? (group.tabStop ? 0 : -1) : undefined)}
+                    aria-posinset=${ifDefined(group?.position)}
+                    aria-setsize=${ifDefined(group?.size)}
+                    @change=${this._onChange}
+                />
+                <span part="ring" class="ring" aria-hidden="true">
+                    <span class="dot"></span>
+                </span>
+                <span part="label">${this.label ? this.label : html`<slot></slot>`}</span>
+            </label>
         `;
     }
 }

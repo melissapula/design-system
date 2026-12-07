@@ -1,6 +1,16 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { resetMouse, sendMouse } from '@web/test-runner-commands';
 import './checkbox.js';
 import type { MfpCheckbox } from './checkbox.js';
+
+/** Click the middle of an element with the real mouse. */
+async function clickCenter(node: Element) {
+    const rect = node.getBoundingClientRect();
+    await sendMouse({
+        type: 'click',
+        position: [Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)],
+    });
+}
 
 describe('<mfp-checkbox>', () => {
     it('renders unchecked by default', async () => {
@@ -120,5 +130,38 @@ describe('<mfp-checkbox> form reset and fieldset', () => {
         fieldset.disabled = false;
         await el.updateComplete;
         expect(input.disabled).to.equal(false);
+    });
+});
+
+describe('<mfp-checkbox> mouse', () => {
+    afterEach(() => resetMouse());
+
+    it('clicking the visual box toggles it and fires change', async () => {
+        const el = await fixture<MfpCheckbox>(html`<mfp-checkbox label="Agree"></mfp-checkbox>`);
+        let changes = 0;
+        el.addEventListener('change', () => changes++);
+        await clickCenter(el.shadowRoot!.querySelector('.box')!);
+        await el.updateComplete;
+        expect(el.checked).to.equal(true);
+        expect(changes).to.equal(1);
+    });
+
+    it('a checkbox without a label can be toggled by clicking its box', async () => {
+        const el = await fixture<MfpCheckbox>(
+            html`<mfp-checkbox aria-label="Select row"></mfp-checkbox>`,
+        );
+        await clickCenter(el.shadowRoot!.querySelector('.box')!);
+        await el.updateComplete;
+        expect(el.checked).to.equal(true);
+        await clickCenter(el.shadowRoot!.querySelector('.box')!);
+        await el.updateComplete;
+        expect(el.checked).to.equal(false);
+    });
+
+    it('clicking the label text still toggles it once', async () => {
+        const el = await fixture<MfpCheckbox>(html`<mfp-checkbox label="Agree"></mfp-checkbox>`);
+        await clickCenter(el.shadowRoot!.querySelector('[part="label"]')!);
+        await el.updateComplete;
+        expect(el.checked).to.equal(true);
     });
 });

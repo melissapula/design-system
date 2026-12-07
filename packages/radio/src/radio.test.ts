@@ -1,6 +1,16 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { resetMouse, sendMouse } from '@web/test-runner-commands';
 import './radio.js';
 import type { MfpRadio } from './radio.js';
+
+/** Click the middle of an element with the real mouse. */
+async function clickCenter(node: Element) {
+    const rect = node.getBoundingClientRect();
+    await sendMouse({
+        type: 'click',
+        position: [Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)],
+    });
+}
 
 describe('<mfp-radio>', () => {
     it('renders unchecked by default', async () => {
@@ -95,5 +105,64 @@ describe('<mfp-radio> form reset and fieldset', () => {
         fieldset.disabled = false;
         await el.updateComplete;
         expect(input.disabled).to.equal(false);
+    });
+});
+
+describe('<mfp-radio> mouse', () => {
+    afterEach(() => resetMouse());
+
+    it('clicking the visual ring selects it and unchecks its siblings', async () => {
+        const container = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-radio name="g" value="a" label="A" checked></mfp-radio>
+                <mfp-radio name="g" value="b" label="B"></mfp-radio>
+            </div>
+        `);
+        const [a, b] = [...container.querySelectorAll<MfpRadio>('mfp-radio')] as [
+            MfpRadio,
+            MfpRadio,
+        ];
+        await clickCenter(b.shadowRoot!.querySelector('.ring')!);
+        await Promise.all([a.updateComplete, b.updateComplete]);
+        expect([a.checked, b.checked]).to.deep.equal([false, true]);
+    });
+});
+
+describe('<mfp-radio> standalone validity', () => {
+    it('a required radio blocks submit until one radio with its name is checked', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-radio name="plan" value="free" label="Free" required></mfp-radio>
+                <mfp-radio name="plan" value="pro" label="Pro"></mfp-radio>
+            </form>
+        `);
+        const [free, pro] = [...form.querySelectorAll<MfpRadio>('mfp-radio')] as [
+            MfpRadio,
+            MfpRadio,
+        ];
+        await Promise.all([free.updateComplete, pro.updateComplete]);
+        expect(form.checkValidity()).to.equal(false);
+        expect([free.checkValidity(), pro.checkValidity()]).to.deep.equal([false, false]);
+
+        pro.shadowRoot!.querySelector('input')!.click();
+        await Promise.all([free.updateComplete, pro.updateComplete]);
+        expect(form.checkValidity()).to.equal(true);
+        expect([free.checkValidity(), pro.checkValidity()]).to.deep.equal([true, true]);
+    });
+
+    it('unchecks siblings whose name needs escaping in a selector', async () => {
+        const container = await fixture<HTMLDivElement>(html`
+            <div>
+                <mfp-radio name='a"b' value="1" checked></mfp-radio>
+                <mfp-radio name='a"b' value="2"></mfp-radio>
+            </div>
+        `);
+        const [one, two] = [...container.querySelectorAll<MfpRadio>('mfp-radio')] as [
+            MfpRadio,
+            MfpRadio,
+        ];
+        two.shadowRoot!.querySelector('input')!.click();
+        await Promise.all([one.updateComplete, two.updateComplete]);
+        expect([one.checked, two.checked]).to.deep.equal([false, true]);
     });
 });

@@ -1,6 +1,16 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { resetMouse, sendMouse } from '@web/test-runner-commands';
 import './switch.js';
 import type { MfpSwitch } from './switch.js';
+
+/** Click the middle of an element with the real mouse. */
+async function clickCenter(node: Element) {
+    const rect = node.getBoundingClientRect();
+    await sendMouse({
+        type: 'click',
+        position: [Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)],
+    });
+}
 
 describe('<mfp-switch>', () => {
     it('renders unchecked by default', async () => {
@@ -95,5 +105,19 @@ describe('<mfp-switch> form reset and fieldset', () => {
         fieldset.disabled = false;
         await el.updateComplete;
         expect(input.disabled).to.equal(false);
+    });
+});
+
+describe('<mfp-switch> mouse', () => {
+    afterEach(() => resetMouse());
+
+    it('clicking the visual track toggles it and fires change', async () => {
+        const el = await fixture<MfpSwitch>(html`<mfp-switch label="Wi-Fi"></mfp-switch>`);
+        let changes = 0;
+        el.addEventListener('change', () => changes++);
+        await clickCenter(el.shadowRoot!.querySelector('.track')!);
+        await el.updateComplete;
+        expect(el.checked).to.equal(true);
+        expect(changes).to.equal(1);
     });
 });

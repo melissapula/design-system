@@ -47,6 +47,15 @@ export class MfpCheckbox extends LitElement {
                 border-color var(--motion-duration-fast, 150ms) var(--motion-easing-standard, ease);
         }
 
+        /* One label wraps the input, the visual control and the text, so a click
+           on any of them toggles the input. */
+        .wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: inherit;
+            cursor: inherit;
+        }
+
         input {
             position: absolute;
             width: 1px;
@@ -217,30 +226,30 @@ export class MfpCheckbox extends LitElement {
 
     override render() {
         return html`
-            <input
-                id=${this._id}
-                type="checkbox"
-                .checked=${this.checked}
-                ?disabled=${this._isDisabled}
-                ?required=${this.required}
-                aria-checked=${this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false'}
-                @change=${this._onChange}
-            />
-            <span part="box" class="box" aria-hidden="true">
-                <svg class="check" viewBox="0 0 16 16" width="12" height="12" fill="none">
-                    <path
-                        d="M3 8l4 4 6-7"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
-                </svg>
-                <span class="indeterminate-mark"></span>
-            </span>
-            ${this.label
-                ? html`<label part="label" for=${this._id}>${this.label}</label>`
-                : html`<label part="label" for=${this._id}><slot></slot></label>`}
+            <label class="wrapper">
+                <input
+                    id=${this._id}
+                    type="checkbox"
+                    .checked=${this.checked}
+                    ?disabled=${this._isDisabled}
+                    ?required=${this.required}
+                    aria-checked=${this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false'}
+                    @change=${this._onChange}
+                />
+                <span part="box" class="box" aria-hidden="true">
+                    <svg class="check" viewBox="0 0 16 16" width="12" height="12" fill="none">
+                        <path
+                            d="M3 8l4 4 6-7"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span class="indeterminate-mark"></span>
+                </span>
+                <span part="label">${this.label ? this.label : html`<slot></slot>`}</span>
+            </label>
             ${this.label === '' ? nothing : nothing}
         `;
     }
