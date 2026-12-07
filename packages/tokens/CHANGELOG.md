@@ -1,5 +1,21 @@
 # @mfp-design-system/tokens
 
+## 1.1.0
+
+### Minor Changes
+
+- f1e63e7: Keep brand-colored text and focus rings visible in dark mode.
+    - `--color-text-brand` now follows the loaded theme in light mode (`--color-brand-primary`) instead of always being blue. No component used it before this release.
+    - The `dark` theme sets `--focus-ring-color` to `--color-text-brand`, its lightened brand tint. With the navy theme the ring was 1.2:1 against the dark page; it is now 5.8:1.
+    - The selected tab's text and underline use `--color-text-brand`. In light mode that is the same brand color as before; in dark mode the selected tab goes from 1.2:1 (navy) and 3.2-3.5:1 (other themes) to at least 5.8:1.
+    - An outlined brand badge uses `--color-text-brand`, so it no longer disappears on a dark page.
+
+- ce787c2: Add `--color-status-{success,warning,error,info}-solid-fg`, the text color for each solid status background, like `--color-brand-primary-fg` for the brand color.
+
+    Under the `dark` theme the error and info solids are brighter, and white text on them measured 3.76:1 and 3.68:1. The `dark` theme now sets their `-solid-fg` to dark gray (4.7:1 and 4.8:1). Light mode is unchanged: white on error and info, dark gray on success and warning.
+
+    Toasts and the danger variants of button and icon-button use these tokens, falling back to the old colors with tokens 1.0.0.
+
 ## 1.0.0
 
 ### Major Changes

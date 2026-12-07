@@ -1,5 +1,11 @@
 # @mfp-design-system/tooltip
 
+## 5.0.4
+
+### Patch Changes
+
+- 904ebd5: Top and bottom tooltips stay inside the viewport. When the bubble would run past (or touch) the edge of the screen, for example on a trigger near the edge of a 375px phone screen, it slides sideways to keep 8px of space, and it is never wider than the viewport minus that space. It does not flip to the other side.
+
 ## 5.0.3
 
 ### Patch Changes

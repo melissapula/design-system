@@ -1,5 +1,17 @@
 # @mfp-design-system/nav
 
+## 5.2.0
+
+### Minor Changes
+
+- 5079bab: `<mfp-side-nav>` now works on phones. Below `breakpoint` (default 768px, measured against the viewport; 0 disables it) it collapses to a menu button, and its header, items and footer open in a drawer over the page. Before, it kept its 240px width, which left 135px of a 375px screen for content.
+
+    The drawer is a native modal `<dialog>`, so focus stays inside while it is open. It closes on Escape, a backdrop click, choosing an item or `close()`, then returns focus to the menu button and fires `close`. New API: `breakpoint`, `open`, `show()`, `close()`, the `close` event, and the `toggle` and `drawer` CSS parts. Apps with their own menu button can hide the built-in one with `::part(toggle)`.
+
+### Patch Changes
+
+- 83d0d4c: Brand-variant nav bar and side nav: items use the full `--color-brand-primary-fg` instead of white at 78% opacity (about 3.7:1 on the blue, emerald and orange bars), and the focus ring uses the same color. The ring was the brand color, the same as the bar behind it.
+
 ## 5.1.0
 
 ### Minor Changes

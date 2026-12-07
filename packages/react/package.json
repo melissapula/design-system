@@ -1,6 +1,6 @@
 {
     "name": "@mfp-design-system/react",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "description": "React wrappers for the mfp-design-system web components, generated from their Custom Elements Manifests: typed props and onX event props.",
     "license": "MIT",
     "repository": {

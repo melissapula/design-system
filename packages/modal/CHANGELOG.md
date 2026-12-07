@@ -1,5 +1,11 @@
 # @mfp-design-system/modal
 
+## 7.1.1
+
+### Patch Changes
+
+- 16e436f: `dismissible="false"` in HTML now turns dismissal off. `dismissible` was a Boolean attribute defaulting to true, and a Boolean attribute can only turn a property on, so there was no way to disable it from markup. The attribute now reads `"false"` as false and anything else, or no attribute, as true. Setting the property from JavaScript or a framework binding works as before.
+
 ## 7.1.0
 
 ### Minor Changes

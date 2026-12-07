@@ -1,5 +1,11 @@
 # @mfp-design-system/layout
 
+## 1.1.1
+
+### Patch Changes
+
+- 58ec1fb: `sideEffects` now lists the `src/` entry files as well as `dist/`. A bundler that resolves the TypeScript sources, as Storybook does, treated `import './row.js'` as removable, so `<mfp-row>`, `<mfp-col>` and `<mfp-container>` were never registered there. Builds from `dist/` were unaffected.
+
 ## 1.1.0
 
 ### Minor Changes

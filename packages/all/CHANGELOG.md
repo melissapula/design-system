@@ -1,5 +1,47 @@
 # @mfp-design-system/all
 
+## 6.0.1
+
+### Patch Changes
+
+- Updated dependencies [5079bab]
+- Updated dependencies [bdce5f3]
+- Updated dependencies [f1e63e7]
+- Updated dependencies [550b66d]
+- Updated dependencies [14d3724]
+- Updated dependencies [58ec1fb]
+- Updated dependencies [16e436f]
+- Updated dependencies [83d0d4c]
+- Updated dependencies [ce787c2]
+- Updated dependencies [5b04ce9]
+- Updated dependencies [904ebd5]
+    - @mfp-design-system/nav@5.2.0
+    - @mfp-design-system/stepper@5.1.0
+    - @mfp-design-system/tabs@5.0.4
+    - @mfp-design-system/badge@5.0.4
+    - @mfp-design-system/footer@5.0.4
+    - @mfp-design-system/form-field@7.0.4
+    - @mfp-design-system/layout@1.1.1
+    - @mfp-design-system/modal@7.1.1
+    - @mfp-design-system/toast@5.0.4
+    - @mfp-design-system/button@7.0.4
+    - @mfp-design-system/icon-button@7.1.1
+    - @mfp-design-system/tooltip@5.0.4
+    - @mfp-design-system/accordion@6.0.3
+    - @mfp-design-system/alert@5.1.0
+    - @mfp-design-system/avatar@5.0.3
+    - @mfp-design-system/card@7.0.3
+    - @mfp-design-system/checkbox@7.0.3
+    - @mfp-design-system/date-picker@1.0.3
+    - @mfp-design-system/divider@5.0.3
+    - @mfp-design-system/input@7.0.3
+    - @mfp-design-system/progress@0.1.2
+    - @mfp-design-system/radio@5.1.2
+    - @mfp-design-system/select@7.0.3
+    - @mfp-design-system/spinner@5.0.3
+    - @mfp-design-system/switch@7.0.3
+    - @mfp-design-system/textarea@5.0.3
+
 ## 6.0.0
 
 ### Patch Changes
