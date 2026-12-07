@@ -1,8 +1,15 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property, queryAssignedElements } from 'lit/decorators.js';
+import { customElement, property, queryAssignedElements, state } from 'lit/decorators.js';
 
 export type StepperOrientation = 'horizontal' | 'vertical';
 export type StepStatus = 'pending' | 'current' | 'completed' | 'error';
+
+/**
+ * Below this much width per step, horizontal labels collide (a four-step
+ * flow with "Preferences" overlapped at about 80px per step), so the steps
+ * hide their labels and the stepper shows the current one underneath.
+ */
+const MIN_STEP_WIDTH_PX = 96;
 
 /**
  * `<mfp-stepper>` — orchestrates a list of `<mfp-step>` children for
@@ -26,9 +33,14 @@ export type StepStatus = 'pending' | 'current' | 'completed' | 'error';
  * `detail.index` — the consumer decides whether to honor it (some flows
  * allow free navigation; onboarding usually doesn't).
  *
+ * **Narrow screens**: when a horizontal stepper has less than 96px per step,
+ * the step labels are hidden visually (screen readers still read them) and
+ * the current step's label shows below the row.
+ *
  * @fires {CustomEvent<{ index: number }>} step-click - Fired when a step is activated in a `clickable` stepper. `detail.index` is the step's zero-based index.
  *
  * @slot - `<mfp-step>` elements.
+ * @csspart caption - The current step's label, shown below the row on narrow screens.
  */
 @customElement('mfp-stepper')
 export class MfpStepper extends LitElement {
@@ -56,6 +68,14 @@ export class MfpStepper extends LitElement {
             flex-direction: column;
             align-items: stretch;
         }
+
+        .caption {
+            margin: var(--space-stack-sm, 8px) 0 0;
+            text-align: center;
+            font-size: var(--text-label, 14px);
+            font-weight: var(--font-weight-medium, 500);
+            line-height: var(--font-line-height-tight, 1.2);
+        }
     `;
 
     @property({ type: Number }) current = 0;
@@ -65,11 +85,40 @@ export class MfpStepper extends LitElement {
     @queryAssignedElements({ selector: 'mfp-step' })
     private _steps!: MfpStep[];
 
+    /** Whether horizontal labels are hidden because each step is too narrow. */
+    @state() private _compact = false;
+
+    private _ro?: ResizeObserver;
+
+    override connectedCallback() {
+        super.connectedCallback();
+        this._ro = new ResizeObserver(() => this._measure());
+        this._ro.observe(this);
+    }
+
+    override disconnectedCallback() {
+        super.disconnectedCallback();
+        this._ro?.disconnect();
+        this._ro = undefined;
+    }
+
+    private _measure() {
+        const count = this._steps?.length ?? 0;
+        const compact =
+            this.orientation === 'horizontal' &&
+            count > 0 &&
+            this.clientWidth / count < MIN_STEP_WIDTH_PX;
+        if (compact === this._compact) return;
+        this._compact = compact;
+        this._sync();
+    }
+
     override firstUpdated() {
         this._sync();
     }
 
     override updated(changed: Map<string, unknown>) {
+        if (changed.has('orientation')) this._measure();
         if (changed.has('current') || changed.has('orientation') || changed.has('clickable')) {
             this._sync();
         }
@@ -82,6 +131,7 @@ export class MfpStepper extends LitElement {
             step.total = total;
             step.orientation = this.orientation;
             step.clickable = this.clickable;
+            step.toggleAttribute('data-compact', this._compact);
             // Step's own error attribute wins; otherwise derive from current
             if (step.error) {
                 step.status = 'error';
@@ -95,7 +145,10 @@ export class MfpStepper extends LitElement {
         });
     }
 
-    private _onSlotChange = () => this._sync();
+    private _onSlotChange = () => {
+        this._sync();
+        this._measure();
+    };
 
     private _onStepErrorChange = () => this._sync();
 
@@ -122,7 +175,19 @@ export class MfpStepper extends LitElement {
             >
                 <slot @slotchange=${this._onSlotChange}></slot>
             </ol>
+            ${this._compact ? this._renderCaption() : nothing}
         `;
+    }
+
+    /*
+     * aria-hidden: each step still carries its own (visually hidden) label,
+     * so a screen reader would otherwise hear the current label twice.
+     */
+    private _renderCaption() {
+        const step = this._steps[this.current];
+        if (!step) return nothing;
+        const label = step.label || `Step ${this.current + 1}`;
+        return html`<p class="caption" part="caption" aria-hidden="true">${label}</p>`;
     }
 }
 
@@ -299,6 +364,17 @@ export class MfpStep extends LitElement {
         :host([orientation='vertical']) .text {
             flex: 1 1 auto;
             padding-top: 4px;
+        }
+        /* Set by the stepper when each step is too narrow for its label. The
+           text stays in the accessibility tree; the stepper shows a caption. */
+        :host([data-compact]) .text {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
         }
 
         .label {

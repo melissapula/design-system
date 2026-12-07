@@ -685,6 +685,9 @@ Events:
 Slots:
 - default slot (no `slot` attribute): `<mfp-step>` elements.
 
+CSS parts (style with ::part(name)):
+- `caption`: The current step's label, shown below the row on narrow screens.
+
 ### `<mfp-switch>`
 
 Package: `@mfp-design-system/switch`. Import: `import '@mfp-design-system/switch';`
