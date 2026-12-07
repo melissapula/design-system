@@ -20,7 +20,7 @@ const meta: Meta<Args> = {
     },
     args: { size: 'lg' },
     render: (args) => html`
-        <div style="background: #e5e7eb; padding: 8px 0;">
+        <div style="background: var(--color-background-muted); padding: 8px 0;">
             <mfp-container size=${args.size}>
                 <div
                     style="
@@ -49,7 +49,7 @@ export const AllSizes: Story = {
     parameters: { controls: { hideNoControlsWarning: true } },
     render: () => html`
         <div
-            style="background: #f4f4f5; padding: 16px 0; display: flex; flex-direction: column; gap: 16px;"
+            style="background: var(--color-background-subtle); padding: 16px 0; display: flex; flex-direction: column; gap: 16px;"
         >
             ${(['sm', 'md', 'lg', 'xl', '2xl', 'full'] as const).map(
                 (size) => html`

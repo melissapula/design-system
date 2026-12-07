@@ -86,7 +86,7 @@ export const CustomHeader: Story = {
                         <span aria-hidden="true">🎨</span>
                         <strong>Rich header content</strong>
                         <span
-                            style="margin-left: 8px; font-size: 12px; color: #6b7280; font-weight: 400;"
+                            style="margin-left: 8px; font-size: 12px; color: var(--color-text-muted); font-weight: 400;"
                         >
                             (uses the header slot)
                         </span>

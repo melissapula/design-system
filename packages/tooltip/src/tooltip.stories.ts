@@ -36,7 +36,9 @@ export const Right: Story = { args: { placement: 'right' } };
 export const ShortLabel: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <div style="padding: 60px; display: flex; gap: 60px; align-items: flex-end;">
+        <div
+            style="padding: 60px 24px; display: flex; flex-wrap: wrap; gap: 60px; align-items: flex-end;"
+        >
             <mfp-tooltip content="Save">
                 <mfp-button variant="secondary">Save (default min-width)</mfp-button>
             </mfp-tooltip>
@@ -50,7 +52,9 @@ export const ShortLabel: Story = {
 export const CustomWidth: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <div style="padding: 60px; display: flex; gap: 60px; align-items: flex-end;">
+        <div
+            style="padding: 60px 24px; display: flex; flex-wrap: wrap; gap: 60px; align-items: flex-end;"
+        >
             <mfp-tooltip content="Default 240px max-width. Lorem ipsum dolor sit amet consectetur.">
                 <mfp-button variant="secondary">Default</mfp-button>
             </mfp-tooltip>
@@ -79,14 +83,14 @@ export const CustomWidth: Story = {
 export const OnIconButton: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <p style="margin: 0 0 12px; color: #6b7280; font-size: 14px;">
+        <p style="margin: 0 0 12px; color: var(--color-text-muted); font-size: 14px;">
             Icon-only buttons need an accessible label (the <code>label</code> attribute on
             <code>mfp-icon-button</code> sets <code>aria-label</code>). A tooltip with the same text
             also gives sighted users a hover/focus hint of what the icon does — the canonical a11y
             pattern for icon toolbars.
         </p>
         <div
-            style="display: flex; gap: 8px; padding: 32px 24px; background: #f9fafb; border-radius: 8px; width: max-content;"
+            style="display: flex; gap: 8px; padding: 32px 24px; background: var(--color-background-subtle); border-radius: 8px; width: max-content;"
         >
             <mfp-tooltip content="Bold (Ctrl+B)">
                 <mfp-icon-button label="Bold">
@@ -121,7 +125,7 @@ export const Placements: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
         <div
-            style="display: grid; place-items: center; gap: 40px; padding: 60px; grid-template-columns: repeat(4, 1fr);"
+            style="display: grid; place-items: center; gap: 40px; padding: 60px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));"
         >
             ${(['top', 'bottom', 'left', 'right'] as const).map(
                 (p) => html`

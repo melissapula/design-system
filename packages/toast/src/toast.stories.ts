@@ -52,7 +52,7 @@ export const Programmatic: Story = {
 export const InlineMarkup: Story = {
     render: () => html`
         <div
-            style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; padding: 24px; background: #f4f4f5; border-radius: 8px;"
+            style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; padding: 24px; background: var(--color-background-subtle); border-radius: 8px;"
         >
             <p style="margin: 0; font-weight: 600;">Inline (for layout preview)</p>
             <mfp-toast variant="info" message="Hello there"></mfp-toast>

@@ -51,7 +51,7 @@ export const CustomColor: Story = {
         <div style="display: flex; gap: 24px; align-items: center;">
             <mfp-spinner style="color: #16a34a;"></mfp-spinner>
             <mfp-spinner style="color: #dc2626;"></mfp-spinner>
-            <mfp-spinner style="color: #6b7280;"></mfp-spinner>
+            <mfp-spinner style="color: var(--color-text-muted);"></mfp-spinner>
         </div>
     `,
 };

@@ -86,7 +86,7 @@ export const AllThemes: Story = {
         <div
             style="
                 padding: 32px;
-                background: #f4f4f5;
+                background: var(--color-background-subtle);
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
                 gap: 24px;
@@ -106,7 +106,7 @@ export const AllThemes: Story = {
 export const ThemeRows: Story = {
     render: () => html`
         <div
-            style="padding: 32px; background: #f4f4f5; display: flex; flex-direction: column; gap: 16px;"
+            style="padding: 32px; background: var(--color-background-subtle); display: flex; flex-direction: column; gap: 16px;"
         >
             ${themes.map(
                 (t) => html`
@@ -162,9 +162,9 @@ export const LightVsDark: Story = {
         <div
             style="
                 padding: 32px;
-                background: #f4f4f5;
+                background: var(--color-background-subtle);
                 display: grid;
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
                 gap: 24px;
             "
         >
@@ -228,7 +228,7 @@ export const StatusColorsLightVsDark: Story = {
             <div
                 style="
                     padding: 32px;
-                    background: #f4f4f5;
+                    background: var(--color-background-subtle);
                     display: grid;
                     grid-template-columns: repeat(2, 1fr);
                     gap: 24px;
@@ -296,7 +296,7 @@ export const FocusRingsAcrossThemes: Story = {
         <div
             style="
                 padding: 32px;
-                background: #f4f4f5;
+                background: var(--color-background-subtle);
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
                 gap: 24px;

@@ -54,7 +54,7 @@ class StepperFormFlow extends LitElement {
                 `;
             default:
                 return html`
-                    <p style="margin: 0; color: #6b7280;">
+                    <p style="margin: 0; color: var(--color-text-muted);">
                         Click any circle above to revisit a step. Click <strong>Finish</strong>
                         when ready.
                     </p>
@@ -171,7 +171,7 @@ export const Clickable: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
         <div style="padding: 24px; max-width: 720px;">
-            <p style="font-size: 14px; color: #6b7280; margin-bottom: 12px;">
+            <p style="font-size: 14px; color: var(--color-text-muted); margin-bottom: 12px;">
                 Click any step — see the console for the step-click event.
             </p>
             <mfp-stepper
