@@ -27,6 +27,28 @@ describe('<mfp-avatar>', () => {
         const dot = el.shadowRoot?.querySelector('.status');
         expect(dot?.getAttribute('data-status')).to.equal('online');
     });
+
+    // WCAG 1.4.1: status can't rely on color alone, and forced-colors mode
+    // paints every dot the same color, so each status needs its own shape.
+    it('gives each status a distinct shape, not only a distinct color', async () => {
+        const statuses = ['online', 'busy', 'away', 'offline'] as const;
+        const shapes = await Promise.all(
+            statuses.map(async (status) => {
+                const el = await fixture<MfpAvatar>(
+                    html`<mfp-avatar name="A" size="xl" status=${status}></mfp-avatar>`,
+                );
+                const dot = el.shadowRoot!.querySelector('.status')!;
+                const after = getComputedStyle(dot, '::after');
+                return [
+                    getComputedStyle(dot).boxShadow === 'none' ? 'no-ring' : 'ring',
+                    getComputedStyle(dot).backgroundImage === 'none' ? 'flat' : 'split',
+                    after.display,
+                    after.display === 'none' ? '' : `${after.width}x${after.height}`,
+                ].join('|');
+            }),
+        );
+        expect(new Set(shapes).size, shapes.join(' / ')).to.equal(statuses.length);
+    });
 });
 
 describe('<mfp-avatar> image fallback', () => {
