@@ -90,6 +90,28 @@ export class MfpSwitch extends LitElement {
             outline-offset: var(--focus-ring-offset, 2px);
         }
 
+        /* Forced colors replace backgrounds with the page color, so the track
+           and thumb, drawn only with backgrounds, vanish. A border outlines the
+           track and system colors fill the thumb and the checked track. */
+        @media (forced-colors: active) {
+            .track {
+                box-sizing: border-box;
+                border: 1px solid CanvasText;
+            }
+            .thumb {
+                top: 1px;
+                left: 1px;
+                background: CanvasText;
+            }
+            :host([checked]) .track {
+                background: Highlight;
+                border-color: Highlight;
+            }
+            :host([checked]) .thumb {
+                background: HighlightText;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .track,
             .thumb {

@@ -242,6 +242,18 @@ export class MfpTab extends LitElement {
             outline-offset: var(--focus-ring-offset, 2px);
             border-radius: var(--size-radius-sm, 4px);
         }
+
+        /* Forced colors make the transparent underline on every tab opaque,
+           so the selected tab no longer stands out. Unselected tabs match the
+           tab list's baseline; the selected tab takes the system highlight. */
+        @media (forced-colors: active) {
+            :host {
+                border-bottom-color: CanvasText;
+            }
+            :host([selected]) {
+                border-bottom-color: Highlight;
+            }
+        }
     `;
 
     @property() value = '';

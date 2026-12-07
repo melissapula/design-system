@@ -101,6 +101,22 @@ export class MfpCheckbox extends LitElement {
             display: inline-block;
         }
 
+        /* Forced colors replace backgrounds with the page color, which hides
+           the checked fill and the indeterminate bar. System colors keep both. */
+        @media (forced-colors: active) {
+            :host([checked]) .box,
+            :host([indeterminate]) .box {
+                background: Highlight;
+                border-color: Highlight;
+            }
+            .check {
+                color: HighlightText;
+            }
+            .indeterminate-mark {
+                background: HighlightText;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .box {
                 transition: none;

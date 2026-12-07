@@ -96,6 +96,14 @@ export class MfpInput extends LitElement {
                 color-mix(in srgb, var(--color-status-error-solid, #dc2626) 15%, transparent);
         }
 
+        /* Forced colors remove box-shadow, the only focus indicator here. */
+        @media (forced-colors: active) {
+            .control:focus-within {
+                outline: var(--focus-ring-width, 2px) solid Highlight;
+                outline-offset: var(--focus-ring-offset, 2px);
+            }
+        }
+
         ::slotted([slot='prefix']),
         ::slotted([slot='suffix']) {
             display: inline-flex;

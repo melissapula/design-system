@@ -121,6 +121,17 @@ export class MfpRadio extends LitElement {
             outline-offset: var(--focus-ring-offset, 2px);
         }
 
+        /* Forced colors replace backgrounds with the page color, which hides
+           the checked dot. */
+        @media (forced-colors: active) {
+            :host([checked]) .ring {
+                border-color: Highlight;
+            }
+            .dot {
+                background: Highlight;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .ring,
             .dot {

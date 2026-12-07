@@ -88,6 +88,14 @@ export class MfpTextarea extends LitElement {
             border-color: var(--color-status-error-solid, #dc2626);
         }
 
+        /* Forced colors remove box-shadow, the only focus indicator here. */
+        @media (forced-colors: active) {
+            .control:focus-within {
+                outline: var(--focus-ring-width, 2px) solid Highlight;
+                outline-offset: var(--focus-ring-offset, 2px);
+            }
+        }
+
         textarea {
             display: block;
             width: 100%;

@@ -245,6 +245,31 @@ export class MfpDatePicker extends LitElement {
             cursor: not-allowed;
         }
 
+        /* Forced colors remove box-shadow (the trigger's focus indicator),
+           replace the selected day's fill with the page color, and turn every
+           transparent day border opaque. */
+        @media (forced-colors: active) {
+            .trigger:focus-visible,
+            :host([data-open]) .trigger {
+                outline: var(--focus-ring-width, 2px) solid Highlight;
+                outline-offset: var(--focus-ring-offset, 2px);
+            }
+            .day {
+                border-color: Canvas;
+            }
+            .day.today:not(.selected) {
+                border-color: CanvasText;
+            }
+            /* No adjustment: the browser's text backplate would hide the
+               number, and these colors are already system colors. */
+            .day.selected {
+                forced-color-adjust: none;
+                background: Highlight;
+                border-color: Highlight;
+                color: HighlightText;
+            }
+        }
+
         .hint,
         .error {
             margin: var(--space-stack-sm, 8px) 0 0;

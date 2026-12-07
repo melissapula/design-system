@@ -331,6 +331,17 @@ export class MfpStep extends LitElement {
             animation: mfp-step-pulse var(--motion-duration-slowest, 1000ms) ease-in-out infinite;
         }
 
+        /* Forced colors replace the pulse fill with the page color, which
+           leaves the current step an empty circle. */
+        @media (forced-colors: active) {
+            :host([status='current']) .circle {
+                border-color: Highlight;
+            }
+            :host([status='current']) .pulse {
+                background: Highlight;
+            }
+        }
+
         @keyframes mfp-step-pulse {
             0%,
             100% {
