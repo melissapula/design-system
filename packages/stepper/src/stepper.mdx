@@ -26,7 +26,7 @@ The keyboard tests cover each row above in Chromium, Firefox and WebKit.
 
 - `<mfp-stepper>` is `role="list"`; each `<mfp-step>` is `role="listitem"`.
 - The current step has `aria-current="step"`.
-- Each step's `aria-label` includes its status: "completed", "in progress" or "error".
+- Each step's status ("completed", "in progress" or "error") is visually hidden text after its label. A clickable step also carries it in its `aria-label`.
 - In a `clickable` stepper, each step is `role="button"` with `tabindex="0"`.
 - The status icons are `aria-hidden="true"`; the label carries the status instead.
 

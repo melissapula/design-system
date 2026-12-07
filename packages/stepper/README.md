@@ -101,7 +101,8 @@ For custom styling: `::part(circle)`, `::part(label)`, `::part(description)`, `:
 ## A11y
 
 - The current step has `aria-current="step"`
-- Each step has an `aria-label` that includes its status (e.g., "Profile — in progress", "Payment — error")
+- Each step's status is visually hidden text after its label (e.g. "Profile, in progress", "Payment, error"); a clickable step's `aria-label` includes it too
+- Setting a step's `error` after it renders updates its status
 - Clickable steps are exposed as `role="button"` and accept Enter / Space
 - Pulse animation honors `prefers-reduced-motion`
 
