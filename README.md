@@ -12,7 +12,7 @@ For coding agents: [`llms.txt`](./llms.txt) lists every element's attributes, ev
 
 ### Tokens
 
-- **`@mfp-design-system/tokens`** — colors (brand, neutral, semantic, status), spacing, radius, typography, shadows, motion, z-index, breakpoints, letter-spacing, plus 6 named themes. Built with Style Dictionary into CSS variables, ES modules, TypeScript types, and JSON.
+- **`@mfp-design-system/tokens`** — colors (brand, neutral, semantic, status), spacing, radius, typography, shadows, motion, z-index, breakpoints, letter-spacing, plus 6 brand themes and the `dark` and `dark-auto` modes. Built with Style Dictionary into CSS variables, ES modules, TypeScript types, and JSON.
 
 ### Components (alphabetical)
 
@@ -96,7 +96,7 @@ Authoring new themes: drop a file in `packages/tokens/src/themes/<name>.css`, ad
 
 ```
 packages/
-  tokens/             design tokens (Style Dictionary) + 6 themes
+  tokens/             design tokens (Style Dictionary) + themes
   <component>/        one package per component
                       ├── src/<name>.ts         Lit element
                       ├── src/<name>.stories.ts Storybook stories
