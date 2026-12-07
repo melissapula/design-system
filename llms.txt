@@ -557,6 +557,7 @@ Properties (JavaScript only):
 
 Methods:
 - `checkValidity(): boolean`
+- `focus(options: FocusOptions)`: Focuses the radio Tab would land on: the checked one, else the first enabled one. Does nothing while the group is disabled.
 
 Events:
 - `change` (`CustomEvent<{ value: string }>`): Fired when the user checks a different radio. `detail.value` is the group's new value.

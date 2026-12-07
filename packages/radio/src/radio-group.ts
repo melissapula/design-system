@@ -145,8 +145,8 @@ export class MfpRadioGroup extends LitElement {
     }
 
     /**
-     * Focuses the radio Tab would land on, so `el.focus()` and a form-field
-     * label click reach the group. Does nothing while the group is disabled.
+     * Focuses the radio Tab would land on: the checked one, else the first
+     * enabled one. Does nothing while the group is disabled.
      */
     override focus(options?: FocusOptions) {
         this._tabStop()?.focus(options);
