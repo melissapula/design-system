@@ -112,53 +112,70 @@ export class MfpFormField extends LitElement {
 
     private _id = `mfp-form-field-${++fieldIdCounter}`;
 
+    /** The slotted control this field describes, if any. */
+    private _control: HTMLElement | null = null;
+
     /** The native control this field named with `aria-label`, if any. */
     private _namedControl: HTMLElement | null = null;
 
+    /** Whether this field, not the consumer, set the control's `aria-required`. */
+    private _ownsRequired = false;
+
     /**
-     * When a control is slotted in, wire its `id`/`aria-describedby` to the
-     * label/hint/error we render. This means consumers can drop in a bare
-     * `<input>` or `<select>` and get correct a11y wiring without setting
-     * ids themselves.
+     * When a control is slotted in, give it an `id`, point the label at it,
+     * and sync its accessible description, invalid state and required state.
+     * Consumers can drop in a bare `<input>` or `<select>` without setting
+     * any ARIA themselves.
      */
     private _onSlotChange = (e: Event) => {
         const slot = e.target as HTMLSlotElement;
-        const controls = slot
+        const first = slot
             .assignedElements({ flatten: true })
-            .filter((el): el is HTMLElement =>
+            .find((el): el is HTMLElement =>
                 /^(input|select|textarea|button|mfp-)/i.test(el.tagName),
             );
-        if (controls.length === 0) return;
-        const first = controls[0];
         if (!first) return;
         if (!first.id) first.id = `${this._id}-control`;
-
-        const invalid = this.error.length > 0;
-        const describedByIds = [
-            invalid ? `${this._id}-error` : '',
-            !invalid && this.hint ? `${this._id}-hint` : '',
-        ]
-            .filter(Boolean)
-            .join(' ');
-
-        if (describedByIds) {
-            first.setAttribute('aria-describedby', describedByIds);
-        } else {
-            first.removeAttribute('aria-describedby');
-        }
-
-        if (invalid) {
-            first.setAttribute('aria-invalid', 'true');
-        } else {
-            first.removeAttribute('aria-invalid');
-        }
+        this._control = first;
 
         // Update the label's `for` so clicking it focuses the control
         const labelEl = this.shadowRoot?.querySelector('label');
         if (labelEl) labelEl.setAttribute('for', first.id);
 
         this._nameControl(first);
+        this._describeControl(first);
     };
+
+    /*
+     * The hint and error render in the shadow root, so the control in the
+     * light DOM can't point at them with `aria-describedby`: ids don't
+     * resolve across the shadow boundary. The control gets their text as
+     * `aria-description` instead, plus `aria-invalid` and `aria-required`.
+     */
+    private _describeControl(control: HTMLElement) {
+        const invalid = this.error.length > 0;
+        const description = invalid ? this.error : this.hint;
+
+        if (description) {
+            control.setAttribute('aria-description', description);
+        } else {
+            control.removeAttribute('aria-description');
+        }
+
+        if (invalid) {
+            control.setAttribute('aria-invalid', 'true');
+        } else {
+            control.removeAttribute('aria-invalid');
+        }
+
+        if (this.required && !control.hasAttribute('aria-required')) {
+            control.setAttribute('aria-required', 'true');
+            this._ownsRequired = true;
+        } else if (!this.required && this._ownsRequired) {
+            control.removeAttribute('aria-required');
+            this._ownsRequired = false;
+        }
+    }
 
     /*
      * The visible <label for> is in the shadow root and can't name a control
@@ -182,6 +199,8 @@ export class MfpFormField extends LitElement {
 
     override updated(changed: Map<string, unknown>) {
         if (changed.has('label') && this._namedControl) this._nameControl(this._namedControl);
+        const describes = changed.has('error') || changed.has('hint') || changed.has('required');
+        if (describes && this._control) this._describeControl(this._control);
     }
 
     override render() {

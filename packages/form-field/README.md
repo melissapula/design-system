@@ -43,11 +43,13 @@ import '@mfp-design-system/tokens/css';
 </mfp-form-field>
 ```
 
-The wrapper automatically wires:
+The wrapper automatically sets up, and keeps in sync when `label`, `hint`, `error` or `required` change:
 
 - `for`/`id` association between its label and the first slotted control (the control's `id` is set to a generated value if missing)
-- `aria-describedby` on the control pointing at the hint or error
+- `aria-label` on a native control the consumer hasn't named, because the label renders in the shadow root
+- `aria-description` on the control with the error text, or the hint text when there is no error. `aria-describedby` can't be used: the hint and error render in the shadow root, and ids don't resolve across it
 - `aria-invalid` on the control when an error is present
+- `aria-required` on the control when `required` is set, unless the control already has its own
 
 ## API
 
