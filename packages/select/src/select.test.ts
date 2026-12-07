@@ -1,4 +1,4 @@
-import { expect, fixture, html } from '@open-wc/testing';
+import { aTimeout, expect, fixture, html } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import './select.js';
 import type { MfpSelect } from './select.js';
@@ -201,6 +201,91 @@ describe('<mfp-select> form reset and fieldset', () => {
         fieldset.disabled = false;
         await el.updateComplete;
         expect(select.disabled).to.equal(false);
+    });
+});
+
+describe('<mfp-select> starting option', () => {
+    /** Wait for slotchange to clone the options and any value it adopts to render. */
+    async function settle(el: MfpSelect) {
+        await el.updateComplete;
+        await aTimeout(0);
+        await el.updateComplete;
+    }
+
+    it('takes its value from the option marked selected', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="size" label="Size">
+                    <option value="sm">Small</option>
+                    <option value="md" selected>Medium</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await settle(el);
+        expect(el.value).to.equal('md');
+        expect(el.shadowRoot!.querySelector('select')!.value).to.equal('md');
+        expect(new FormData(form).get('size')).to.equal('md');
+    });
+
+    it('takes the first option when none is selected and there is no placeholder', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="size" label="Size">
+                    <option value="sm">Small</option>
+                    <option value="md">Medium</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await settle(el);
+        expect(el.value).to.equal('sm');
+        expect(el.shadowRoot!.querySelector('select')!.value).to.equal('sm');
+        expect(new FormData(form).get('size')).to.equal('sm');
+    });
+
+    it('keeps an empty value when a placeholder is shown', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Size" placeholder="Pick one">
+                <option value="sm">Small</option>
+            </mfp-select>
+        `);
+        await settle(el);
+        expect(el.value).to.equal('');
+    });
+
+    it('an explicit value wins over the option marked selected', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Size" value="sm">
+                <option value="sm">Small</option>
+                <option value="md" selected>Medium</option>
+            </mfp-select>
+        `);
+        await settle(el);
+        expect(el.value).to.equal('sm');
+        expect(el.shadowRoot!.querySelector('select')!.value).to.equal('sm');
+    });
+
+    it('form.reset() returns to the option marked selected', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="size" label="Size">
+                    <option value="sm">Small</option>
+                    <option value="md" selected>Medium</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await settle(el);
+        const select = el.shadowRoot!.querySelector('select')!;
+        select.value = 'sm';
+        select.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('md');
+        expect(select.value).to.equal('md');
     });
 });
 

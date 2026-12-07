@@ -326,8 +326,20 @@ export class MfpSelect extends LitElement {
             select.appendChild(clone);
         }
 
-        // Restore the value (reflect attribute → DOM value)
-        select.value = currentValue;
+        if (currentValue) {
+            // Restore the value (property → DOM value)
+            select.value = currentValue;
+            return;
+        }
+
+        // No value set: like a native select, show the option marked `selected`,
+        // else the first option (or the placeholder when there is one), and
+        // adopt it so the form value matches what is shown.
+        const shown = select.value;
+        if (shown === currentValue) return;
+        // Until the user picks something, that option is also what a form reset returns to.
+        if (this._defaultValue === currentValue) this._defaultValue = shown;
+        this.value = shown;
     };
 
     override render() {
