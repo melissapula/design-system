@@ -1,7 +1,18 @@
 name: Release
 
+# Runs only after CI passes on a push to main, so nothing is versioned or
+# published from a commit CI has not checked. workflow_run always uses the
+# copy of this file on main, so a change to this trigger takes effect only
+# after it merges.
+#
+# The version PR this workflow opens is created with GITHUB_TOKEN, and GitHub
+# does not start pull_request workflows for events caused by GITHUB_TOKEN, so
+# CI does not run on that PR. Close and reopen it to run CI there. Publishing
+# stays gated either way: merging it is a push to main, which runs CI first.
 on:
-    push:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
         branches: [main]
 
 concurrency:
@@ -11,6 +22,7 @@ concurrency:
 jobs:
     release:
         name: Version or publish
+        if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
         runs-on: ubuntu-24.04
         timeout-minutes: 15
         permissions:
@@ -19,33 +31,47 @@ jobs:
             id-token: write
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
               with:
+                  ref: main
                   fetch-depth: 0
 
+            # Release only the commit CI passed. If main has moved on, the
+            # newer commit's CI run starts its own release.
+            - name: Confirm main is the commit CI checked
+              env:
+                  CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  if [ "$(git rev-parse HEAD)" != "$CHECKED_SHA" ]; then
+                      echo "main is at $(git rev-parse HEAD), CI checked $CHECKED_SHA; skipping."
+                      echo "skip=true" >> "$GITHUB_ENV"
+                  fi
+
             - name: Setup pnpm
-              uses: pnpm/action-setup@v4
+              if: env.skip != 'true'
+              uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
             # npm trusted publishing (OIDC) needs Node 22.14+ and npm 11.5.1+.
             # No registry-url: the .npmrc it writes expects a token and blocks OIDC.
             - name: Setup Node
-              uses: actions/setup-node@v4
+              if: env.skip != 'true'
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: 22
                   cache: pnpm
 
             - name: Upgrade npm for trusted publishing
+              if: env.skip != 'true'
               run: npm install -g npm@^11.5.1
 
             - name: Install dependencies
+              if: env.skip != 'true'
               run: pnpm install --frozen-lockfile
 
-            - name: Build packages
-              run: pnpm build
-
             - name: Create release PR or publish
+              if: env.skip != 'true'
               id: changesets
-              uses: changesets/action@v1
+              uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
               with:
                   version: pnpm version-packages
                   publish: pnpm release
