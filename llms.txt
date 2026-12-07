@@ -729,7 +729,7 @@ Attributes (each also settable as a property):
 - `value` (`string`, default `''`)
 
 Events:
-- `change` (`CustomEvent<{ value: string }>`): Fired when the selected tab changes. `detail.value` is the selected tab's value.
+- `change` (`CustomEvent<{ value: string }>`): Fired when the user selects a tab by click or keyboard. `detail.value` is the selected tab's value. Not fired when `value` is set from code.
 
 Slots:
 - default slot (no `slot` attribute): `<mfp-tab-panel>` elements.
