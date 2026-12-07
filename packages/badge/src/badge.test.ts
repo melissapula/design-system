@@ -25,3 +25,14 @@ describe('<mfp-badge> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-badge> colors', () => {
+    it('colors an outlined brand badge with text-brand so it shows on a dark page', async () => {
+        const el = await fixture<MfpBadge>(html`
+            <mfp-badge variant="brand" outlined style="--color-text-brand: rgb(1, 2, 3)"
+                >Brand</mfp-badge
+            >
+        `);
+        expect(getComputedStyle(el).color).to.equal('rgb(1, 2, 3)');
+    });
+});
