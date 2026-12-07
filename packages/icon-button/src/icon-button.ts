@@ -119,7 +119,7 @@ export class MfpIconButton extends LitElement {
 
         :host([variant='danger']) button {
             background: var(--color-status-error-solid, #dc2626);
-            color: var(--color-neutral-0, #ffffff);
+            color: var(--color-status-error-solid-fg, var(--color-neutral-0, #ffffff));
         }
         :host([variant='danger']) button:hover:not(:disabled) {
             background: var(--color-status-error-fg, #991b1b);
