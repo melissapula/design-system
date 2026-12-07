@@ -112,6 +112,9 @@ const themeStyles = `
     --color-text-inverse: var(--color-neutral-900);
     --color-text-inverse-muted: var(--color-neutral-600);
     --color-text-brand: color-mix(in srgb, var(--color-brand-primary) 50%, var(--color-neutral-0));
+    /* The brand color itself can be too dark to see on a dark page (navy
+       measured 1.2:1), so the ring takes the lightened brand text color. */
+    --focus-ring-color: var(--color-text-brand);
 
     --color-background-default: var(--color-neutral-900);
     --color-background-subtle: var(--color-neutral-800);
@@ -140,6 +143,11 @@ const themeStyles = `
     --color-status-info-fg: #93c5fd;
     --color-status-info-border: #1e40af;
     --color-status-info-solid: #3b82f6;
+
+    /* White fails 4.5:1 on the brighter dark-mode error and info solids
+       (3.76:1 and 3.68:1), so text on them turns dark. */
+    --color-status-error-solid-fg: var(--color-neutral-900);
+    --color-status-info-solid-fg: var(--color-neutral-900);
 
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);

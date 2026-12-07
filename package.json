@@ -15,7 +15,7 @@
         "lint": "eslint . --max-warnings=0",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
-        "format:check": "prettier --check .",
+        "format:check": "node scripts/format-check.mjs",
         "test": "wtr",
         "typecheck": "pnpm -r run typecheck",
         "audit-peers": "node scripts/audit-peer-deps.mjs",

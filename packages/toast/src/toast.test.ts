@@ -195,3 +195,19 @@ describe('<mfp-toast> accessibility', () => {
         });
     }
 });
+
+describe('<mfp-toast> colors', () => {
+    for (const variant of ['success', 'warning', 'error', 'info']) {
+        it(`uses the ${variant} solid-fg token for text`, async () => {
+            const el = await fixture<MfpToast>(html`
+                <mfp-toast
+                    variant=${variant}
+                    message="x"
+                    duration="0"
+                    style="--color-status-${variant}-solid-fg: rgb(1, 2, 3)"
+                ></mfp-toast>
+            `);
+            expect(getComputedStyle(el).color).to.equal('rgb(1, 2, 3)');
+        });
+    }
+});

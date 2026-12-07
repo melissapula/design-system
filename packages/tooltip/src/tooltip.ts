@@ -12,6 +12,9 @@ let tooltipIdCounter = 0;
  */
 const HIDE_DELAY_MS = 150;
 
+/** Space kept between a top or bottom bubble and the edge of the viewport. */
+const VIEWPORT_MARGIN_PX = 8;
+
 /** Hides an element visually while keeping it in the accessibility tree. */
 const VISUALLY_HIDDEN: Partial<CSSStyleDeclaration> = {
     position: 'absolute',
@@ -42,8 +45,9 @@ const VISUALLY_HIDDEN: Partial<CSSStyleDeclaration> = {
  * announce the tooltip text when the anchor is focused. The text it points at
  * is a visually hidden element the tooltip inserts right after that child.
  *
- * Positioning is CSS-only relative to the anchor (the host). For collision
- * avoidance / viewport flipping, swap in a positioning library later.
+ * Positioning is CSS-only relative to the anchor (the host). A top or bottom
+ * bubble slides sideways to stay 8px inside the viewport and is never wider
+ * than the viewport; it does not flip to the other side.
  *
  * @slot - The trigger element the tooltip describes.
  * @csspart bubble - The tooltip bubble.
@@ -84,16 +88,17 @@ export class MfpTooltip extends LitElement {
             pointer-events: auto;
         }
 
+        /* --_nudge is set on show to keep the bubble inside the viewport. */
         :host(:not([placement])) .bubble,
         :host([placement='top']) .bubble {
             bottom: calc(100% + var(--space-inline-sm, 8px));
             left: 50%;
-            transform: translateX(-50%);
+            transform: translateX(calc(-50% + var(--_nudge, 0px)));
         }
         :host([placement='bottom']) .bubble {
             top: calc(100% + var(--space-inline-sm, 8px));
             left: 50%;
-            transform: translateX(-50%);
+            transform: translateX(calc(-50% + var(--_nudge, 0px)));
         }
         :host([placement='left']) .bubble {
             right: calc(100% + var(--space-inline-sm, 8px));
@@ -240,6 +245,25 @@ export class MfpTooltip extends LitElement {
         if (changed.has('content') && this._description) {
             this._description.textContent = this.content;
         }
+        if (changed.has('_visible') && this._visible) this._keepInViewport();
+    }
+
+    /*
+     * A centred bubble on a trigger near the edge of a narrow screen ran
+     * off it (or touched it, in Firefox at 375px). Measure with no nudge,
+     * then slide it back inside the margin.
+     */
+    private _keepInViewport() {
+        if (this.placement !== 'top' && this.placement !== 'bottom') return;
+        const bubble = this.renderRoot.querySelector<HTMLElement>('.bubble');
+        if (!bubble) return;
+        bubble.style.setProperty('--_nudge', '0px');
+        const { left, right } = bubble.getBoundingClientRect();
+        const viewportRight = document.documentElement.clientWidth - VIEWPORT_MARGIN_PX;
+        let nudge = 0;
+        if (left < VIEWPORT_MARGIN_PX) nudge = VIEWPORT_MARGIN_PX - left;
+        else if (right > viewportRight) nudge = viewportRight - right;
+        bubble.style.setProperty('--_nudge', `${nudge}px`);
     }
 
     private _normalizeLength(v: string | number): string {
@@ -251,7 +275,7 @@ export class MfpTooltip extends LitElement {
 
     override render() {
         const bubbleStyle = styleMap({
-            maxWidth: this._normalizeLength(this.maxWidth),
+            maxWidth: `min(${this._normalizeLength(this.maxWidth)}, calc(100vw - ${2 * VIEWPORT_MARGIN_PX}px))`,
             minWidth: this._normalizeLength(this.minWidth),
         });
         return html`

@@ -1,4 +1,4 @@
-import { expect, fixture, html, waitUntil } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import './nav.js';
 import type { MfpNavBar, MfpNavItem, MfpSideNav } from './nav.js';
@@ -323,6 +323,131 @@ describe('nav accessibility', () => {
                 <mfp-nav-item href="/settings">Settings</mfp-nav-item>
             </mfp-side-nav>
         `);
+        await expect(el).to.be.accessible();
+    });
+});
+
+describe('brand variant colors', () => {
+    for (const tag of ['mfp-nav-bar', 'mfp-side-nav'] as const) {
+        it(`${tag} gives items and the focus ring the bar's fg color`, async () => {
+            const wrapper = await fixture<HTMLDivElement>(
+                tag === 'mfp-nav-bar'
+                    ? html`<div style="--color-brand-primary-fg: rgb(1, 2, 3)">
+                          <mfp-nav-bar variant="brand"
+                              ><mfp-nav-item href="/a">A</mfp-nav-item></mfp-nav-bar
+                          >
+                      </div>`
+                    : html`<div style="--color-brand-primary-fg: rgb(1, 2, 3)">
+                          <mfp-side-nav variant="brand"
+                              ><mfp-nav-item href="/a">A</mfp-nav-item></mfp-side-nav
+                          >
+                      </div>`,
+            );
+            const item = wrapper.querySelector<MfpNavItem>('mfp-nav-item')!;
+            await item.updateComplete;
+            const link = item.shadowRoot!.querySelector('a')!;
+            expect(getComputedStyle(link).color).to.equal('rgb(1, 2, 3)');
+            expect(getComputedStyle(item).getPropertyValue('--focus-ring-color').trim()).to.equal(
+                'rgb(1, 2, 3)',
+            );
+        });
+    }
+});
+
+describe('<mfp-side-nav> drawer below the breakpoint', () => {
+    /** A breakpoint far above any test viewport forces the collapsed layout. */
+    const ALWAYS = 100000;
+
+    async function setup(breakpoint = ALWAYS) {
+        const el = await fixture<MfpSideNav>(html`
+            <mfp-side-nav breakpoint=${breakpoint}>
+                <a slot="header" href="#">Acme</a>
+                <mfp-nav-item href="#dash" active>Dashboard</mfp-nav-item>
+                <mfp-nav-item href="#team">Team</mfp-nav-item>
+            </mfp-side-nav>
+        `);
+        await el.updateComplete;
+        const toggle = () => el.shadowRoot!.querySelector<HTMLButtonElement>('.toggle');
+        const drawer = () => el.shadowRoot!.querySelector<HTMLDialogElement>('.drawer');
+        return { el, toggle, drawer };
+    }
+
+    it('renders as a normal panel above the breakpoint', async () => {
+        const { el, toggle, drawer } = await setup(0);
+        expect(el.hasAttribute('data-collapsed')).to.equal(false);
+        expect(toggle()).to.equal(null);
+        expect(drawer()).to.equal(null);
+        // 240px plus the 1px right border (content-box), as before this change.
+        expect(el.getBoundingClientRect().width).to.be.closeTo(241, 1);
+    });
+
+    it('collapses to a menu button and takes no panel width', async () => {
+        const { el, toggle, drawer } = await setup();
+        expect(el.hasAttribute('data-collapsed')).to.equal(true);
+        expect(toggle()!.getAttribute('aria-expanded')).to.equal('false');
+        expect(drawer()!.open).to.equal(false);
+        expect(toggle()!.getBoundingClientRect().width).to.be.below(80);
+    });
+
+    it('the menu button opens the drawer as a modal dialog', async () => {
+        const { el, toggle, drawer } = await setup();
+        toggle()!.click();
+        await el.updateComplete;
+        expect(el.open).to.equal(true);
+        expect(drawer()!.open).to.equal(true);
+        expect(drawer()!.matches(':modal')).to.equal(true);
+        expect(toggle()!.getAttribute('aria-expanded')).to.equal('true');
+        const item = el.querySelector('mfp-nav-item')!;
+        expect(item.getBoundingClientRect().width, 'items are visible').to.be.above(0);
+    });
+
+    it('Escape closes it, fires close and returns focus to the button', async () => {
+        const { el, toggle } = await setup();
+        toggle()!.focus();
+        el.show();
+        await el.updateComplete;
+        const closed = oneEvent(el, 'close');
+        await sendKeys({ press: 'Escape' });
+        await closed;
+        await el.updateComplete;
+        expect(el.open).to.equal(false);
+        expectFocused(toggle(), el.shadowRoot!);
+    });
+
+    it('choosing an item closes it', async () => {
+        const { el, drawer } = await setup();
+        el.show();
+        await el.updateComplete;
+        const closed = oneEvent(el, 'close');
+        el.querySelectorAll('mfp-nav-item')[1]!.click();
+        await closed;
+        expect(drawer()!.open).to.equal(false);
+    });
+
+    it('show() does nothing above the breakpoint', async () => {
+        const { el } = await setup(0);
+        el.show();
+        await el.updateComplete;
+        expect(el.open).to.equal(false);
+    });
+
+    it('changing the breakpoint switches layouts and closes the drawer', async () => {
+        const { el, drawer } = await setup();
+        el.show();
+        await el.updateComplete;
+        el.breakpoint = 0;
+        await el.updateComplete;
+        await el.updateComplete;
+        expect(el.hasAttribute('data-collapsed')).to.equal(false);
+        expect(el.open).to.equal(false);
+        expect(drawer()).to.equal(null);
+    });
+
+    it('passes axe when collapsed and when the drawer is open', async () => {
+        const { el } = await setup();
+        await expect(el).to.be.accessible();
+        el.show();
+        await el.updateComplete;
         await expect(el).to.be.accessible();
     });
 });

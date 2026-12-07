@@ -14,6 +14,10 @@
         "dist/container.js",
         "dist/row.js",
         "dist/col.js",
+        "src/index.ts",
+        "src/container.ts",
+        "src/row.ts",
+        "src/col.ts",
         "*.css"
     ],
     "files": [

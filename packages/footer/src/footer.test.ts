@@ -41,3 +41,39 @@ describe('<mfp-footer> accessibility', () => {
         });
     }
 });
+
+describe('<mfp-footer> links', () => {
+    it('gives a link nested in a wrapper the footer text color', async () => {
+        const el = await fixture<MfpFooter>(html`
+            <mfp-footer variant="dark" style="color: rgb(1, 2, 3)">
+                <nav><a href="/privacy">Privacy</a></nav>
+            </mfp-footer>
+        `);
+        const link = el.querySelector('a')!;
+        expect(getComputedStyle(link).color).to.equal('rgb(1, 2, 3)');
+    });
+
+    it('lets a class on the link override the footer color', async () => {
+        const style = document.createElement('style');
+        style.textContent = '.custom-link { color: rgb(4, 5, 6); }';
+        document.head.append(style);
+        try {
+            const el = await fixture<MfpFooter>(html`
+                <mfp-footer
+                    ><nav><a class="custom-link" href="/x">X</a></nav></mfp-footer
+                >
+            `);
+            expect(getComputedStyle(el.querySelector('a')!).color).to.equal('rgb(4, 5, 6)');
+        } finally {
+            style.remove();
+        }
+    });
+
+    it('adds the link rule once however many footers connect', async () => {
+        await fixture(html`<div><mfp-footer>a</mfp-footer><mfp-footer>b</mfp-footer></div>`);
+        const matches = document.adoptedStyleSheets.filter((sheet) =>
+            [...sheet.cssRules].some((rule) => rule.cssText.includes('mfp-footer')),
+        );
+        expect(matches).to.have.length(1);
+    });
+});

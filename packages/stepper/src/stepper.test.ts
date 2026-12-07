@@ -1,4 +1,4 @@
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import './stepper.js';
 import type { MfpStep, MfpStepper } from './stepper.js';
@@ -271,4 +271,112 @@ describe('<mfp-stepper> accessibility', () => {
             await expect(el).to.be.accessible();
         });
     }
+});
+
+describe('<mfp-stepper> narrow screens', () => {
+    async function setup(width: number, orientation = 'horizontal') {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="width: ${width}px">
+                <mfp-stepper current="3" orientation=${orientation}>
+                    <mfp-step label="Start"></mfp-step>
+                    <mfp-step label="Personal"></mfp-step>
+                    <mfp-step label="Address"></mfp-step>
+                    <mfp-step label="Payment"></mfp-step>
+                    <mfp-step label="Review"></mfp-step>
+                    <mfp-step label="Done"></mfp-step>
+                </mfp-stepper>
+            </div>
+        `);
+        const stepper = wrapper.querySelector<MfpStepper>('mfp-stepper')!;
+        await stepper.updateComplete;
+        // Let the ResizeObserver deliver its first measurement.
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+        await stepper.updateComplete;
+        return { wrapper, stepper, steps: [...stepper.querySelectorAll<MfpStep>('mfp-step')] };
+    }
+
+    const caption = (stepper: MfpStepper) => stepper.shadowRoot!.querySelector('.caption');
+
+    it('hides step labels and shows the current label as a caption when narrow', async () => {
+        const { stepper, steps } = await setup(375);
+        expect(steps.every((s) => s.hasAttribute('data-compact'))).to.equal(true);
+        expect(caption(stepper)?.textContent?.trim()).to.equal('Payment');
+        expect(caption(stepper)?.getAttribute('aria-hidden')).to.equal('true');
+        // The hidden label is still in the step for screen readers.
+        const label = steps[3]!.shadowRoot!.querySelector('.label')!;
+        expect(label.textContent).to.include('Payment');
+        expect(label.getBoundingClientRect().width).to.be.at.most(1);
+    });
+
+    it('shows full labels and no caption when there is room', async () => {
+        const { stepper, steps } = await setup(800);
+        expect(steps.some((s) => s.hasAttribute('data-compact'))).to.equal(false);
+        expect(caption(stepper)).to.equal(null);
+    });
+
+    it('never goes compact in the vertical layout', async () => {
+        const { stepper } = await setup(200, 'vertical');
+        expect(caption(stepper)).to.equal(null);
+    });
+
+    it('switches modes when the stepper is resized', async () => {
+        const { wrapper, stepper } = await setup(800);
+        wrapper.style.width = '375px';
+        await waitUntil(() => caption(stepper) !== null, 'caption should appear when narrowed');
+        wrapper.style.width = '800px';
+        await waitUntil(() => caption(stepper) === null, 'caption should go when widened');
+    });
+
+    it('no visible label text overlaps another at 375px', async () => {
+        const { steps } = await setup(375);
+        // Measure the text itself: labels overflow their step, so the step
+        // and row boxes never overlap even when the words do.
+        // Skip labels clipped to 1px for screen readers: a range's box ignores
+        // the clip, so it would report text nobody can see.
+        const boxes = steps
+            .filter((s) => s.shadowRoot!.querySelector('.text')!.getBoundingClientRect().width > 1)
+            .map((s) => {
+                const range = document.createRange();
+                range.selectNodeContents(s.shadowRoot!.querySelector('.label')!);
+                return range.getBoundingClientRect();
+            });
+        for (let i = 1; i < boxes.length; i++) {
+            expect(boxes[i]!.left, `label ${i + 1} overlaps label ${i}`).to.be.at.least(
+                boxes[i - 1]!.right - 0.5,
+            );
+        }
+    });
+});
+
+describe('<mfp-step> visuals', () => {
+    it('shows only the pulse dot, not the number, on the current step', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper current="1">
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+            </mfp-stepper>
+        `);
+        const step = el.querySelectorAll<MfpStep>('mfp-step')[1]!;
+        await step.updateComplete;
+        const circle = step.shadowRoot!.querySelector('.circle')!;
+        expect(circle.querySelector('.pulse')).to.exist;
+        expect(circle.textContent?.trim()).to.equal('');
+    });
+
+    it('draws one focus ring on a clickable step, on the circle only', async () => {
+        const el = await fixture<MfpStepper>(html`
+            <mfp-stepper clickable>
+                <mfp-step label="A"></mfp-step>
+                <mfp-step label="B"></mfp-step>
+            </mfp-stepper>
+        `);
+        const step = el.querySelector<MfpStep>('mfp-step')!;
+        await step.updateComplete;
+        await sendKeys({ press: 'Tab' });
+        const row = step.shadowRoot!.querySelector<HTMLElement>('.row')!;
+        expect(row.matches(':focus-visible'), 'row has keyboard focus').to.equal(true);
+        expect(getComputedStyle(row).outlineStyle).to.equal('none');
+        const circle = step.shadowRoot!.querySelector('.circle')!;
+        expect(getComputedStyle(circle).outlineStyle).to.equal('solid');
+    });
 });

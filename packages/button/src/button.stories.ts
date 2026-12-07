@@ -104,7 +104,7 @@ export const Loading: Story = {
 export const FiresToast: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <p style="margin: 0 0 12px; color: #6b7280; font-size: 14px;">
+        <p style="margin: 0 0 12px; color: var(--color-text-muted); font-size: 14px;">
             Each button fires a toast on click. Toggle the Theme toolbar to see them rebrand.
         </p>
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">

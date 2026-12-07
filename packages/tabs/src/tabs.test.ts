@@ -393,3 +393,20 @@ describe('<mfp-tabs> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-tab> colors', () => {
+    it('colors the selected tab with text-brand so dark mode can lighten it', async () => {
+        const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="--color-text-brand: rgb(1, 2, 3); --color-brand-primary: rgb(9, 9, 9)">
+                <mfp-tabs>
+                    <mfp-tab slot="tab" value="a">A</mfp-tab>
+                    <mfp-tab-panel value="a">Panel A</mfp-tab-panel>
+                </mfp-tabs>
+            </div>
+        `);
+        const tab = wrapper.querySelector<MfpTab>('mfp-tab')!;
+        await tab.updateComplete;
+        expect(getComputedStyle(tab).color).to.equal('rgb(1, 2, 3)');
+        expect(getComputedStyle(tab).borderBottomColor).to.equal('rgb(1, 2, 3)');
+    });
+});

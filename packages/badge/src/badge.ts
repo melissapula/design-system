@@ -60,6 +60,11 @@ export class MfpBadge extends LitElement {
             background: transparent;
             border-color: currentColor;
         }
+        /* Outlined sits on the page, not on the subtle tint, so the emphasis
+           color vanishes on a dark page. text-brand flips in dark.css. */
+        :host([variant='brand'][outlined]) {
+            color: var(--color-text-brand, var(--color-brand-primary-emphasis, #1e40af));
+        }
     `;
 
     @property({ reflect: true }) variant: BadgeVariant = 'neutral';

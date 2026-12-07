@@ -27,6 +27,9 @@
     /* A light tint of whichever brand theme is loaded, so a warm theme
        keeps a warm brand text color in dark mode. */
     --color-text-brand: color-mix(in srgb, var(--color-brand-primary) 50%, var(--color-neutral-0));
+    /* The brand color itself can be too dark to see on a dark page (navy
+       measured 1.2:1), so the ring takes the lightened brand text color. */
+    --focus-ring-color: var(--color-text-brand);
 
     /* Backgrounds — dark grays. neutral-900 is the page base. */
     --color-background-default: var(--color-neutral-900);
@@ -61,6 +64,11 @@
     --color-status-info-fg: #93c5fd;
     --color-status-info-border: #1e40af;
     --color-status-info-solid: #3b82f6;
+
+    /* White fails 4.5:1 on the brighter dark-mode error and info solids
+       (3.76:1 and 3.68:1), so text on them turns dark. */
+    --color-status-error-solid-fg: var(--color-neutral-900);
+    --color-status-info-solid-fg: var(--color-neutral-900);
 
     /* Shadows need more opacity on dark bg to be visible at all */
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);

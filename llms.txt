@@ -377,7 +377,7 @@ Package: `@mfp-design-system/modal`. Import: `import '@mfp-design-system/modal';
 `<mfp-modal>` — a modal dialog built on the native `<dialog>` element.
 
 Attributes (each also settable as a property):
-- `dismissible` (`boolean`, default `true`): If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true.
+- `dismissible` (`boolean`, default `true`): If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true. In HTML, write `dismissible="false"`.
 - `label` (`string`, default `''`): Accessible name for the dialog, read by screen readers when it opens. Set it to the dialog's title. Without it, the dialog points `aria-labelledby` at the header wrapper.
 - `no-close-button` (`boolean`, default `false`): If true, hides the built-in × close button in the header. Default: false. Property: `noCloseButton`.
 - `open` (`boolean`, default `false`)
@@ -620,7 +620,16 @@ Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
 `<mfp-side-nav>` — vertical side navigation. Default slot accepts `<mfp-nav-item>` children (or any other content). Use the `header` and `footer` slots for sticky sections.
 
 Attributes (each also settable as a property):
+- `breakpoint` (`number`, default `768`): Viewport width (px) below which the side nav collapses into a menu button and a drawer. Set to 0 to disable. Default: 768.
+- `open` (`boolean`, default `false`): Whether the drawer is open. No effect above the breakpoint.
 - `variant` (`'default' | 'brand'`, default `'default'`)
+
+Methods:
+- `close()`: Closes the drawer.
+- `show()`: Opens the drawer. Does nothing above the breakpoint.
+
+Events:
+- `close` (`Event`): Fired when the drawer closes from Escape, a backdrop click, choosing an item or `close()`. Not fired when widening past the breakpoint removes the drawer.
 
 Slots:
 - default slot (no `slot` attribute): `<mfp-nav-item>` links.
@@ -628,8 +637,10 @@ Slots:
 - `header`: Content above the items.
 
 CSS parts (style with ::part(name)):
+- `drawer`: The drawer that holds the side nav below the breakpoint.
 - `footer`: The footer wrapper.
 - `header`: The header wrapper.
+- `toggle`: The menu button shown below the breakpoint.
 
 CSS custom properties:
 - `--mfp-nav-item-active-bg`: Background of the current item.
@@ -684,6 +695,9 @@ Events:
 
 Slots:
 - default slot (no `slot` attribute): `<mfp-step>` elements.
+
+CSS parts (style with ::part(name)):
+- `caption`: The current step's label, shown below the row on narrow screens.
 
 ### `<mfp-switch>`
 

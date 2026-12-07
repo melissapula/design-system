@@ -224,9 +224,11 @@ export class MfpTab extends LitElement {
             color: var(--color-text-default, #111827);
         }
 
+        /* text-brand, not brand-primary: dark.css lightens it so the selected
+           tab stays readable on a dark page (navy measured 1.2:1). */
         :host([selected]) {
-            color: var(--color-brand-primary, #2563eb);
-            border-bottom-color: var(--color-brand-primary, #2563eb);
+            color: var(--color-text-brand, var(--color-brand-primary, #2563eb));
+            border-bottom-color: var(--color-text-brand, var(--color-brand-primary, #2563eb));
         }
 
         :host([disabled]) {

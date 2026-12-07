@@ -15,7 +15,7 @@ import type { MfpModal } from '@mfp-design-system/modal';
 })
 export class MfpModalComponent {
     private readonly el = inject<ElementRef<MfpModal>>(ElementRef).nativeElement;
-    /** If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true. */
+    /** If false, neither a backdrop click nor Escape closes the modal, and no `cancel` event fires; close it with `close()`, the close button or your own controls. Default: true. In HTML, write `dismissible="false"`. */
     @Input() set dismissible(v: MfpModal['dismissible']) {
         this.el.dismissible = v;
     }

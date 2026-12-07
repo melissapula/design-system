@@ -4,6 +4,7 @@ import { customElement, property } from 'lit/decorators.js';
 let fieldIdCounter = 0;
 
 const NATIVE_CONTROL = /^(input|select|textarea)$/i;
+const CHECKABLE = /^(checkbox|radio)$/;
 
 /**
  * `<mfp-form-field>` — a labeled wrapper around an arbitrary control.
@@ -138,10 +139,6 @@ export class MfpFormField extends LitElement {
         if (!first.id) first.id = `${this._id}-control`;
         this._control = first;
 
-        // Update the label's `for` so clicking it focuses the control
-        const labelEl = this.shadowRoot?.querySelector('label');
-        if (labelEl) labelEl.setAttribute('for', first.id);
-
         this._nameControl(first);
         this._describeControl(first);
     };
@@ -197,6 +194,18 @@ export class MfpFormField extends LitElement {
         }
     }
 
+    /*
+     * A shadow-root <label for> can't point at a control in the light DOM,
+     * so clicking the label did nothing. This does what a native label does:
+     * focus the control, and toggle it if it's a checkbox or radio.
+     */
+    private _onLabelClick = () => {
+        const control = this._control;
+        if (!control || control.matches(':disabled')) return;
+        control.focus();
+        if (control instanceof HTMLInputElement && CHECKABLE.test(control.type)) control.click();
+    };
+
     override updated(changed: Map<string, unknown>) {
         if (changed.has('label') && this._namedControl) this._nameControl(this._namedControl);
         const describes = changed.has('error') || changed.has('hint') || changed.has('required');
@@ -210,7 +219,7 @@ export class MfpFormField extends LitElement {
 
         return html`
             ${this.label
-                ? html`<label part="label" for=${`${this._id}-control`}>
+                ? html`<label part="label" @click=${this._onLabelClick}>
                       ${this.label}
                       ${this.required
                           ? html`<span class="required" aria-hidden="true">*</span>`

@@ -39,7 +39,9 @@ export const NavBar: Story = {
 export const NavBarResponsive: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <p style="padding: 16px 24px 0; font-size: 14px; color: #6b7280; margin: 0;">
+        <p
+            style="padding: 16px 24px 0; font-size: 14px; color: var(--color-text-muted); margin: 0;"
+        >
             Resize the preview panel below 768px — the nav items and actions collapse into a
             hamburger-toggleable dropdown. Customize the breakpoint with the
             <code>breakpoint</code> attribute (px, e.g. <code>breakpoint="640"</code>).
@@ -61,7 +63,7 @@ export const NavBarResponsive: Story = {
                 </div>
             </mfp-nav-bar>
         </div>
-        <div style="padding: 24px; color: #6b7280;">Page content goes here.</div>
+        <div style="padding: 24px; color: var(--color-text-muted);">Page content goes here.</div>
     `,
 };
 
@@ -114,7 +116,9 @@ export const SideNav: Story = {
                 </mfp-nav-item>
                 <div slot="footer">v1.0.0 — © 2026</div>
             </mfp-side-nav>
-            <div style="flex: 1; padding: 24px; background: #fafafa;">Main content area.</div>
+            <div style="flex: 1; padding: 24px; background: var(--color-background-subtle);">
+                Main content area.
+            </div>
         </div>
     `,
 };
@@ -148,7 +152,7 @@ export const FullAppShell: Story = {
                         Notifications
                     </mfp-nav-item>
                 </mfp-side-nav>
-                <div style="flex: 1; padding: 24px; background: #fafafa;">
+                <div style="flex: 1; padding: 24px; background: var(--color-background-subtle);">
                     Combine NavBar + SideNav for a full app shell.
                 </div>
             </div>
@@ -159,7 +163,9 @@ export const FullAppShell: Story = {
 export const BrandVariant: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <p style="padding: 16px 24px 0; font-size: 14px; color: #6b7280; margin: 0;">
+        <p
+            style="padding: 16px 24px 0; font-size: 14px; color: var(--color-text-muted); margin: 0;"
+        >
             Toggle the <strong>Theme</strong> dropdown above — the brand-variant bar picks up the
             theme's brand color (portfolio = navy, warm = terracotta, orange = orange, etc.).
         </p>

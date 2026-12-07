@@ -90,3 +90,16 @@ describe('<mfp-button> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-button> colors', () => {
+    it('uses the error solid-fg token for danger text', async () => {
+        const el = await fixture<MfpButton>(html`
+            <mfp-button variant="danger" style="--color-status-error-solid-fg: rgb(1, 2, 3)"
+                >x</mfp-button
+            >
+        `);
+        await el.updateComplete;
+        const button = el.shadowRoot!.querySelector('button')!;
+        expect(getComputedStyle(button).color).to.equal('rgb(1, 2, 3)');
+    });
+});

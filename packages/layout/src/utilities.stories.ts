@@ -40,7 +40,9 @@ const swatch = (cls: string, label: string) => html`
             "
         >
             <div class=${cls} style="background: rgba(255, 255, 255, 0.4);">
-                <span style="background: var(--color-brand-primary, #2563eb); padding: 0 4px;">
+                <span
+                    style="background: var(--color-brand-primary, #2563eb); color: var(--color-brand-primary-fg, #fff); padding: 0 4px;"
+                >
                     ${label}
                 </span>
             </div>

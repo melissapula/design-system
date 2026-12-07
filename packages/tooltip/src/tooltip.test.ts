@@ -79,7 +79,8 @@ describe('<mfp-tooltip>', () => {
         `);
         await el.updateComplete;
         const bubble = el.shadowRoot!.querySelector('.bubble') as HTMLElement;
-        expect(bubble.style.maxWidth).to.equal('400px');
+        // Capped at the viewport width: the value is min(400px, ...).
+        expect(bubble.style.maxWidth).to.include('400px');
     });
 
     it('applies maxWidth as a string (used verbatim for unit support)', async () => {
@@ -88,7 +89,7 @@ describe('<mfp-tooltip>', () => {
         `);
         await el.updateComplete;
         const bubble = el.shadowRoot!.querySelector('.bubble') as HTMLElement;
-        expect(bubble.style.maxWidth).to.equal('20rem');
+        expect(bubble.style.maxWidth).to.include('20rem');
     });
 
     it('defaults maxWidth to 240px and minWidth to 80px', async () => {
@@ -97,7 +98,7 @@ describe('<mfp-tooltip>', () => {
         `);
         await el.updateComplete;
         const bubble = el.shadowRoot!.querySelector('.bubble') as HTMLElement;
-        expect(bubble.style.maxWidth).to.equal('240px');
+        expect(bubble.style.maxWidth).to.include('240px');
         expect(bubble.style.minWidth).to.equal('80px');
     });
 
@@ -343,5 +344,45 @@ describe('<mfp-tooltip> accessibility', () => {
         `);
         await el.updateComplete;
         await expect(el).to.be.accessible();
+    });
+});
+
+describe('<mfp-tooltip> viewport edges', () => {
+    const MARGIN = 8;
+
+    async function showAt(style: string, content = 'A tooltip long enough to overflow') {
+        const el = await fixture<MfpTooltip>(html`
+            <mfp-tooltip content=${content} style=${`position: fixed; ${style}`}>
+                <button>x</button>
+            </mfp-tooltip>
+        `);
+        el.querySelector('button')!.focus();
+        await el.updateComplete;
+        return el.shadowRoot!.querySelector<HTMLElement>('.bubble')!.getBoundingClientRect();
+    }
+
+    it('slides right to stay inside the left edge', async () => {
+        const box = await showAt('left: 0; top: 100px');
+        expect(box.left).to.be.closeTo(MARGIN, 1);
+    });
+
+    it('slides left to stay inside the right edge', async () => {
+        const box = await showAt('right: 0; top: 100px');
+        expect(box.right).to.be.closeTo(document.documentElement.clientWidth - MARGIN, 1);
+    });
+
+    it('stays centred on its trigger when there is room', async () => {
+        const el = await fixture<MfpTooltip>(html`
+            <mfp-tooltip content="Short" style="position: fixed; left: 300px; top: 100px">
+                <button>x</button>
+            </mfp-tooltip>
+        `);
+        el.querySelector('button')!.focus();
+        await el.updateComplete;
+        const bubble = el
+            .shadowRoot!.querySelector<HTMLElement>('.bubble')!
+            .getBoundingClientRect();
+        const trigger = el.querySelector('button')!.getBoundingClientRect();
+        expect(bubble.left + bubble.width / 2).to.be.closeTo(trigger.left + trigger.width / 2, 1);
     });
 });

@@ -44,23 +44,24 @@ export class MfpToast extends LitElement {
                 var(--motion-easing-decelerate, ease-out);
         }
 
-        /* White fails 4.5:1 on the green and amber solids, in light and dark
-           themes. neutral-900 is a primitive that doesn't flip in dark mode. */
+        /* Each solid has a paired -solid-fg token: dark on green and amber in
+           every mode, and dark on red and blue in dark mode, where white fails.
+           The neutral fallbacks cover tokens 1.0.0, which has no -solid-fg. */
         :host([variant='success']) {
             background: var(--color-status-success-solid, #16a34a);
-            color: var(--color-neutral-900, #111827);
+            color: var(--color-status-success-solid-fg, var(--color-neutral-900, #111827));
         }
         :host([variant='warning']) {
             background: var(--color-status-warning-solid, #f59e0b);
-            color: var(--color-neutral-900, #111827);
+            color: var(--color-status-warning-solid-fg, var(--color-neutral-900, #111827));
         }
         :host([variant='error']) {
             background: var(--color-status-error-solid, #dc2626);
-            color: var(--color-neutral-0, #ffffff);
+            color: var(--color-status-error-solid-fg, var(--color-neutral-0, #ffffff));
         }
         :host([variant='info']) {
             background: var(--color-status-info-solid, #2563eb);
-            color: var(--color-neutral-0, #ffffff);
+            color: var(--color-status-info-solid-fg, var(--color-neutral-0, #ffffff));
         }
 
         .message {

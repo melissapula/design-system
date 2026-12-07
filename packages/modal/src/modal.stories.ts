@@ -31,7 +31,7 @@ const meta: Meta<Args> = {
         </mfp-button>
         <mfp-modal
             size=${args.size}
-            ?dismissible=${args.dismissible}
+            .dismissible=${args.dismissible}
             ?no-close-button=${args.noCloseButton}
         >
             <span slot="header">Modal title</span>

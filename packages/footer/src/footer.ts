@@ -4,6 +4,27 @@ import { customElement, property } from 'lit/decorators.js';
 export type FooterVariant = 'default' | 'brand' | 'dark';
 
 /**
+ * ::slotted() only reaches direct children, so a link inside a slotted
+ * wrapper (the usual <nav><a></a></nav>) keeps the browser's blue, which
+ * measured 1.6:1 on the brand and dark footers. This one rule goes in the
+ * document (or the shadow root the footer lives in) instead. :where() keeps
+ * its specificity at a bare `a`, so any class the app puts on a link wins.
+ */
+const LINK_RULE = ':where(mfp-footer) a { color: inherit; }';
+let linkSheet: CSSStyleSheet | undefined;
+
+function adoptLinkSheet(root: Node): void {
+    if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+    if (!('adoptedStyleSheets' in root)) return;
+    if (!linkSheet) {
+        linkSheet = new CSSStyleSheet();
+        linkSheet.replaceSync(LINK_RULE);
+    }
+    if (root.adoptedStyleSheets.includes(linkSheet)) return;
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, linkSheet];
+}
+
+/**
  * `<mfp-footer>` — app footer shell. Slot-driven; consumers compose their
  * own content (copyright, links, social, sitemap, etc.).
  *
@@ -58,17 +79,17 @@ export class MfpFooter extends LitElement {
             flex-wrap: wrap;
         }
 
-        ::slotted(a) {
-            color: inherit;
-        }
-
-        /* Honor links in any nested element by inheriting the surface color */
         ::slotted(*) {
             color: inherit;
         }
     `;
 
     @property({ reflect: true }) variant: FooterVariant = 'default';
+
+    override connectedCallback() {
+        super.connectedCallback();
+        adoptLinkSheet(this.getRootNode());
+    }
 
     override render() {
         return html` <footer class="inner" part="inner"><slot></slot></footer> `;

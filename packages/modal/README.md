@@ -36,12 +36,12 @@ Or controlled via `open`:
 
 ## API
 
-| Attribute         | Type                   | Default | Description                                              |
-| ----------------- | ---------------------- | ------- | -------------------------------------------------------- |
-| `open`            | `boolean`              | `false` | Controlled open state                                    |
-| `size`            | `'sm' \| 'md' \| 'lg'` | `'md'`  | Max width: 360px / 480px / 720px                         |
-| `dismissible`     | `boolean`              | `true`  | If false, clicking the backdrop does not close the modal |
-| `no-close-button` | `boolean`              | `false` | If true, hides the built-in `×` button in the header     |
+| Attribute         | Type                   | Default | Description                                                                                      |
+| ----------------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `open`            | `boolean`              | `false` | Controlled open state                                                                            |
+| `size`            | `'sm' \| 'md' \| 'lg'` | `'md'`  | Max width: 360px / 480px / 720px                                                                 |
+| `dismissible`     | `boolean`              | `true`  | If false, neither the backdrop nor Escape closes the modal. In HTML, write `dismissible="false"` |
+| `no-close-button` | `boolean`              | `false` | If true, hides the built-in `×` button in the header                                             |
 
 ### Methods
 

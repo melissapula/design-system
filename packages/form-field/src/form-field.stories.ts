@@ -98,7 +98,10 @@ export const WrappingTextarea: Story = {
             hint="Optional — anything else you'd like us to know."
             style="max-width: 480px;"
         >
-            <textarea rows="4" style="width: 100%; padding: 8px; font: inherit;"></textarea>
+            <textarea
+                rows="4"
+                style="box-sizing: border-box; width: 100%; padding: 8px; font: inherit;"
+            ></textarea>
         </mfp-form-field>
     `,
 };
@@ -106,7 +109,9 @@ export const WrappingTextarea: Story = {
 export const WithMfpComponents: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <p style="margin: 0 0 16px; color: #6b7280; font-size: 14px; max-width: 480px;">
+        <p
+            style="margin: 0 0 16px; color: var(--color-text-muted); font-size: 14px; max-width: 480px;"
+        >
             form-field is designed to wrap native controls, but you <em>can</em> compose it around
             <code>mfp-input</code> / <code>mfp-select</code> too — useful when you want one row to
             use form-field's label/hint/error and the row beneath to use the input's built-ins, but
