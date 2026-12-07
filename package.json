@@ -25,6 +25,7 @@
         "generate:llms": "node scripts/generate-llms.mjs",
         "generate:react": "node scripts/generate-react.mjs",
         "check-generated": "pnpm generate:llms && pnpm generate:react && pnpm generate:angular && git diff --exit-code llms.txt packages/react/src packages/angular/src",
+        "validate:quick": "pnpm audit-peers && pnpm check-contrast && pnpm format:check && pnpm lint && pnpm typecheck",
         "validate": "pnpm audit-peers && pnpm check-contrast && pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm check-manifests && pnpm check-generated && pnpm test && pnpm build-storybook && pnpm --filter @mfp-design-system/angular-example build",
         "storybook": "pnpm --filter @mfp-design-system/storybook run dev",
         "build-storybook": "pnpm --filter @mfp-design-system/storybook run build",
