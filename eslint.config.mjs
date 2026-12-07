@@ -14,6 +14,8 @@ export default [
             '**/storybook-static/**',
             '**/coverage/**',
             'pnpm-lock.yaml',
+            // Local Claude Code setup (hooks, worktrees): not library code, not shared.
+            '.claude/**',
         ],
     },
     js.configs.recommended,
