@@ -1,5 +1,11 @@
 # @mfp-design-system/icon-button
 
+## 7.1.2
+
+### Patch Changes
+
+- 265ea74: Calling `focus()` on the element now focuses the control inside it, instead of doing nothing. This also fixes `autofocus`, and lets the browser move focus to an invalid required checkbox or switch when a form submit is blocked.
+
 ## 7.1.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @mfp-design-system/tokens
 
+## 1.2.0
+
+### Minor Changes
+
+- d9d0617: New `themes/dark-auto` export: the dark theme wrapped in `@media (prefers-color-scheme: dark)`, so an app can follow the operating system's dark mode setting with one import instead of copying `dark.css` into its own media query. It is generated from `dark.css` at build time, so the two stay in step.
+
 ## 1.1.0
 
 ### Minor Changes

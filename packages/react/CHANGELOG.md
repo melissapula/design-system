@@ -1,5 +1,39 @@
 # @mfp-design-system/react
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [9fcca91]
+- Updated dependencies [265ea74]
+- Updated dependencies [cf012f1]
+    - @mfp-design-system/alert@5.2.0
+    - @mfp-design-system/toast@5.1.0
+    - @mfp-design-system/modal@7.2.0
+    - @mfp-design-system/nav@5.3.0
+    - @mfp-design-system/date-picker@1.1.0
+    - @mfp-design-system/stepper@5.2.0
+    - @mfp-design-system/button@7.0.5
+    - @mfp-design-system/icon-button@7.1.2
+    - @mfp-design-system/input@7.0.4
+    - @mfp-design-system/select@7.0.4
+    - @mfp-design-system/textarea@5.0.4
+    - @mfp-design-system/checkbox@7.0.4
+    - @mfp-design-system/switch@7.0.4
+    - @mfp-design-system/radio@5.1.3
+    - @mfp-design-system/progress@0.1.3
+    - @mfp-design-system/tabs@5.0.5
+    - @mfp-design-system/spinner@5.0.4
+    - @mfp-design-system/accordion@6.0.3
+    - @mfp-design-system/avatar@5.0.3
+    - @mfp-design-system/badge@5.0.4
+    - @mfp-design-system/card@7.0.3
+    - @mfp-design-system/divider@5.0.3
+    - @mfp-design-system/footer@5.0.4
+    - @mfp-design-system/form-field@7.0.4
+    - @mfp-design-system/layout@1.1.1
+    - @mfp-design-system/tooltip@5.0.4
+
 ## 0.1.3
 
 ### Patch Changes
