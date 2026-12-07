@@ -129,11 +129,7 @@ export const States: Story = {
         <div style="display: flex; flex-direction: column; gap: 16px; max-width: 320px;">
             <mfp-input label="Normal" placeholder="editable"></mfp-input>
             <mfp-input label="Disabled" .value=${"can't touch this"} disabled></mfp-input>
-            <mfp-input
-                label="Read-only"
-                .value=${'look but don&rsquo;t touch'}
-                readonly
-            ></mfp-input>
+            <mfp-input label="Read-only" .value=${"look but don't touch"} readonly></mfp-input>
             <mfp-input label="Required" placeholder="must fill" required></mfp-input>
             <mfp-input
                 label="Invalid"

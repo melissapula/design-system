@@ -97,19 +97,55 @@ export class MfpAvatar extends LitElement {
             border: var(--size-border-width-medium, 2px) solid
                 var(--color-background-default, #ffffff);
             box-sizing: content-box;
+            overflow: hidden;
+            /* --_fill paints the dot; --_cut is the shape cut out of it. */
+            --_cut: var(--color-background-default, #ffffff);
+            background: var(--_fill);
+        }
+
+        /* Each status has its own shape, so it never depends on color alone
+           (WCAG 1.4.1): online is solid, busy has a bar, away is a half
+           filled ring, offline is a hollow ring. */
+        .status::after {
+            content: '';
+            position: absolute;
+            display: none;
+            background: var(--_cut);
         }
 
         .status[data-status='online'] {
-            background: var(--color-status-success-solid, #16a34a);
+            --_fill: var(--color-status-success-solid, #16a34a);
         }
         .status[data-status='busy'] {
-            background: var(--color-status-error-solid, #dc2626);
+            --_fill: var(--color-status-error-solid, #dc2626);
+        }
+        .status[data-status='busy']::after {
+            display: block;
+            inset: 40% 20%;
         }
         .status[data-status='away'] {
-            background: var(--color-status-warning-solid, #f59e0b);
+            --_fill: var(--color-status-warning-solid, #f59e0b);
+            background: linear-gradient(to right, var(--_fill) 50%, var(--_cut) 50%);
+        }
+        .status[data-status='away'],
+        .status[data-status='offline'] {
+            box-shadow: inset 0 0 0 var(--size-border-width-medium, 2px) var(--_fill);
         }
         .status[data-status='offline'] {
-            background: var(--color-neutral-400, #9ca3af);
+            --_fill: var(--color-neutral-400, #9ca3af);
+            background: var(--_cut);
+        }
+
+        /* Forced colors would flatten every dot to one system color and drop
+           the ring; keep the shapes and draw them in system colors. */
+        @media (forced-colors: active) {
+            .status,
+            .status[data-status] {
+                forced-color-adjust: none;
+                border-color: Canvas;
+                --_fill: CanvasText;
+                --_cut: Canvas;
+            }
         }
     `;
 

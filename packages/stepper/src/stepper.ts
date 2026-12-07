@@ -122,15 +122,29 @@ export class MfpStepper extends LitElement {
         this._ro = undefined;
     }
 
-    private _measure() {
+    private _isNarrow(): boolean {
         const count = this._steps?.length ?? 0;
-        const compact =
+        return (
             this.orientation === 'horizontal' &&
             count > 0 &&
-            this.clientWidth / count < MIN_STEP_WIDTH_PX;
+            this.clientWidth / count < MIN_STEP_WIDTH_PX
+        );
+    }
+
+    /** ResizeObserver callback; runs outside an update, so it may start one. */
+    private _measure() {
+        const compact = this._isNarrow();
         if (compact === this._compact) return;
         this._compact = compact;
         this._sync();
+    }
+
+    override willUpdate(changed: Map<string, unknown>) {
+        // Re-measure before rendering, so an orientation change renders in one
+        // update. Setting state from updated() would schedule a second update.
+        // The first measurement comes from the ResizeObserver, which fires
+        // once the stepper has a size and its slotted steps.
+        if (this.hasUpdated && changed.has('orientation')) this._compact = this._isNarrow();
     }
 
     override firstUpdated() {
@@ -138,7 +152,6 @@ export class MfpStepper extends LitElement {
     }
 
     override updated(changed: Map<string, unknown>) {
-        if (changed.has('orientation')) this._measure();
         const syncedProps = [
             'current',
             'orientation',
