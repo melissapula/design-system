@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 export type RowGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type RowAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
@@ -79,6 +79,20 @@ export class MfpRow extends LitElement {
             justify-content: space-evenly;
         }
     `;
+
+    // Each property is reflected, since the styles key off the attributes.
+
+    /** Space between children. Unset is `md`. */
+    @property({ reflect: true }) gap?: RowGap;
+
+    /** Lets children wrap onto the next line. */
+    @property({ type: Boolean, reflect: true }) wrap = false;
+
+    /** Cross-axis alignment (`align-items`). Unset is `stretch`. */
+    @property({ reflect: true }) align?: RowAlign;
+
+    /** Main-axis distribution (`justify-content`). Unset is `start`. */
+    @property({ reflect: true }) justify?: RowJustify;
 
     override render() {
         return html`<slot></slot>`;

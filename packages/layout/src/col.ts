@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type ColAlign = 'start' | 'center' | 'end' | 'stretch';
@@ -79,6 +79,15 @@ export class MfpCol extends LitElement {
             align-self: stretch;
         }
     `;
+
+    /**
+     * Columns out of 12. Unset, the column shares the row equally with its
+     * siblings. Reflected, since the styles key off the attribute.
+     */
+    @property({ type: Number, reflect: true }) span?: ColSpan;
+
+    /** Per-column cross-axis alignment (`align-self`). Unset inherits the row's. */
+    @property({ reflect: true }) align?: ColAlign;
 
     override render() {
         return html`<slot></slot>`;

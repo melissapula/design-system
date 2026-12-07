@@ -204,12 +204,19 @@ Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout
 
 Bootstrap-style column intended to sit inside `<mfp-row>`. The 12-col grid is conceptual: spans use `flex-basis: span/12 * 100%`. With a sibling gap on the row, columns flex-shrink slightly to absorb it, which keeps the row fitting without overflow.
 
+Attributes (each also settable as a property):
+- `align` (`'start' | 'center' | 'end' | 'stretch' | undefined`): Per-column cross-axis alignment (`align-self`). Unset inherits the row's.
+- `span` (`1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | undefined`): Columns out of 12. Unset, the column shares the row equally with its siblings. Reflected, since the styles key off the attribute.
+
 Slots:
 - default slot (no `slot` attribute): The column content.
 
 ### `<mfp-container>`
 
 Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Attributes (each also settable as a property):
+- `size` (`'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | undefined`): Max-width breakpoint, or `full` for none. Unset is `lg`. Reflected, since the styles key off the attribute.
 
 Slots:
 - default slot (no `slot` attribute): The container content.
@@ -556,6 +563,12 @@ CSS parts (style with ::part(name)):
 ### `<mfp-row>`
 
 Package: `@mfp-design-system/layout`. Import: `import '@mfp-design-system/layout';`
+
+Attributes (each also settable as a property):
+- `align` (`'start' | 'center' | 'end' | 'stretch' | 'baseline' | undefined`): Cross-axis alignment (`align-items`). Unset is `stretch`.
+- `gap` (`'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | undefined`): Space between children. Unset is `md`.
+- `justify` (`'start' | 'center' | 'end' | 'between' | 'around' | 'evenly' | undefined`): Main-axis distribution (`justify-content`). Unset is `start`.
+- `wrap` (`boolean`, default `false`): Lets children wrap onto the next line.
 
 Slots:
 - default slot (no `slot` attribute): `<mfp-col>` elements.

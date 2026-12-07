@@ -63,10 +63,12 @@ Column inside a row. Without `span`, columns share row space equally.
 
 | Attribute | Type                                        | Default   | Description                                       |
 | --------- | ------------------------------------------- | --------- | ------------------------------------------------- |
-| `span`    | `'1'` through `'12'`                        | _auto_    | Fraction of a 12-column grid                      |
+| `span`    | `1` through `12` (number)                   | _auto_    | Fraction of a 12-column grid                      |
 | `align`   | `'start' \| 'center' \| 'end' \| 'stretch'` | _inherit_ | Per-column self-alignment override (`align-self`) |
 
 The 12-col grid is conceptual: a `span="6"` col gets `flex-basis: 50%` and can shrink to absorb the row's gap so siblings don't overflow.
+
+Every attribute on these three elements is also a property, reflected back to the attribute, so frameworks can bind them: `<MfpCol span={6}>` in React, `<mfp-col [span]="6">` in Angular.
 
 ## Utility classes
 
