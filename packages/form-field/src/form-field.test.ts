@@ -1,4 +1,5 @@
 import { expect, fixture, html } from '@open-wc/testing';
+import { resetMouse, sendMouse } from '@web/test-runner-commands';
 import './form-field.js';
 import type { MfpFormField } from './form-field.js';
 
@@ -134,5 +135,64 @@ describe('<mfp-form-field>', () => {
         `);
         await el.updateComplete;
         await expect(el).to.be.accessible();
+    });
+});
+
+describe('<mfp-form-field> label click', () => {
+    afterEach(() => resetMouse());
+
+    /** Clicks the centre of the shadow-root label with a real mouse event. */
+    async function clickLabel(el: MfpFormField) {
+        const label = el.shadowRoot!.querySelector('label')!;
+        const box = label.getBoundingClientRect();
+        await sendMouse({
+            type: 'click',
+            position: [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)],
+        });
+    }
+
+    it('focuses a slotted text input', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Name"><input type="text" /></mfp-form-field>
+        `);
+        await clickLabel(el);
+        // Compare as a boolean: chai hangs building a diff of two elements.
+        const input = el.querySelector('input');
+        expect(
+            document.activeElement === input,
+            `expected focus on the input, got ${document.activeElement?.tagName}`,
+        ).to.equal(true);
+    });
+
+    it('toggles a slotted checkbox exactly once per click', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Subscribe" orientation="horizontal"
+                ><input type="checkbox"
+            /></mfp-form-field>
+        `);
+        const input = el.querySelector('input')!;
+        await clickLabel(el);
+        expect(input.checked).to.equal(true);
+        await clickLabel(el);
+        expect(input.checked).to.equal(false);
+    });
+
+    it('does nothing when the control is disabled by a fieldset', async () => {
+        const fieldset = await fixture<HTMLFieldSetElement>(html`
+            <fieldset disabled>
+                <mfp-form-field label="Subscribe"><input type="checkbox" /></mfp-form-field>
+            </fieldset>
+        `);
+        const el = fieldset.querySelector<MfpFormField>('mfp-form-field')!;
+        await el.updateComplete;
+        await clickLabel(el);
+        expect(el.querySelector('input')!.checked).to.equal(false);
+    });
+
+    it('renders no dangling for attribute on the label', async () => {
+        const el = await fixture<MfpFormField>(html`
+            <mfp-form-field label="Name"><input type="text" /></mfp-form-field>
+        `);
+        expect(el.shadowRoot!.querySelector('label')!.hasAttribute('for')).to.equal(false);
     });
 });
