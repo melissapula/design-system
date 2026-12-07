@@ -170,9 +170,11 @@ export class MfpModal extends LitElement {
     /**
      * If false, neither a backdrop click nor Escape closes the modal, and no
      * `cancel` event fires; close it with `close()`, the close button or
-     * your own controls. Default: true.
+     * your own controls. Default: true. In HTML, write `dismissible="false"`.
      */
-    @property({ type: Boolean })
+    // A plain Boolean attribute can only turn a default-true property on, so
+    // the attribute reads "false" as false and anything else (or none) as true.
+    @property({ converter: { fromAttribute: (value: string | null) => value !== 'false' } })
     dismissible = true;
 
     /** If true, hides the built-in × close button in the header. Default: false. */

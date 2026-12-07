@@ -298,3 +298,44 @@ describe('<mfp-modal> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-modal> dismissible attribute', () => {
+    afterEach(async () => {
+        await resetMouse();
+    });
+
+    it('dismissible="false" in markup turns it off', async () => {
+        const el = await fixture<MfpModal>(html`<mfp-modal dismissible="false">x</mfp-modal>`);
+        expect(el.dismissible).to.equal(false);
+    });
+
+    it('defaults to true without the attribute, and with any other value', async () => {
+        const bare = await fixture<MfpModal>(html`<mfp-modal>x</mfp-modal>`);
+        const empty = await fixture<MfpModal>(html`<mfp-modal dismissible>x</mfp-modal>`);
+        const truthy = await fixture<MfpModal>(html`<mfp-modal dismissible="true">x</mfp-modal>`);
+        expect([bare.dismissible, empty.dismissible, truthy.dismissible]).to.deep.equal([
+            true,
+            true,
+            true,
+        ]);
+    });
+
+    it('removing dismissible="false" turns it back on', async () => {
+        const el = await fixture<MfpModal>(html`<mfp-modal dismissible="false">x</mfp-modal>`);
+        el.removeAttribute('dismissible');
+        await el.updateComplete;
+        expect(el.dismissible).to.equal(true);
+    });
+
+    it('a backdrop click does not close a modal marked dismissible="false"', async () => {
+        const el = await fixture<MfpModal>(html`
+            <mfp-modal dismissible="false"><p>Body</p></mfp-modal>
+        `);
+        el.show();
+        await el.updateComplete;
+        await settled(el);
+        await sendMouse({ type: 'click', position: [5, 5] });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(el.open).to.equal(true);
+    });
+});
