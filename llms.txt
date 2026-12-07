@@ -80,13 +80,15 @@ CSS parts (style with ::part(name)):
 
 Package: `@mfp-design-system/alert`. Import: `import '@mfp-design-system/alert';`
 
+The dismiss button hides the alert by setting its `hidden` attribute; it never removes the element, so a framework that rendered it stays in control. To own the visibility yourself, call `preventDefault()` on `close` and remove the alert from your state (or bind `hidden`).
+
 Attributes (each also settable as a property):
 - `dismissible` (`boolean`, default `false`)
 - `heading` (`string`, default `''`)
 - `variant` (`'info' | 'success' | 'warning' | 'error'`, default `'info'`)
 
 Events:
-- `close` (`CustomEvent`): Fired when the dismiss button is clicked, just before the alert removes itself.
+- `close` (`CustomEvent`): Fired when the dismiss button is clicked. Cancelable: call `preventDefault()` to keep the alert visible; otherwise the alert sets `hidden` on itself.
 
 Slots:
 - default slot (no `slot` attribute): The alert message.

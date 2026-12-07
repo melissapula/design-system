@@ -20,7 +20,12 @@ const ICONS: Record<AlertVariant, string> = {
 const URGENT_VARIANTS: ReadonlySet<AlertVariant> = new Set(['warning', 'error']);
 
 /**
- * @fires {CustomEvent} close - Fired when the dismiss button is clicked, just before the alert removes itself.
+ * The dismiss button hides the alert by setting its `hidden` attribute; it
+ * never removes the element, so a framework that rendered it stays in
+ * control. To own the visibility yourself, call `preventDefault()` on
+ * `close` and remove the alert from your state (or bind `hidden`).
+ *
+ * @fires {CustomEvent} close - Fired when the dismiss button is clicked. Cancelable: call `preventDefault()` to keep the alert visible; otherwise the alert sets `hidden` on itself.
  *
  * @slot - The alert message.
  * @csspart icon - The variant icon.
@@ -41,6 +46,10 @@ export class MfpAlert extends LitElement {
             padding: var(--space-component-md, 12px) var(--space-component-lg, 16px);
             border-radius: var(--radius-control, 8px);
             border: var(--size-border-width-thin, 1px) solid transparent;
+        }
+        /* :host's display: flex would otherwise beat the UA [hidden] rule */
+        :host([hidden]) {
+            display: none;
         }
 
         :host(:not([variant])),
@@ -112,8 +121,10 @@ export class MfpAlert extends LitElement {
     @property({ type: Boolean, attribute: 'dismissible' }) dismissible = false;
 
     private _onClose = () => {
-        this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
-        this.remove();
+        const proceed = this.dispatchEvent(
+            new CustomEvent('close', { bubbles: true, composed: true, cancelable: true }),
+        );
+        if (proceed) this.hidden = true;
     };
 
     override render() {
