@@ -77,3 +77,48 @@ describe('<mfp-checkbox> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-checkbox> form reset and fieldset', () => {
+    it('form.reset() restores the starting checked state and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-checkbox name="a" value="yes" checked label="A"></mfp-checkbox>
+                <mfp-checkbox name="b" value="yes" label="B"></mfp-checkbox>
+            </form>
+        `);
+        const [a, b] = [...form.querySelectorAll<MfpCheckbox>('mfp-checkbox')] as [
+            MfpCheckbox,
+            MfpCheckbox,
+        ];
+        a.shadowRoot!.querySelector('input')!.click();
+        b.shadowRoot!.querySelector('input')!.click();
+        await Promise.all([a.updateComplete, b.updateComplete]);
+        expect([a.checked, b.checked]).to.deep.equal([false, true]);
+
+        form.reset();
+        await Promise.all([a.updateComplete, b.updateComplete]);
+        expect([a.checked, b.checked]).to.deep.equal([true, false]);
+        expect(a.shadowRoot!.querySelector('input')!.checked).to.equal(true);
+        expect(b.shadowRoot!.querySelector('input')!.checked).to.equal(false);
+        const fd = new FormData(form);
+        expect([fd.get('a'), fd.get('b')]).to.deep.equal(['yes', null]);
+    });
+
+    it('a disabled fieldset disables the inner input without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled><mfp-checkbox label="A"></mfp-checkbox></fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpCheckbox>('mfp-checkbox')!;
+        await el.updateComplete;
+        const input = el.shadowRoot!.querySelector('input')!;
+        expect(input.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(input.disabled).to.equal(false);
+    });
+});

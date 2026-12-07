@@ -157,3 +157,49 @@ describe('<mfp-select> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-select> form reset and fieldset', () => {
+    it('form.reset() restores the starting value and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-select name="color" value="green" label="Color">
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                </mfp-select>
+            </form>
+        `);
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await el.updateComplete;
+        const select = el.shadowRoot!.querySelector('select')!;
+        select.value = 'red';
+        select.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+        expect(new FormData(form).get('color')).to.equal('red');
+
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('green');
+        expect(select.value).to.equal('green');
+        expect(new FormData(form).get('color')).to.equal('green');
+    });
+
+    it('a disabled fieldset disables the inner select without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled>
+                    <mfp-select label="Color"><option value="red">Red</option></mfp-select>
+                </fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpSelect>('mfp-select')!;
+        await el.updateComplete;
+        const select = el.shadowRoot!.querySelector('select')!;
+        expect(select.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(select.disabled).to.equal(false);
+    });
+});

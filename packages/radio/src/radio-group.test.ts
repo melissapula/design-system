@@ -252,6 +252,67 @@ describe('<mfp-radio-group> keyboard', () => {
     });
 });
 
+describe('<mfp-radio-group> form reset and fieldset', () => {
+    async function setupForm(disabled = false) {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset ?disabled=${disabled}>
+                    <mfp-radio-group name="size" label="Size">
+                        <mfp-radio value="sm" label="Small"></mfp-radio>
+                        <mfp-radio value="md" label="Medium" checked></mfp-radio>
+                        <mfp-radio value="lg" label="Large"></mfp-radio>
+                    </mfp-radio-group>
+                </fieldset>
+            </form>
+        `);
+        const group = form.querySelector<MfpRadioGroup>('mfp-radio-group')!;
+        await group.updateComplete;
+        const radios = [...group.querySelectorAll<MfpRadio>('mfp-radio')];
+        await Promise.all(radios.map((r) => r.updateComplete));
+        return { form, group, radios };
+    }
+
+    it('form.reset() restores the radio that started checked and the submitted value', async () => {
+        const { form, group, radios } = await setupForm();
+        radios[2]!.shadowRoot!.querySelector('input')!.click();
+        await group.updateComplete;
+        expect(new FormData(form).get('size')).to.equal('lg');
+
+        form.reset();
+        await group.updateComplete;
+        await Promise.all(radios.map((r) => r.updateComplete));
+        expect(group.value).to.equal('md');
+        expect(checkedValues(group)).to.deep.equal(['md']);
+        expect(radios.map((r) => r.shadowRoot!.querySelector('input')!.checked)).to.deep.equal([
+            false,
+            true,
+            false,
+        ]);
+        expect(new FormData(form).get('size')).to.equal('md');
+    });
+
+    it('a disabled fieldset disables every radio and blocks arrow keys without setting disabled', async () => {
+        const { form, group, radios } = await setupForm(true);
+        const inputs = radios.map((r) => r.shadowRoot!.querySelector('input')!);
+        expect(inputs.map((i) => i.disabled)).to.deep.equal([true, true, true]);
+        expect(group.disabled).to.equal(false);
+        expect(radios.map((r) => r.disabled)).to.deep.equal([false, false, false]);
+        expect(
+            group.shadowRoot!.querySelector('[role="radiogroup"]')!.getAttribute('aria-disabled'),
+        ).to.equal('true');
+
+        // A keydown reaching the group while fieldset-disabled must not change the value.
+        radios[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await group.updateComplete;
+        expect(group.value).to.equal('md');
+
+        form.querySelector('fieldset')!.disabled = false;
+        await group.updateComplete;
+        await Promise.all(radios.map((r) => r.updateComplete));
+        expect(inputs.map((i) => i.disabled)).to.deep.equal([false, false, false]);
+    });
+});
+
 describe('<mfp-radio-group> accessibility', () => {
     it('passes axe with one checked and one disabled radio', async () => {
         const { group } = await setup();

@@ -173,6 +173,72 @@ describe('<mfp-date-picker> keyboard', () => {
     });
 });
 
+describe('<mfp-date-picker> form reset and fieldset', () => {
+    it('form.reset() restores the starting value and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-date-picker name="start" value="2026-12-04" label="Start"></mfp-date-picker>
+            </form>
+        `);
+        const el = form.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        el.show();
+        await el.updateComplete;
+        el.shadowRoot!.querySelector<HTMLButtonElement>('.day[data-iso="2026-12-10"]')!.click();
+        await el.updateComplete;
+        expect(new FormData(form).get('start')).to.equal('2026-12-10');
+
+        el.show();
+        await el.updateComplete;
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('2026-12-04');
+        expect(new FormData(form).get('start')).to.equal('2026-12-04');
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(
+            false,
+        );
+    });
+
+    it('a disabled fieldset disables the trigger and show() without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled><mfp-date-picker label="Start"></mfp-date-picker></fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        await el.updateComplete;
+        const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!;
+        expect(trigger.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+        el.show();
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(
+            false,
+        );
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(trigger.disabled).to.equal(false);
+    });
+
+    it('disabling the fieldset closes an open calendar', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset><mfp-date-picker label="Start"></mfp-date-picker></fieldset>
+            </form>
+        `);
+        const el = form.querySelector<MfpDatePicker>('mfp-date-picker')!;
+        el.show();
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(true);
+        form.querySelector('fieldset')!.disabled = true;
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('[role="grid"]') !== null, 'popup open').to.equal(
+            false,
+        );
+    });
+});
+
 describe('<mfp-date-picker> accessibility', () => {
     it('passes axe when closed', async () => {
         const el = await fixture<MfpDatePicker>(

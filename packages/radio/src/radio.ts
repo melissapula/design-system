@@ -55,7 +55,8 @@ export class MfpRadio extends LitElement {
             user-select: none;
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             cursor: not-allowed;
             opacity: var(--opacity-disabled, 0.5);
         }
@@ -155,6 +156,25 @@ export class MfpRadio extends LitElement {
         return this.closest('mfp-radio-group') !== null;
     }
 
+    /** `checked` at first connect, restored by a form reset. */
+    private _defaultChecked = false;
+    private _hasDefault = false;
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        // Inside a group, the group restores its own value and re-checks its radios.
+        if (this._inGroup) return;
+        this.checked = this._defaultChecked;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
     private _syncFormValue() {
         // Inside a group the group submits the value; a grouped radio submits nothing.
         // Standalone radios sharing a name: the form picks up the checked one's value.
@@ -170,6 +190,10 @@ export class MfpRadio extends LitElement {
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultChecked = this.checked;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
     }
 
@@ -213,7 +237,7 @@ export class MfpRadio extends LitElement {
                 type="radio"
                 name=${this.name}
                 .checked=${this.checked}
-                ?disabled=${this.disabled || group?.disabled === true}
+                ?disabled=${this.disabled || this._formDisabled || group?.disabled === true}
                 ?required=${this.required}
                 tabindex=${ifDefined(group ? (group.tabStop ? 0 : -1) : undefined)}
                 aria-posinset=${ifDefined(group?.position)}

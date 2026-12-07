@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 
 export type InputSize = 'sm' | 'md' | 'lg';
 export type InputType = 'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'url';
@@ -27,7 +27,8 @@ export class MfpInput extends LitElement {
             color: var(--color-text-default, #111827);
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             opacity: var(--opacity-disabled, 0.5);
         }
 
@@ -207,6 +208,27 @@ export class MfpInput extends LitElement {
 
     private _id = `mfp-input-${++inputIdCounter}`;
 
+    /** Value at first connect, restored by a form reset. */
+    private _defaultValue = '';
+    private _hasDefault = false;
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.value = this._defaultValue;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
     private _syncFormValue() {
         this._internals.setFormValue(this.value);
 
@@ -228,6 +250,10 @@ export class MfpInput extends LitElement {
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultValue = this.value;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
     }
 
@@ -283,7 +309,7 @@ export class MfpInput extends LitElement {
                     .value=${this.value}
                     name=${this.name}
                     placeholder=${this.placeholder}
-                    ?disabled=${this.disabled}
+                    ?disabled=${this._isDisabled}
                     ?readonly=${this.readonly}
                     ?required=${this.required}
                     aria-invalid=${invalid ? 'true' : 'false'}

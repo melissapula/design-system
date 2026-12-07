@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 
 let checkboxIdCounter = 0;
 
@@ -26,7 +26,8 @@ export class MfpCheckbox extends LitElement {
             user-select: none;
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             cursor: not-allowed;
             opacity: var(--opacity-disabled, 0.5);
         }
@@ -147,6 +148,27 @@ export class MfpCheckbox extends LitElement {
     @query('input')
     private _inputEl!: HTMLInputElement;
 
+    /** `checked` at first connect, restored by a form reset. */
+    private _defaultChecked = false;
+    private _hasDefault = false;
+
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.checked = this._defaultChecked;
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+    }
+
     private _syncFormValue() {
         this._internals.setFormValue(this.checked ? this.value : null);
         if (this.required && !this.checked) {
@@ -173,6 +195,10 @@ export class MfpCheckbox extends LitElement {
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultChecked = this.checked;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
     }
 
@@ -195,7 +221,7 @@ export class MfpCheckbox extends LitElement {
                 id=${this._id}
                 type="checkbox"
                 .checked=${this.checked}
-                ?disabled=${this.disabled}
+                ?disabled=${this._isDisabled}
                 ?required=${this.required}
                 aria-checked=${this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false'}
                 @change=${this._onChange}

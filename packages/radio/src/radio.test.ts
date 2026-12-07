@@ -59,3 +59,41 @@ describe('<mfp-radio> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-radio> form reset and fieldset', () => {
+    it('form.reset() restores the radio that started checked and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <mfp-radio name="g" value="a" checked label="A"></mfp-radio>
+                <mfp-radio name="g" value="b" label="B"></mfp-radio>
+            </form>
+        `);
+        const [a, b] = [...form.querySelectorAll<MfpRadio>('mfp-radio')] as [MfpRadio, MfpRadio];
+        b.shadowRoot!.querySelector('input')!.click();
+        await Promise.all([a.updateComplete, b.updateComplete]);
+        expect(new FormData(form).get('g')).to.equal('b');
+
+        form.reset();
+        await Promise.all([a.updateComplete, b.updateComplete]);
+        expect([a.checked, b.checked]).to.deep.equal([true, false]);
+        expect(new FormData(form).get('g')).to.equal('a');
+    });
+
+    it('a disabled fieldset disables the inner radio without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled><mfp-radio name="g" label="A"></mfp-radio></fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpRadio>('mfp-radio')!;
+        await el.updateComplete;
+        const input = el.shadowRoot!.querySelector('input')!;
+        expect(input.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(input.disabled).to.equal(false);
+    });
+});

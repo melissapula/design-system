@@ -46,7 +46,8 @@ export class MfpDatePicker extends LitElement {
             color: var(--color-text-default, #111827);
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host(:disabled) {
             opacity: var(--opacity-disabled, 0.5);
             pointer-events: none;
         }
@@ -285,6 +286,12 @@ export class MfpDatePicker extends LitElement {
     @state() private _viewYear = new Date().getFullYear();
     @state() private _viewMonth = new Date().getMonth();
     @state() private _focusedISO = '';
+    /** True while an ancestor `<fieldset disabled>` or the form disables the host. */
+    @state() private _formDisabled = false;
+
+    /** Value at first connect, restored by a form reset. */
+    private _defaultValue = '';
+    private _hasDefault = false;
 
     private _id = `mfp-date-picker-${++datePickerIdCounter}`;
 
@@ -309,11 +316,27 @@ export class MfpDatePicker extends LitElement {
 
     /** Open the calendar popover. */
     show(): void {
-        if (!this.disabled) this._open = true;
+        if (!this._isDisabled) this._open = true;
     }
     /** Close the calendar popover. */
     hide(): void {
         this._open = false;
+    }
+
+    /** @internal Called by the browser when the owning form resets. */
+    formResetCallback() {
+        this.value = this._defaultValue;
+        this.hide();
+    }
+
+    /** @internal Called by the browser when a fieldset or the form disables the host. */
+    formDisabledCallback(disabled: boolean) {
+        this._formDisabled = disabled;
+        if (disabled) this.hide();
+    }
+
+    private get _isDisabled(): boolean {
+        return this.disabled || this._formDisabled;
     }
 
     @query('.trigger')
@@ -445,6 +468,10 @@ export class MfpDatePicker extends LitElement {
 
     override connectedCallback() {
         super.connectedCallback();
+        if (!this._hasDefault) {
+            this._defaultValue = this.value;
+            this._hasDefault = true;
+        }
         this._syncFormValue();
         document.addEventListener('click', this._onDocClick);
         document.addEventListener('keydown', this._onKeyDown);
@@ -574,7 +601,7 @@ export class MfpDatePicker extends LitElement {
                 id=${inputId}
                 part="trigger"
                 class="trigger ${invalid ? 'invalid' : ''}"
-                ?disabled=${this.disabled}
+                ?disabled=${this._isDisabled}
                 aria-haspopup="dialog"
                 aria-expanded=${this._open ? 'true' : 'false'}
                 aria-invalid=${invalid ? 'true' : 'false'}

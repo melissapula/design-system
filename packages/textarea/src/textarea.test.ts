@@ -89,3 +89,41 @@ describe('<mfp-textarea> accessibility', () => {
         await expect(el).to.be.accessible();
     });
 });
+
+describe('<mfp-textarea> form reset and fieldset', () => {
+    it('form.reset() restores the starting value and the submitted value', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form><mfp-textarea name="notes" value="Hi" label="Notes"></mfp-textarea></form>
+        `);
+        const el = form.querySelector<MfpTextarea>('mfp-textarea')!;
+        await el.updateComplete;
+        const ta = el.shadowRoot!.querySelector('textarea')!;
+        ta.focus();
+        await sendKeys({ type: '!' });
+        expect(new FormData(form).get('notes')).to.equal('Hi!');
+
+        form.reset();
+        await el.updateComplete;
+        expect(el.value).to.equal('Hi');
+        expect(ta.value).to.equal('Hi');
+        expect(new FormData(form).get('notes')).to.equal('Hi');
+    });
+
+    it('a disabled fieldset disables the inner textarea without setting disabled', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <fieldset disabled><mfp-textarea label="Notes"></mfp-textarea></fieldset>
+            </form>
+        `);
+        const fieldset = form.querySelector('fieldset')!;
+        const el = form.querySelector<MfpTextarea>('mfp-textarea')!;
+        await el.updateComplete;
+        const ta = el.shadowRoot!.querySelector('textarea')!;
+        expect(ta.disabled).to.equal(true);
+        expect(el.disabled).to.equal(false);
+
+        fieldset.disabled = false;
+        await el.updateComplete;
+        expect(ta.disabled).to.equal(false);
+    });
+});
