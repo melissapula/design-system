@@ -137,12 +137,25 @@ export class MfpRadioGroup extends LitElement {
         return this._radios().filter((r) => !r.disabled);
     }
 
+    /** The radio Tab lands on: the checked one, else the first enabled one. */
+    private _tabStop(): MfpRadio | undefined {
+        if (this._isDisabled) return undefined;
+        const enabled = this._enabled();
+        return enabled.find((r) => r.value === this.value) ?? enabled[0];
+    }
+
+    /**
+     * Focuses the radio Tab would land on, so `el.focus()` and a form-field
+     * label click reach the group. Does nothing while the group is disabled.
+     */
+    override focus(options?: FocusOptions) {
+        this._tabStop()?.focus(options);
+    }
+
     /** Push checked state, Tab stop, disabled and set position to every radio. */
     private _sync = () => {
         const radios = this._radios();
-        const enabled = radios.filter((r) => !r.disabled);
-        const checked = enabled.find((r) => r.value === this.value);
-        const tabStop = this._isDisabled ? undefined : (checked ?? enabled[0]);
+        const tabStop = this._tabStop();
         radios.forEach((radio, i) => {
             radio.checked = radio.value === this.value;
             radio.groupState = {

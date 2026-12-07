@@ -141,6 +141,30 @@ describe('<mfp-radio-group>', () => {
     });
 });
 
+describe('<mfp-radio-group> focus()', () => {
+    it('focuses the checked radio', async () => {
+        const { group, radios } = await setup();
+        group.value = 'xl';
+        await group.updateComplete;
+        group.focus();
+        expectFocused(radios[3]);
+    });
+
+    it('focuses the first enabled radio when nothing is checked', async () => {
+        const { group, radios } = await setup();
+        group.focus();
+        expectFocused(radios[0]);
+    });
+
+    it('does nothing when the group is disabled', async () => {
+        const { group } = await setup();
+        group.disabled = true;
+        await group.updateComplete;
+        group.focus();
+        expectFocused(document.body);
+    });
+});
+
 describe('<mfp-radio-group> keyboard', () => {
     it('is one Tab stop: Tab enters on the first radio and the next Tab leaves', async () => {
         const { wrapper, radios } = await setup();
