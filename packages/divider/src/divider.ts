@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
@@ -72,7 +72,10 @@ export class MfpDivider extends LitElement {
                 ? html`<hr aria-hidden="true" />
                       <span class="label" part="label">${this.label}</span>
                       <hr aria-hidden="true" />`
-                : html`<hr role="separator" />`}
+                : html`<hr
+                      role="separator"
+                      aria-orientation=${this.orientation === 'vertical' ? 'vertical' : nothing}
+                  />`}
         `;
     }
 }

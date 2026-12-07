@@ -281,6 +281,29 @@ describe('<mfp-side-nav>', () => {
     });
 });
 
+describe('nav landmarks', () => {
+    it('renders one navigation landmark, named "Main" by default', async () => {
+        const el = await fixture<MfpNavBar>(html`
+            <mfp-nav-bar><mfp-nav-item href="/">Home</mfp-nav-item></mfp-nav-bar>
+        `);
+        const landmarks = el.shadowRoot!.querySelectorAll('nav, [role="navigation"]');
+        expect(landmarks.length).to.equal(1);
+        expect(landmarks[0]!.getAttribute('aria-label')).to.equal('Main');
+    });
+
+    it('names the landmark from label', async () => {
+        const el = await fixture<MfpNavBar>(html`
+            <mfp-nav-bar label="Account"><mfp-nav-item href="/">Home</mfp-nav-item></mfp-nav-bar>
+        `);
+        expect(el.shadowRoot!.querySelector('nav')!.getAttribute('aria-label')).to.equal('Account');
+        el.label = 'Settings';
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('nav')!.getAttribute('aria-label')).to.equal(
+            'Settings',
+        );
+    });
+});
+
 describe('nav accessibility', () => {
     it('passes axe for a nav bar with an active item', async () => {
         const el = await fixture<MfpNavBar>(html`

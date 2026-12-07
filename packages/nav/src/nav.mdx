@@ -28,14 +28,13 @@ Whether `Tab` stops on links depends on the browser and platform. Safari, and We
 
 ### Roles and states
 
-- `<mfp-nav-bar>` renders a `<nav aria-label="Main">`; `<mfp-side-nav>` renders a `<nav aria-label="Side navigation">`.
+- `<mfp-nav-bar>` renders one `<nav>` named by its `label` (default "Main"); `<mfp-side-nav>` renders a `<nav aria-label="Side navigation">`.
 - The menu button has `aria-label` ("Open menu" or "Close menu"), `aria-expanded` and `aria-controls` pointing at the menu.
 - `<mfp-nav-item active>` sets `aria-current="page"`; `disabled` sets `aria-disabled="true"` and blocks activation.
 
 ### Screen reader notes
 
-- Screen readers list the bars as navigation landmarks named "Main" and "Side navigation", and announce the current page's item as current.
-- Inside `<mfp-nav-bar>`, the items' wrapper carries a second, unnamed `role="navigation"`, so some screen readers list an extra landmark. Tracked as its own issue.
+- Screen readers list the bars as navigation landmarks named by `label` ("Main" by default) and "Side navigation", and announce the current page's item as current.
 - Not yet checked by hand with NVDA or VoiceOver; axe passes in all three engines.
 
 <Stories />

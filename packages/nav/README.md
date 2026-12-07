@@ -103,6 +103,7 @@ Side nav default width is `240px`; override with inline style if needed: `style=
 | `variant`    | `'default' \| 'brand'` | `'default'` | `brand` uses the active theme's brand color as the bar background                 |
 | `breakpoint` | number                 | `768`       | Width (px) below which the bar collapses into a hamburger. `0` disables.          |
 | `menu-open`  | boolean                | `false`     | Whether the collapsed dropdown is open. Reflected for CSS / programmatic control. |
+| `label`      | string                 | `'Main'`    | Accessible name of the navigation landmark. Use a distinct one per bar on a page. |
 
 Slots: `brand`, _(default)_, `actions`.
 
@@ -160,7 +161,7 @@ Or use `<mfp-nav-item href="/lessons">` with a global click handler that preempt
 
 ## A11y
 
-- The bar's inner `<nav>` has `aria-label="Main"`; side nav's has `aria-label="Side navigation"`
+- The bar's inner `<nav>` is its only landmark, named by `label` (default "Main"); side nav's has `aria-label="Side navigation"`
 - Active items get `aria-current="page"`
 - Disabled items get `aria-disabled="true"` (anchors) or the native `disabled` attribute (buttons)
 - Focus rings use `--color-brand-primary` and respect `:focus-visible`

@@ -401,6 +401,7 @@ Package: `@mfp-design-system/nav`. Import: `import '@mfp-design-system/nav';`
 
 Attributes (each also settable as a property):
 - `breakpoint` (`number`, default `768`): Width (px) below which the bar collapses into a hamburger-toggleable dropdown. Set to 0 to disable responsive collapse entirely.
+- `label` (`string`, default `'Main'`): Accessible name of the navigation landmark. Give each nav bar on a page a distinct label (e.g. "Main", "Account").
 - `menu-open` (`boolean`, default `false`): Whether the collapsed dropdown menu is open. No effect above the breakpoint. Reflected for CSS / test hooks. Property: `menuOpen`.
 - `sticky` (`boolean`, default `false`)
 - `variant` (`'default' | 'brand'`, default `'default'`)

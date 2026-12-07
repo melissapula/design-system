@@ -14,7 +14,7 @@ An alert banner using the status color tokens. Optional heading + dismiss button
 | `heading`     | `string`                                      | `''`     |
 | `dismissible` | `boolean`                                     | `false`  |
 
-Message content goes in the default slot. Inner body has `role="alert"` so screen readers announce changes.
+Message content goes in the default slot. For `warning` and `error` the inner body has `role="alert"`, which interrupts the screen reader; for `info` and `success` it has `role="status"`, which waits for a pause.
 
 ### Events
 

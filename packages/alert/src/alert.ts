@@ -12,6 +12,13 @@ const ICONS: Record<AlertVariant, string> = {
     error: 'M10 2a8 8 0 100 16 8 8 0 000-16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z',
 };
 
+/*
+ * Warnings and errors interrupt (role="alert"); info and success wait for a
+ * pause (role="status"), so routine messages don't cut off what a screen
+ * reader is saying.
+ */
+const URGENT_VARIANTS: ReadonlySet<AlertVariant> = new Set(['warning', 'error']);
+
 /**
  * @fires {CustomEvent} close - Fired when the dismiss button is clicked, just before the alert removes itself.
  *
@@ -120,7 +127,7 @@ export class MfpAlert extends LitElement {
             >
                 <path d=${ICONS[this.variant] ?? ICONS.info} />
             </svg>
-            <div class="body" role="alert">
+            <div class="body" role=${URGENT_VARIANTS.has(this.variant) ? 'alert' : 'status'}>
                 ${this.heading ? html`<p class="title" part="title">${this.heading}</p>` : nothing}
                 <div class="message" part="message"><slot></slot></div>
             </div>

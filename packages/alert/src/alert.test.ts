@@ -30,6 +30,23 @@ describe('<mfp-alert>', () => {
     });
 });
 
+describe('<mfp-alert> live region role', () => {
+    const expected: Record<string, string> = {
+        info: 'status',
+        success: 'status',
+        warning: 'alert',
+        error: 'alert',
+    };
+    for (const [variant, role] of Object.entries(expected)) {
+        it(`uses role="${role}" for ${variant}`, async () => {
+            const el = await fixture<MfpAlert>(
+                html`<mfp-alert variant=${variant}>Message</mfp-alert>`,
+            );
+            expect(el.shadowRoot!.querySelector('.body')!.getAttribute('role')).to.equal(role);
+        });
+    }
+});
+
 describe('<mfp-alert> accessibility', () => {
     for (const variant of ['info', 'success', 'warning', 'error']) {
         it(`passes axe as a dismissible ${variant} alert with a heading`, async () => {

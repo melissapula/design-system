@@ -15,6 +15,23 @@ describe('<mfp-divider>', () => {
     });
 });
 
+describe('<mfp-divider> orientation', () => {
+    it('marks a vertical separator with aria-orientation="vertical"', async () => {
+        const el = await fixture<MfpDivider>(
+            html`<mfp-divider orientation="vertical"></mfp-divider>`,
+        );
+        const hr = el.shadowRoot!.querySelector('hr')!;
+        expect(hr.getAttribute('aria-orientation')).to.equal('vertical');
+    });
+
+    it('leaves a horizontal separator on its default orientation', async () => {
+        const el = await fixture<MfpDivider>(html`<mfp-divider></mfp-divider>`);
+        expect(el.shadowRoot!.querySelector('hr')!.hasAttribute('aria-orientation')).to.equal(
+            false,
+        );
+    });
+});
+
 describe('<mfp-divider> accessibility', () => {
     it('passes axe plain, labelled and vertical', async () => {
         const el = await fixture<HTMLDivElement>(html`

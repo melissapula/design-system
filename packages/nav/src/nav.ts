@@ -265,6 +265,12 @@ export class MfpNavBar extends LitElement {
     @property({ reflect: true }) variant: NavVariant = 'default';
 
     /**
+     * Accessible name of the navigation landmark. Give each nav bar on a
+     * page a distinct label (e.g. "Main", "Account").
+     */
+    @property() label = 'Main';
+
+    /**
      * Width (px) below which the bar collapses into a hamburger-toggleable
      * dropdown. Set to 0 to disable responsive collapse entirely.
      */
@@ -351,7 +357,7 @@ export class MfpNavBar extends LitElement {
 
     override render() {
         return html`
-            <nav class="bar" aria-label="Main">
+            <nav class="bar" aria-label=${this.label || nothing}>
                 <div class="brand"><slot name="brand"></slot></div>
                 <button
                     class="menu-toggle"
@@ -380,7 +386,7 @@ export class MfpNavBar extends LitElement {
                     </svg>
                 </button>
                 <div class="menu" id="mfp-nav-menu" part="menu" @click=${this._onMenuClick}>
-                    <div class="nav" role="navigation">
+                    <div class="nav">
                         <slot @slotchange=${this._onSlotChange}></slot>
                     </div>
                     <div class="actions"><slot name="actions"></slot></div>
