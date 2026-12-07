@@ -15,6 +15,14 @@ import type { MfpSideNav } from '@mfp-design-system/nav';
 })
 export class MfpSideNavComponent {
     private readonly el = inject<ElementRef<MfpSideNav>>(ElementRef).nativeElement;
+    /** Viewport width (px) below which the side nav collapses into a menu button and a drawer. Set to 0 to disable. Default: 768. */
+    @Input() set breakpoint(v: MfpSideNav['breakpoint']) {
+        this.el.breakpoint = v;
+    }
+    /** Whether the drawer is open. No effect above the breakpoint. */
+    @Input() set open(v: MfpSideNav['open']) {
+        this.el.open = v;
+    }
     @Input() set variant(v: MfpSideNav['variant']) {
         this.el.variant = v;
     }

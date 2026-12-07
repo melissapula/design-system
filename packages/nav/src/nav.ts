@@ -1,5 +1,5 @@
 import { LitElement, html, svg, css, nothing } from 'lit';
-import { customElement, property, queryAssignedElements } from 'lit/decorators.js';
+import { customElement, property, queryAssignedElements, state } from 'lit/decorators.js';
 
 export type NavOrientation = 'horizontal' | 'vertical';
 export type NavVariant = 'default' | 'brand';
@@ -412,11 +412,21 @@ export class MfpNavBar extends LitElement {
  *     <div slot="footer">v1.0.0</div>
  *   </mfp-side-nav>
  *
+ * **Responsive**: below `breakpoint` (default 768px, measured against the
+ * viewport) the side nav collapses to a menu button, and its contents open
+ * as a drawer over the page. The drawer closes on Escape, a backdrop click
+ * or choosing an item. Apps with their own menu button can hide the
+ * built-in one with `::part(toggle)` and call `show()` / `close()`.
+ *
+ * @fires {Event} close - Fired when the drawer closes from Escape, a backdrop click, choosing an item or `close()`. Not fired when widening past the breakpoint removes the drawer.
+ *
  * @slot header - Content above the items.
  * @slot - `<mfp-nav-item>` links.
  * @slot footer - Content below the items.
  * @csspart header - The header wrapper.
  * @csspart footer - The footer wrapper.
+ * @csspart toggle - The menu button shown below the breakpoint.
+ * @csspart drawer - The drawer that holds the side nav below the breakpoint.
  * @cssprop --mfp-nav-item-fg - Item text color. Set here to restyle every item in the side nav.
  * @cssprop --mfp-nav-item-fg-strong - Item text color on hover.
  * @cssprop --mfp-nav-item-hover-bg - Item background on hover.
@@ -489,9 +499,83 @@ export class MfpSideNav extends LitElement {
         .footer[data-empty] {
             display: none;
         }
+
+        /*
+         * Collapsed: the host stops being the panel and its children render
+         * in its place. display: contents keeps the host's custom properties
+         * and colors inheriting into the toggle and the drawer.
+         */
+        :host([data-collapsed]) {
+            display: contents;
+        }
+
+        .toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            margin: var(--size-spacing-2, 8px);
+            padding: 0;
+            background: none;
+            border: var(--size-border-width-thin, 1px) solid transparent;
+            border-radius: var(--radius-control, 8px);
+            color: var(--color-text-default, #111827);
+            cursor: pointer;
+        }
+        .toggle:hover {
+            background: var(--color-background-subtle, #f9fafb);
+        }
+        .toggle:focus-visible {
+            outline: var(--focus-ring-width, 2px) var(--focus-ring-style, solid)
+                var(--focus-ring-color, #2563eb);
+            outline-offset: var(--focus-ring-offset, 2px);
+        }
+        .toggle svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Layout only on [open], so the UA rule keeps a closed dialog hidden. */
+        .drawer[open] {
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer {
+            box-sizing: border-box;
+            margin: 0;
+            inset: 0 auto 0 0;
+            width: min(280px, 85vw);
+            height: 100%;
+            max-height: none;
+            padding: 0;
+            border: 0;
+            border-right: var(--size-border-width-thin, 1px) solid
+                var(--color-border-default, #e5e7eb);
+            /* The host's computed colors, which follow its variant. */
+            background: inherit;
+            color: inherit;
+            box-shadow: var(--elevation-float, 0 8px 24px rgba(0, 0, 0, 0.15));
+        }
+        .drawer::backdrop {
+            background: var(--color-background-backdrop, rgba(0, 0, 0, 0.5));
+        }
     `;
 
     @property({ reflect: true }) variant: NavVariant = 'default';
+
+    /**
+     * Viewport width (px) below which the side nav collapses into a menu
+     * button and a drawer. Set to 0 to disable. Default: 768.
+     */
+    @property({ type: Number }) breakpoint = 768;
+
+    /** Whether the drawer is open. No effect above the breakpoint. */
+    @property({ type: Boolean, reflect: true }) open = false;
+
+    @state() private _collapsed = false;
+
+    private _media?: MediaQueryList;
 
     @queryAssignedElements({ selector: 'mfp-nav-item' })
     private _items!: MfpNavItem[];
@@ -504,6 +588,73 @@ export class MfpSideNav extends LitElement {
         this._syncOrientation();
     }
 
+    override connectedCallback() {
+        super.connectedCallback();
+        this._watchBreakpoint();
+    }
+
+    override disconnectedCallback() {
+        super.disconnectedCallback();
+        this._media?.removeEventListener('change', this._onMediaChange);
+        this._media = undefined;
+    }
+
+    /** Opens the drawer. Does nothing above the breakpoint. */
+    show() {
+        if (this._collapsed) this.open = true;
+    }
+
+    /** Closes the drawer. */
+    close() {
+        this.open = false;
+    }
+
+    private _watchBreakpoint() {
+        this._media?.removeEventListener('change', this._onMediaChange);
+        this._media = this.breakpoint
+            ? window.matchMedia(`(max-width: ${this.breakpoint - 0.02}px)`)
+            : undefined;
+        this._media?.addEventListener('change', this._onMediaChange);
+        this._setCollapsed(this._media?.matches ?? false);
+    }
+
+    private _onMediaChange = (e: MediaQueryListEvent) => this._setCollapsed(e.matches);
+
+    private _setCollapsed(collapsed: boolean) {
+        this._collapsed = collapsed;
+        this.toggleAttribute('data-collapsed', collapsed);
+        if (!collapsed) this.open = false;
+    }
+
+    override willUpdate(changed: Map<string, unknown>) {
+        if (changed.has('breakpoint') && this.hasUpdated) this._watchBreakpoint();
+        if (changed.has('open') && this.open && !this._collapsed) this.open = false;
+    }
+
+    override updated(changed: Map<string, unknown>) {
+        const dialog = this.renderRoot.querySelector<HTMLDialogElement>('.drawer');
+        if (!dialog) return;
+        if (this.open && !dialog.open) dialog.showModal();
+        if (!this.open && dialog.open) dialog.close();
+        if (changed.has('_collapsed')) this._syncOrientation();
+    }
+
+    /* The native dialog closed (Escape, close(), or a breakpoint change):
+       sync `open`, return focus to the toggle and tell the app. */
+    private _onDrawerClose = () => {
+        this.open = false;
+        this.renderRoot.querySelector<HTMLButtonElement>('.toggle')?.focus();
+        this.dispatchEvent(new Event('close', { bubbles: true, composed: true }));
+    };
+
+    /* The drawer fills the dialog box, so a click whose target is the
+       dialog itself landed on the backdrop. Choosing an item also closes it:
+       the navigation the drawer exists for has happened. */
+    private _onDrawerClick = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        if (target.classList.contains('drawer') || target.closest('mfp-nav-item')) this.close();
+    };
+
     private _onItemsSlotChange = () => this._syncOrientation();
 
     private _onNamedSlotChange = (e: Event) => {
@@ -515,7 +666,7 @@ export class MfpSideNav extends LitElement {
     };
 
     override render() {
-        return html`
+        const content = html`
             <div class="header" part="header" data-empty>
                 <slot name="header" @slotchange=${this._onNamedSlotChange}></slot>
             </div>
@@ -525,6 +676,33 @@ export class MfpSideNav extends LitElement {
             <div class="footer" part="footer" data-empty>
                 <slot name="footer" @slotchange=${this._onNamedSlotChange}></slot>
             </div>
+        `;
+        if (!this._collapsed) return content;
+        return html`
+            <button
+                class="toggle"
+                part="toggle"
+                type="button"
+                aria-label="Open navigation"
+                aria-haspopup="dialog"
+                aria-expanded=${this.open ? 'true' : 'false'}
+                @click=${this.show}
+            >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="3" y="6" width="18" height="2" rx="1"></rect>
+                    <rect x="3" y="11" width="18" height="2" rx="1"></rect>
+                    <rect x="3" y="16" width="18" height="2" rx="1"></rect>
+                </svg>
+            </button>
+            <dialog
+                class="drawer"
+                part="drawer"
+                aria-label="Navigation"
+                @close=${this._onDrawerClose}
+                @click=${this._onDrawerClick}
+            >
+                ${content}
+            </dialog>
         `;
     }
 }
