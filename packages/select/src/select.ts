@@ -234,19 +234,34 @@ export class MfpSelect extends LitElement {
 
     private _syncFormValue() {
         this._internals.setFormValue(this.value);
+        this._syncValidity();
+    }
+
+    /**
+     * An explicit `error` wins; otherwise enforce `required`. Passing the inner
+     * select as the anchor (once rendered) lets the browser focus it and point
+     * its validation message at it when a submit is blocked.
+     */
+    private _syncValidity() {
+        const anchor = this._selectEl ?? undefined;
         if (this.error) {
-            this._internals.setValidity({ customError: true }, this.error);
+            this._internals.setValidity({ customError: true }, this.error, anchor);
         } else if (this.required && !this.value) {
-            this._internals.setValidity({ valueMissing: true }, 'Please select an option.');
+            this._internals.setValidity({ valueMissing: true }, 'Please select an option.', anchor);
         } else {
             this._internals.setValidity({});
         }
     }
 
     override willUpdate(changed: Map<string, unknown>) {
-        if (changed.has('value') || changed.has('required') || changed.has('error')) {
-            this._syncFormValue();
+        if (changed.has('value')) {
+            this._internals.setFormValue(this.value);
         }
+    }
+
+    override updated() {
+        // After a render the inner select exists and can be the anchor.
+        this._syncValidity();
     }
 
     override connectedCallback() {

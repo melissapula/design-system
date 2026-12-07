@@ -239,6 +239,17 @@ describe('<mfp-date-picker> form reset and fieldset', () => {
     });
 });
 
+describe('<mfp-date-picker> constraint validation', () => {
+    it('reportValidity() moves focus to the trigger when invalid', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start" required></mfp-date-picker>`,
+        );
+        expect(el.reportValidity()).to.equal(false);
+        const trigger = el.shadowRoot!.querySelector('.trigger')!;
+        expect(el.shadowRoot!.activeElement === trigger, 'trigger focused').to.equal(true);
+    });
+});
+
 describe('<mfp-date-picker> accessibility', () => {
     it('passes axe when closed', async () => {
         const el = await fixture<MfpDatePicker>(

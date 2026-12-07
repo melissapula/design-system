@@ -420,18 +420,28 @@ export class MfpDatePicker extends LitElement {
 
     private _syncFormValue() {
         this._internals.setFormValue(this.value);
+        this._syncValidity();
+    }
+
+    /**
+     * An explicit `error` wins; otherwise enforce `required`. Passing the
+     * trigger as the anchor (once rendered) lets the browser focus it and
+     * point its validation message at it when a submit is blocked.
+     */
+    private _syncValidity() {
+        const anchor = this._triggerEl ?? undefined;
         if (this.error) {
-            this._internals.setValidity({ customError: true }, this.error);
+            this._internals.setValidity({ customError: true }, this.error, anchor);
         } else if (this.required && !this.value) {
-            this._internals.setValidity({ valueMissing: true }, 'Please select a date.');
+            this._internals.setValidity({ valueMissing: true }, 'Please select a date.', anchor);
         } else {
             this._internals.setValidity({});
         }
     }
 
     override willUpdate(changed: Map<string, unknown>) {
-        if (changed.has('value') || changed.has('required') || changed.has('error')) {
-            this._syncFormValue();
+        if (changed.has('value')) {
+            this._internals.setFormValue(this.value);
         }
         if (changed.has('value')) {
             // When value changes, snap the calendar view to it for next open.
@@ -457,6 +467,8 @@ export class MfpDatePicker extends LitElement {
     }
 
     override updated(changed: Map<string, unknown>) {
+        // After a render the trigger exists and can be the anchor.
+        this._syncValidity();
         if (changed.has('_open') && this._open) {
             // Focus the focused day cell on next paint
             queueMicrotask(() => this._focusDay());

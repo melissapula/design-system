@@ -143,3 +143,37 @@ describe('<mfp-input> form reset and fieldset', () => {
         expect(el.shadowRoot!.querySelector('input')!.disabled).to.equal(true);
     });
 });
+
+describe('<mfp-input> constraint validation', () => {
+    it('is invalid with typeMismatch when type="email" holds a non-email', async () => {
+        const el = await fixture<MfpInput>(
+            html`<mfp-input label="Email" type="email" value="abc"></mfp-input>`,
+        );
+        expect(el.checkValidity()).to.equal(false);
+        el.value = 'a@b.co';
+        await el.updateComplete;
+        expect(el.checkValidity()).to.equal(true);
+    });
+
+    it('blocks a form submit while the email is malformed', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form><mfp-input name="email" type="email" value="abc" label="Email"></mfp-input></form>
+        `);
+        await form.querySelector<MfpInput>('mfp-input')!.updateComplete;
+        expect(form.checkValidity()).to.equal(false);
+    });
+
+    it('an explicit error still wins over a valid value', async () => {
+        const el = await fixture<MfpInput>(
+            html`<mfp-input label="Email" type="email" value="a@b.co" error="Taken"></mfp-input>`,
+        );
+        expect(el.checkValidity()).to.equal(false);
+    });
+
+    it('reportValidity() moves focus to the inner input when invalid', async () => {
+        const el = await fixture<MfpInput>(html`<mfp-input label="Name" required></mfp-input>`);
+        expect(el.reportValidity()).to.equal(false);
+        const input = el.shadowRoot!.querySelector('input')!;
+        expect(el.shadowRoot!.activeElement === input, 'inner input focused').to.equal(true);
+    });
+});

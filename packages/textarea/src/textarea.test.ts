@@ -127,3 +127,14 @@ describe('<mfp-textarea> form reset and fieldset', () => {
         expect(ta.disabled).to.equal(false);
     });
 });
+
+describe('<mfp-textarea> constraint validation', () => {
+    it('reportValidity() moves focus to the inner textarea when invalid', async () => {
+        const el = await fixture<MfpTextarea>(
+            html`<mfp-textarea label="Notes" required></mfp-textarea>`,
+        );
+        expect(el.reportValidity()).to.equal(false);
+        const ta = el.shadowRoot!.querySelector('textarea')!;
+        expect(el.shadowRoot!.activeElement === ta, 'inner textarea focused').to.equal(true);
+    });
+});

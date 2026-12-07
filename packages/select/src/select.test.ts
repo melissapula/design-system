@@ -203,3 +203,17 @@ describe('<mfp-select> form reset and fieldset', () => {
         expect(select.disabled).to.equal(false);
     });
 });
+
+describe('<mfp-select> constraint validation', () => {
+    it('reportValidity() moves focus to the inner select when invalid', async () => {
+        const el = await fixture<MfpSelect>(html`
+            <mfp-select label="Color" required placeholder="Pick one">
+                <option value="red">Red</option>
+            </mfp-select>
+        `);
+        await el.updateComplete;
+        expect(el.reportValidity()).to.equal(false);
+        const select = el.shadowRoot!.querySelector('select')!;
+        expect(el.shadowRoot!.activeElement === select, 'inner select focused').to.equal(true);
+    });
+});

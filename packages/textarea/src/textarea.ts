@@ -1,10 +1,34 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 
 export type TextareaSize = 'sm' | 'md' | 'lg';
 export type TextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
 
 let textareaIdCounter = 0;
+
+/** The `ValidityState` flags a native control can raise on its own. */
+const NATIVE_VALIDITY_FLAGS = [
+    'valueMissing',
+    'typeMismatch',
+    'patternMismatch',
+    'tooLong',
+    'tooShort',
+    'rangeUnderflow',
+    'rangeOverflow',
+    'stepMismatch',
+    'badInput',
+] as const;
+
+const FALLBACK_INVALID_MESSAGE = 'Please enter a valid value.';
+
+/** Copy a native control's validity into flags `ElementInternals.setValidity` accepts. */
+function validityFlags(validity: ValidityState): ValidityStateFlags {
+    const flags: ValidityStateFlags = {};
+    for (const flag of NATIVE_VALIDITY_FLAGS) {
+        if (validity[flag]) flags[flag] = true;
+    }
+    return flags;
+}
 
 /**
  * @fires {CustomEvent<{ value: string }>} input - Fired on every keystroke. `detail.value` is the current value.
@@ -168,6 +192,9 @@ export class MfpTextarea extends LitElement {
 
     private _id = `mfp-textarea-${++textareaIdCounter}`;
 
+    @query('textarea')
+    private _textareaEl!: HTMLTextAreaElement | null;
+
     /** Value at first connect, restored by a form reset. */
     private _defaultValue = '';
     private _hasDefault = false;
@@ -191,8 +218,26 @@ export class MfpTextarea extends LitElement {
 
     private _syncFormValue() {
         this._internals.setFormValue(this.value);
+        this._syncValidity();
+    }
+
+    /**
+     * An explicit `error` wins. Otherwise mirror the inner textarea's own validity
+     * (`required`). Passing the inner textarea as the anchor lets the browser
+     * focus it and point its validation message at it when a submit is
+     * blocked. Before the first render there is no inner textarea, so only
+     * `required` is checked.
+     */
+    private _syncValidity() {
+        const control = this._textareaEl;
         if (this.error) {
-            this._internals.setValidity({ customError: true }, this.error);
+            this._internals.setValidity({ customError: true }, this.error, control ?? undefined);
+        } else if (control) {
+            this._internals.setValidity(
+                validityFlags(control.validity),
+                control.validationMessage || FALLBACK_INVALID_MESSAGE,
+                control,
+            );
         } else if (this.required && !this.value) {
             this._internals.setValidity({ valueMissing: true }, 'Please fill out this field.');
         } else {
@@ -201,9 +246,14 @@ export class MfpTextarea extends LitElement {
     }
 
     override willUpdate(changed: Map<string, unknown>) {
-        if (changed.has('value') || changed.has('required') || changed.has('error')) {
-            this._syncFormValue();
+        if (changed.has('value')) {
+            this._internals.setFormValue(this.value);
         }
+    }
+
+    override updated() {
+        // The inner textarea now holds the rendered value and attributes.
+        this._syncValidity();
     }
 
     override connectedCallback() {
