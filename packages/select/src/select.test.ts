@@ -302,3 +302,15 @@ describe('<mfp-select> constraint validation', () => {
         expect(el.shadowRoot!.activeElement === select, 'inner select focused').to.equal(true);
     });
 });
+
+describe('<mfp-select> focus', () => {
+    it('focus() moves focus to the inner <select>', async () => {
+        const el = await fixture<MfpSelect>(
+            html`<mfp-select label="Color"><option value="red">Red</option></mfp-select>`,
+        );
+        const inner = el.shadowRoot!.querySelector('select');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});

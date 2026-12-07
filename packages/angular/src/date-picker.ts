@@ -32,6 +32,15 @@ export class MfpDatePickerComponent extends MfpValueAccessor<MfpDatePicker, stri
     @Input() set placeholder(v: string) {
         this.el.placeholder = v;
     }
+    @Input() set calendarLabel(v: string) {
+        this.el.calendarLabel = v;
+    }
+    @Input() set previousMonthLabel(v: string) {
+        this.el.previousMonthLabel = v;
+    }
+    @Input() set nextMonthLabel(v: string) {
+        this.el.nextMonthLabel = v;
+    }
     @Input() set hint(v: string) {
         this.el.hint = v;
     }

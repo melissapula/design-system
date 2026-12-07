@@ -104,6 +104,8 @@ export class MfpToast extends LitElement {
     @property({ reflect: true }) variant: ToastVariant = 'info';
     @property() message = '';
     @property({ type: Number }) duration = 4000;
+    /** Accessible name of the dismiss button. Translate it for non-English pages. */
+    @property({ attribute: 'dismiss-label' }) dismissLabel = 'Dismiss';
 
     /** True when an ancestor already announces changes, so the toast shouldn't. */
     @state() private _inLiveRegion = false;
@@ -192,7 +194,12 @@ export class MfpToast extends LitElement {
         const role = this._inLiveRegion ? nothing : this.variant === 'error' ? 'alert' : 'status';
         return html`
             <span class="message" role=${role}>${this.message || html`<slot></slot>`}</span>
-            <button type="button" class="close" aria-label="Dismiss" @click=${this._dismiss}>
+            <button
+                type="button"
+                class="close"
+                aria-label=${this.dismissLabel}
+                @click=${this._dismiss}
+            >
                 <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
                     <path
                         d="M4 4l8 8M12 4l-8 8"
@@ -328,6 +335,8 @@ export interface ToastOptions {
     message: string;
     variant?: ToastVariant;
     duration?: number;
+    /** Accessible name of the dismiss button. Default: 'Dismiss'. */
+    dismissLabel?: string;
 }
 
 /**
@@ -351,6 +360,7 @@ export function showToast(options: ToastOptions): MfpToast {
     toast.message = options.message;
     if (options.variant) toast.variant = options.variant;
     if (options.duration !== undefined) toast.duration = options.duration;
+    if (options.dismissLabel) toast.dismissLabel = options.dismissLabel;
     toast.style.pointerEvents = 'auto';
     const politeness: Politeness = toast.variant === 'error' ? 'assertive' : 'polite';
     const region = container.querySelector(`[${REGION_ATTR}="${politeness}"]`) ?? container;

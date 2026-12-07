@@ -28,6 +28,16 @@ export class MfpProgressSegment extends LitElement {
             height: 100%;
             background: var(--mfp-progress-segment-color, var(--color-brand-primary, #2563eb));
         }
+
+        /* Forced colors replace segment colors with the page color. Every
+           segment takes the system highlight, with a gap between neighbors. */
+        @media (forced-colors: active) {
+            :host {
+                box-sizing: border-box;
+                background: Highlight;
+                border-inline-end: 1px solid Canvas;
+            }
+        }
     `;
 
     @property({ type: Number }) value = 0;

@@ -13,6 +13,15 @@ let switchIdCounter = 0;
  */
 @customElement('mfp-switch')
 export class MfpSwitch extends LitElement {
+    /**
+     * Sends focus to the inner <input>, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static formAssociated = true;
 
     static override styles = css`
@@ -88,6 +97,28 @@ export class MfpSwitch extends LitElement {
             outline: var(--focus-ring-width, 2px) var(--focus-ring-style, solid)
                 var(--focus-ring-color, #2563eb);
             outline-offset: var(--focus-ring-offset, 2px);
+        }
+
+        /* Forced colors replace backgrounds with the page color, so the track
+           and thumb, drawn only with backgrounds, vanish. A border outlines the
+           track and system colors fill the thumb and the checked track. */
+        @media (forced-colors: active) {
+            .track {
+                box-sizing: border-box;
+                border: 1px solid CanvasText;
+            }
+            .thumb {
+                top: 1px;
+                left: 1px;
+                background: CanvasText;
+            }
+            :host([checked]) .track {
+                background: Highlight;
+                border-color: Highlight;
+            }
+            :host([checked]) .thumb {
+                background: HighlightText;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {

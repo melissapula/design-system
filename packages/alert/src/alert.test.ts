@@ -79,3 +79,20 @@ describe('<mfp-alert> accessibility', () => {
         });
     }
 });
+
+describe('<mfp-alert> built-in strings', () => {
+    const closeLabel = (el: MfpAlert) =>
+        el.shadowRoot!.querySelector('.close')!.getAttribute('aria-label');
+
+    it('names the dismiss button "Dismiss" by default', async () => {
+        const el = await fixture<MfpAlert>(html`<mfp-alert dismissible>Saved</mfp-alert>`);
+        expect(closeLabel(el)).to.equal('Dismiss');
+    });
+
+    it('names the dismiss button from dismiss-label', async () => {
+        const el = await fixture<MfpAlert>(
+            html`<mfp-alert dismissible dismiss-label="Fermer">Enregistré</mfp-alert>`,
+        );
+        expect(closeLabel(el)).to.equal('Fermer');
+    });
+});

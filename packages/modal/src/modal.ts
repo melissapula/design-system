@@ -181,6 +181,10 @@ export class MfpModal extends LitElement {
     @property({ type: Boolean, attribute: 'no-close-button' })
     noCloseButton = false;
 
+    /** Accessible name of the × close button. Translate it for non-English pages. */
+    @property({ attribute: 'close-label' })
+    closeLabel = 'Close';
+
     @query('dialog')
     private _dialogEl!: HTMLDialogElement;
 
@@ -288,7 +292,7 @@ export class MfpModal extends LitElement {
                         : html`<button
                               type="button"
                               class="close"
-                              aria-label="Close"
+                              aria-label=${this.closeLabel}
                               @click=${this.close}
                           >
                               <svg viewBox="0 0 16 16" width="20" height="20" fill="none">

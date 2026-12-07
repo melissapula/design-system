@@ -108,6 +108,23 @@ export class MfpProgress extends LitElement {
             margin-top: var(--space-stack-xs, 4px);
         }
 
+        /* Forced colors replace backgrounds with the page color, so the track
+           and fill vanish. An outline marks the track and a system color the fill. */
+        @media (forced-colors: active) {
+            progress,
+            .track {
+                outline: 1px solid CanvasText;
+            }
+            /* Separate rules: a browser drops a whole selector list that
+               contains another engine's pseudo-element. */
+            progress::-webkit-progress-value {
+                background: Highlight;
+            }
+            progress::-moz-progress-bar {
+                background: Highlight;
+            }
+        }
+
         @media (prefers-reduced-motion: no-preference) {
             progress::-webkit-progress-value,
             ::slotted(mfp-progress-segment) {

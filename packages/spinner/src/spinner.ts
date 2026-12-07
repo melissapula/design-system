@@ -46,6 +46,15 @@ export class MfpSpinner extends LitElement {
             font-size: 48px;
         }
 
+        /* Forced colors make the transparent top border opaque, which turns
+           the spinner into a still, closed ring. */
+        @media (forced-colors: active) {
+            .ring {
+                border-color: CanvasText;
+                border-top-color: Canvas;
+            }
+        }
+
         @keyframes mfp-spinner-spin {
             to {
                 transform: rotate(360deg);

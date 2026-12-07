@@ -416,3 +416,53 @@ describe('<mfp-date-picker> accessibility', () => {
         rows.forEach((row) => expect(row.querySelectorAll('[role="gridcell"]').length).to.equal(7));
     });
 });
+
+describe('<mfp-date-picker> built-in strings', () => {
+    async function openPopup(el: MfpDatePicker) {
+        el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!.click();
+        await el.updateComplete;
+        const popup = el.shadowRoot!.querySelector('.popup')!;
+        const [prev, next] = el.shadowRoot!.querySelectorAll('.nav-btn');
+        return {
+            popup: popup.getAttribute('aria-label'),
+            prev: prev!.getAttribute('aria-label'),
+            next: next!.getAttribute('aria-label'),
+        };
+    }
+
+    it('keeps the English calendar names by default', async () => {
+        const el = await fixture<MfpDatePicker>(html`<mfp-date-picker></mfp-date-picker>`);
+        expect(await openPopup(el)).to.deep.equal({
+            popup: 'Choose date',
+            prev: 'Previous month',
+            next: 'Next month',
+        });
+    });
+
+    it('names the calendar and month buttons from attributes', async () => {
+        const el = await fixture<MfpDatePicker>(html`
+            <mfp-date-picker
+                calendar-label="Choisir une date"
+                previous-month-label="Mois précédent"
+                next-month-label="Mois suivant"
+            ></mfp-date-picker>
+        `);
+        expect(await openPopup(el)).to.deep.equal({
+            popup: 'Choisir une date',
+            prev: 'Mois précédent',
+            next: 'Mois suivant',
+        });
+    });
+});
+
+describe('<mfp-date-picker> focus', () => {
+    it('focus() moves focus to the inner trigger button', async () => {
+        const el = await fixture<MfpDatePicker>(
+            html`<mfp-date-picker label="Start date"></mfp-date-picker>`,
+        );
+        const inner = el.shadowRoot!.querySelector('.trigger');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+});

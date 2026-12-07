@@ -35,11 +35,16 @@ Each step's status is derived automatically. Status colors map to **meaning**, n
 
 ### `<mfp-stepper>`
 
-| Attribute     | Type                         | Default        |
-| ------------- | ---------------------------- | -------------- |
-| `current`     | number                       | `0`            |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| `clickable`   | boolean                      | `false`        |
+| Attribute         | Type                         | Default         |
+| ----------------- | ---------------------------- | --------------- |
+| `current`         | number                       | `0`             |
+| `orientation`     | `'horizontal' \| 'vertical'` | `'horizontal'`  |
+| `clickable`       | boolean                      | `false`         |
+| `completed-label` | string                       | `'completed'`   |
+| `current-label`   | string                       | `'in progress'` |
+| `error-label`     | string                       | `'error'`       |
+
+Screen readers hear the `*-label` words after a step's label, for example "Account, completed". Translate them for non-English pages.
 
 Events:
 

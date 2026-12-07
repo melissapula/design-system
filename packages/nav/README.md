@@ -97,13 +97,15 @@ Side nav default width is `240px`; override with inline style if needed: `style=
 
 ### `<mfp-nav-bar>`
 
-| Attribute    | Type                   | Default     | Description                                                                       |
-| ------------ | ---------------------- | ----------- | --------------------------------------------------------------------------------- |
-| `sticky`     | boolean                | `false`     | Pins the bar to the top while scrolling                                           |
-| `variant`    | `'default' \| 'brand'` | `'default'` | `brand` uses the active theme's brand color as the bar background                 |
-| `breakpoint` | number                 | `768`       | Width (px) below which the bar collapses into a hamburger. `0` disables.          |
-| `menu-open`  | boolean                | `false`     | Whether the collapsed dropdown is open. Reflected for CSS / programmatic control. |
-| `label`      | string                 | `'Main'`    | Accessible name of the navigation landmark. Use a distinct one per bar on a page. |
+| Attribute          | Type                   | Default        | Description                                                                       |
+| ------------------ | ---------------------- | -------------- | --------------------------------------------------------------------------------- |
+| `sticky`           | boolean                | `false`        | Pins the bar to the top while scrolling                                           |
+| `variant`          | `'default' \| 'brand'` | `'default'`    | `brand` uses the active theme's brand color as the bar background                 |
+| `breakpoint`       | number                 | `768`          | Width (px) below which the bar collapses into a hamburger. `0` disables.          |
+| `menu-open`        | boolean                | `false`        | Whether the collapsed dropdown is open. Reflected for CSS / programmatic control. |
+| `label`            | string                 | `'Main'`       | Accessible name of the navigation landmark. Use a distinct one per bar on a page. |
+| `open-menu-label`  | string                 | `'Open menu'`  | Accessible name of the hamburger while the menu is closed                         |
+| `close-menu-label` | string                 | `'Close menu'` | Accessible name of the hamburger while the menu is open                           |
 
 Slots: `brand`, _(default)_, `actions`.
 
@@ -111,9 +113,12 @@ Shadow parts: `menu-toggle` (hamburger button), `menu` (dropdown panel that cont
 
 ### `<mfp-side-nav>`
 
-| Attribute | Type                   | Default     |
-| --------- | ---------------------- | ----------- |
-| `variant` | `'default' \| 'brand'` | `'default'` |
+| Attribute      | Type                   | Default             |
+| -------------- | ---------------------- | ------------------- |
+| `variant`      | `'default' \| 'brand'` | `'default'`         |
+| `label`        | string                 | `'Side navigation'` |
+| `menu-label`   | string                 | `'Open navigation'` |
+| `drawer-label` | string                 | `'Navigation'`      |
 
 Slots: `header`, _(default)_, `footer`. Header and footer auto-hide when empty.
 

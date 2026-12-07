@@ -36,6 +36,9 @@ export class MfpStepComponent {
     @Input() set status(v: MfpStep['status']) {
         this.el.status = v;
     }
+    @Input() set statusLabels(v: MfpStep['statusLabels']) {
+        this.el.statusLabels = v;
+    }
     @Input() set total(v: MfpStep['total']) {
         this.el.total = v;
     }

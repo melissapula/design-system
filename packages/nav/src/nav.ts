@@ -287,6 +287,12 @@ export class MfpNavBar extends LitElement {
     @property({ type: Boolean, reflect: true, attribute: 'menu-open' })
     menuOpen = false;
 
+    /** Accessible name of the menu button while the menu is closed. */
+    @property({ attribute: 'open-menu-label' }) openMenuLabel = 'Open menu';
+
+    /** Accessible name of the menu button while the menu is open. */
+    @property({ attribute: 'close-menu-label' }) closeMenuLabel = 'Close menu';
+
     @queryAssignedElements({ selector: 'mfp-nav-item' })
     private _items!: MfpNavItem[];
 
@@ -367,7 +373,7 @@ export class MfpNavBar extends LitElement {
                     class="menu-toggle"
                     type="button"
                     part="menu-toggle"
-                    aria-label=${this.menuOpen ? 'Close menu' : 'Open menu'}
+                    aria-label=${this.menuOpen ? this.closeMenuLabel : this.openMenuLabel}
                     aria-expanded=${this.menuOpen ? 'true' : 'false'}
                     aria-controls="mfp-nav-menu"
                     @click=${this._onToggleClick}
@@ -573,6 +579,15 @@ export class MfpSideNav extends LitElement {
     /** Whether the drawer is open. No effect above the breakpoint. */
     @property({ type: Boolean, reflect: true }) open = false;
 
+    /** Accessible name of the navigation landmark. */
+    @property() label = 'Side navigation';
+
+    /** Accessible name of the menu button shown below the breakpoint. */
+    @property({ attribute: 'menu-label' }) menuLabel = 'Open navigation';
+
+    /** Accessible name of the drawer shown below the breakpoint. */
+    @property({ attribute: 'drawer-label' }) drawerLabel = 'Navigation';
+
     @state() private _collapsed = false;
 
     private _media?: MediaQueryList;
@@ -670,7 +685,7 @@ export class MfpSideNav extends LitElement {
             <div class="header" part="header" data-empty>
                 <slot name="header" @slotchange=${this._onNamedSlotChange}></slot>
             </div>
-            <nav class="items" aria-label="Side navigation">
+            <nav class="items" aria-label=${this.label || nothing}>
                 <slot @slotchange=${this._onItemsSlotChange}></slot>
             </nav>
             <div class="footer" part="footer" data-empty>
@@ -683,7 +698,7 @@ export class MfpSideNav extends LitElement {
                 class="toggle"
                 part="toggle"
                 type="button"
-                aria-label="Open navigation"
+                aria-label=${this.menuLabel}
                 aria-haspopup="dialog"
                 aria-expanded=${this.open ? 'true' : 'false'}
                 @click=${this.show}
@@ -697,7 +712,7 @@ export class MfpSideNav extends LitElement {
             <dialog
                 class="drawer"
                 part="drawer"
-                aria-label="Navigation"
+                aria-label=${this.drawerLabel}
                 @close=${this._onDrawerClose}
                 @click=${this._onDrawerClick}
             >

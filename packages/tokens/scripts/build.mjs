@@ -1,6 +1,6 @@
 import StyleDictionary from 'style-dictionary';
 import { watch } from 'node:fs';
-import { mkdir, readdir, copyFile } from 'node:fs/promises';
+import { mkdir, readdir, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const watchMode = process.argv.includes('--watch');
@@ -71,6 +71,40 @@ async function copyThemes() {
     if (cssFiles.length > 0) {
         console.log(`✔ ${cssFiles.length} theme${cssFiles.length === 1 ? '' : 's'} copied`);
     }
+    if (cssFiles.includes(DARK_THEME_FILE)) await writeDarkAuto(srcDir, destDir);
+}
+
+const DARK_THEME_FILE = 'dark.css';
+const DARK_AUTO_FILE = 'dark-auto.css';
+const DARK_AUTO_HEADER = `/*
+ * Dark theme, applied only when the operating system asks for dark mode.
+ * Generated from dark.css by scripts/build.mjs; edit dark.css instead.
+ *
+ * Load it after a brand theme, in place of themes/dark:
+ *
+ *   import '@mfp-design-system/tokens/css';
+ *   import '@mfp-design-system/tokens/themes/terracotta';
+ *   import '@mfp-design-system/tokens/themes/dark-auto';
+ */
+`;
+
+/**
+ * Writes dark-auto.css: dark.css without its leading comment, wrapped in a
+ * prefers-color-scheme media query. Generated so the two can't drift apart.
+ */
+async function writeDarkAuto(srcDir, destDir) {
+    const dark = await readFile(join(srcDir, DARK_THEME_FILE), 'utf-8');
+    const body = dark.replace(/^\s*\/\*[\s\S]*?\*\/\s*/, '').trimEnd();
+    if (!body.startsWith(':root')) {
+        throw new Error(`${DARK_THEME_FILE} must be a :root block after its header comment`);
+    }
+    const indented = body
+        .split('\n')
+        .map((line) => (line ? `    ${line}` : line))
+        .join('\n');
+    const css = `${DARK_AUTO_HEADER}@media (prefers-color-scheme: dark) {\n${indented}\n}\n`;
+    await writeFile(join(destDir, DARK_AUTO_FILE), css);
+    console.log(`✔ ${DARK_AUTO_FILE} generated`);
 }
 
 async function build() {

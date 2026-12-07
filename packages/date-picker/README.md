@@ -36,19 +36,22 @@ document.querySelector('mfp-date-picker').addEventListener('change', (e) => {
 
 ## API
 
-| Attribute     | Type    | Default           | Description                                                            |
-| ------------- | ------- | ----------------- | ---------------------------------------------------------------------- |
-| `value`       | string  | `''`              | Selected date as `YYYY-MM-DD`. Empty = no selection.                   |
-| `name`        | string  | `''`              | Submitted form name                                                    |
-| `label`       | string  | `''`              | Field label                                                            |
-| `placeholder` | string  | `'Select a date'` | Shown when `value` is empty                                            |
-| `hint`        | string  | `''`              | Helper text below the trigger                                          |
-| `error`       | string  | `''`              | Error message (red border, sets `customError` validity)                |
-| `min`         | string  | `''`              | Earliest selectable date (`YYYY-MM-DD`). Earlier days render disabled. |
-| `max`         | string  | `''`              | Latest selectable date (`YYYY-MM-DD`). Later days render disabled.     |
-| `required`    | boolean | `false`           | Sets `valueMissing` validity when empty                                |
-| `disabled`    | boolean | `false`           | Disables the trigger                                                   |
-| `locale`      | string  | _browser default_ | BCP-47 locale for month / weekday / display formatting                 |
+| Attribute              | Type    | Default            | Description                                                            |
+| ---------------------- | ------- | ------------------ | ---------------------------------------------------------------------- |
+| `value`                | string  | `''`               | Selected date as `YYYY-MM-DD`. Empty = no selection.                   |
+| `name`                 | string  | `''`               | Submitted form name                                                    |
+| `label`                | string  | `''`               | Field label                                                            |
+| `placeholder`          | string  | `'Select a date'`  | Shown when `value` is empty                                            |
+| `hint`                 | string  | `''`               | Helper text below the trigger                                          |
+| `error`                | string  | `''`               | Error message (red border, sets `customError` validity)                |
+| `min`                  | string  | `''`               | Earliest selectable date (`YYYY-MM-DD`). Earlier days render disabled. |
+| `max`                  | string  | `''`               | Latest selectable date (`YYYY-MM-DD`). Later days render disabled.     |
+| `required`             | boolean | `false`            | Sets `valueMissing` validity when empty                                |
+| `disabled`             | boolean | `false`            | Disables the trigger                                                   |
+| `locale`               | string  | _browser default_  | BCP-47 locale for month / weekday / display formatting                 |
+| `calendar-label`       | string  | `'Choose date'`    | Accessible name of the calendar popup                                  |
+| `previous-month-label` | string  | `'Previous month'` | Accessible name of the previous-month button                           |
+| `next-month-label`     | string  | `'Next month'`     | Accessible name of the next-month button                               |
 
 ### Methods
 

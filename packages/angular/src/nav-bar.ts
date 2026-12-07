@@ -19,6 +19,10 @@ export class MfpNavBarComponent {
     @Input() set breakpoint(v: MfpNavBar['breakpoint']) {
         this.el.breakpoint = v;
     }
+    /** Accessible name of the menu button while the menu is open. */
+    @Input() set closeMenuLabel(v: MfpNavBar['closeMenuLabel']) {
+        this.el.closeMenuLabel = v;
+    }
     /** Accessible name of the navigation landmark. Give each nav bar on a page a distinct label (e.g. "Main", "Account"). */
     @Input() set label(v: MfpNavBar['label']) {
         this.el.label = v;
@@ -26,6 +30,10 @@ export class MfpNavBarComponent {
     /** Whether the collapsed dropdown menu is open. No effect above the breakpoint. Reflected for CSS / test hooks. */
     @Input() set menuOpen(v: MfpNavBar['menuOpen']) {
         this.el.menuOpen = v;
+    }
+    /** Accessible name of the menu button while the menu is closed. */
+    @Input() set openMenuLabel(v: MfpNavBar['openMenuLabel']) {
+        this.el.openMenuLabel = v;
     }
     @Input() set sticky(v: MfpNavBar['sticky']) {
         this.el.sticky = v;

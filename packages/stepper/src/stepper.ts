@@ -4,6 +4,19 @@ import { customElement, property, queryAssignedElements, state } from 'lit/decor
 export type StepperOrientation = 'horizontal' | 'vertical';
 export type StepStatus = 'pending' | 'current' | 'completed' | 'error';
 
+/** Words a screen reader hears after a step's label, by status. */
+export interface StepStatusLabels {
+    completed: string;
+    current: string;
+    error: string;
+}
+
+const DEFAULT_STATUS_LABELS: StepStatusLabels = {
+    completed: 'completed',
+    current: 'in progress',
+    error: 'error',
+};
+
 /**
  * Below this much width per step, horizontal labels collide (a four-step
  * flow with "Preferences" overlapped at about 80px per step), so the steps
@@ -82,6 +95,13 @@ export class MfpStepper extends LitElement {
     @property({ reflect: true }) orientation: StepperOrientation = 'horizontal';
     @property({ type: Boolean }) clickable = false;
 
+    /** Read after a completed step's label. Translate it for non-English pages. */
+    @property({ attribute: 'completed-label' }) completedLabel = DEFAULT_STATUS_LABELS.completed;
+    /** Read after the current step's label. */
+    @property({ attribute: 'current-label' }) currentLabel = DEFAULT_STATUS_LABELS.current;
+    /** Read after a failed step's label. */
+    @property({ attribute: 'error-label' }) errorLabel = DEFAULT_STATUS_LABELS.error;
+
     @queryAssignedElements({ selector: 'mfp-step' })
     private _steps!: MfpStep[];
 
@@ -119,7 +139,15 @@ export class MfpStepper extends LitElement {
 
     override updated(changed: Map<string, unknown>) {
         if (changed.has('orientation')) this._measure();
-        if (changed.has('current') || changed.has('orientation') || changed.has('clickable')) {
+        const syncedProps = [
+            'current',
+            'orientation',
+            'clickable',
+            'completedLabel',
+            'currentLabel',
+            'errorLabel',
+        ];
+        if (syncedProps.some((prop) => changed.has(prop))) {
             this._sync();
         }
     }
@@ -131,6 +159,11 @@ export class MfpStepper extends LitElement {
             step.total = total;
             step.orientation = this.orientation;
             step.clickable = this.clickable;
+            step.statusLabels = {
+                completed: this.completedLabel,
+                current: this.currentLabel,
+                error: this.errorLabel,
+            };
             step.toggleAttribute('data-compact', this._compact);
             // Step's own error attribute wins; otherwise derive from current
             if (step.error) {
@@ -331,6 +364,17 @@ export class MfpStep extends LitElement {
             animation: mfp-step-pulse var(--motion-duration-slowest, 1000ms) ease-in-out infinite;
         }
 
+        /* Forced colors replace the pulse fill with the page color, which
+           leaves the current step an empty circle. */
+        @media (forced-colors: active) {
+            :host([status='current']) .circle {
+                border-color: Highlight;
+            }
+            :host([status='current']) .pulse {
+                background: Highlight;
+            }
+        }
+
         @keyframes mfp-step-pulse {
             0%,
             100% {
@@ -435,6 +479,7 @@ export class MfpStep extends LitElement {
     @property({ reflect: true }) status: StepStatus = 'pending';
     @property({ reflect: true }) orientation: StepperOrientation = 'horizontal';
     @property({ type: Boolean, reflect: true }) clickable = false;
+    @property({ attribute: false }) statusLabels: StepStatusLabels = DEFAULT_STATUS_LABELS;
 
     override connectedCallback() {
         super.connectedCallback();
@@ -482,11 +527,11 @@ export class MfpStep extends LitElement {
     private _statusText(): string {
         switch (this.status) {
             case 'completed':
-                return 'completed';
+                return this.statusLabels.completed;
             case 'current':
-                return 'in progress';
+                return this.statusLabels.current;
             case 'error':
-                return 'error';
+                return this.statusLabels.error;
             default:
                 return '';
         }

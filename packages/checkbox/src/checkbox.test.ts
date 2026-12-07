@@ -165,3 +165,28 @@ describe('<mfp-checkbox> mouse', () => {
         expect(el.checked).to.equal(true);
     });
 });
+
+describe('<mfp-checkbox> focus', () => {
+    it('focus() moves focus to the inner <input>', async () => {
+        const el = await fixture<MfpCheckbox>(html`<mfp-checkbox>Agree</mfp-checkbox>`);
+        const inner = el.shadowRoot!.querySelector('input');
+        el.focus();
+        // Compare by identity: chai stalls formatting elements in a failed equal.
+        expect(el.shadowRoot!.activeElement === inner, 'inner control has focus').to.equal(true);
+    });
+
+    it('form validation focuses the unchecked required checkbox', async () => {
+        const form = await fixture<HTMLFormElement>(html`
+            <form>
+                <button>Submit</button>
+                <mfp-checkbox required>Agree</mfp-checkbox>
+            </form>
+        `);
+        const el = form.querySelector<MfpCheckbox>('mfp-checkbox')!;
+        await el.updateComplete;
+        form.querySelector('button')!.focus();
+        form.reportValidity();
+        const input = el.shadowRoot!.querySelector('input');
+        expect(el.shadowRoot!.activeElement === input, 'checkbox input has focus').to.equal(true);
+    });
+});

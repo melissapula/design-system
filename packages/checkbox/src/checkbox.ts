@@ -12,6 +12,15 @@ let checkboxIdCounter = 0;
  */
 @customElement('mfp-checkbox')
 export class MfpCheckbox extends LitElement {
+    /**
+     * Sends focus to the inner <input>, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static formAssociated = true;
 
     static override styles = css`
@@ -99,6 +108,22 @@ export class MfpCheckbox extends LitElement {
         }
         :host([indeterminate]) .indeterminate-mark {
             display: inline-block;
+        }
+
+        /* Forced colors replace backgrounds with the page color, which hides
+           the checked fill and the indeterminate bar. System colors keep both. */
+        @media (forced-colors: active) {
+            :host([checked]) .box,
+            :host([indeterminate]) .box {
+                background: Highlight;
+                border-color: Highlight;
+            }
+            .check {
+                color: HighlightText;
+            }
+            .indeterminate-mark {
+                background: HighlightText;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {

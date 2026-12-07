@@ -4,7 +4,7 @@ A Lit-based design system, published to npm under the **`@mfp-design-system`** s
 
 23 component packages + design tokens. All themable, all tested, all form-associated where it applies.
 
-Live Storybook: built from this repo's `apps/storybook/` workspace — run `pnpm storybook` or browse the published `storybook-static` output.
+Live Storybook: https://melissapula.github.io/design-system/, published from `main` by the Docs workflow after CI passes. Run `pnpm storybook` to browse it locally.
 
 For coding agents: [`llms.txt`](./llms.txt) lists every element's attributes, events, slots and parts, plus usage rules. It's generated from the Custom Elements Manifests by `pnpm generate:llms`; CI fails if it's stale.
 
@@ -174,7 +174,7 @@ git commit -am "feat: …"
 git push
 ```
 
-On push to `main`, the **Release** workflow opens (or updates) a `chore(release): version packages` PR that bumps versions and updates changelogs. Merging that PR publishes the affected packages to npm.
+On push to `main`, the **Release** workflow opens (or updates) a `chore(release): version packages` PR that bumps versions and updates changelogs. Merging that PR publishes the affected packages to npm. The **Docs** workflow also runs after CI passes on `main`, and republishes Storybook to GitHub Pages.
 
 Version strategy:
 

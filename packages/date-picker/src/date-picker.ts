@@ -36,6 +36,15 @@ let datePickerIdCounter = 0;
  */
 @customElement('mfp-date-picker')
 export class MfpDatePicker extends LitElement {
+    /**
+     * Sends focus to the inner trigger button, so `el.focus()`, autofocus and the
+     * browser's form validation reach it instead of doing nothing.
+     */
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static formAssociated = true;
 
     static override styles = css`
@@ -245,6 +254,31 @@ export class MfpDatePicker extends LitElement {
             cursor: not-allowed;
         }
 
+        /* Forced colors remove box-shadow (the trigger's focus indicator),
+           replace the selected day's fill with the page color, and turn every
+           transparent day border opaque. */
+        @media (forced-colors: active) {
+            .trigger:focus-visible,
+            :host([data-open]) .trigger {
+                outline: var(--focus-ring-width, 2px) solid Highlight;
+                outline-offset: var(--focus-ring-offset, 2px);
+            }
+            .day {
+                border-color: Canvas;
+            }
+            .day.today:not(.selected) {
+                border-color: CanvasText;
+            }
+            /* No adjustment: the browser's text backplate would hide the
+               number, and these colors are already system colors. */
+            .day.selected {
+                forced-color-adjust: none;
+                background: Highlight;
+                border-color: Highlight;
+                color: HighlightText;
+            }
+        }
+
         .hint,
         .error {
             margin: var(--space-stack-sm, 8px) 0 0;
@@ -270,6 +304,12 @@ export class MfpDatePicker extends LitElement {
     @property() name = '';
     @property() label = '';
     @property() placeholder = 'Select a date';
+    /** Accessible name of the calendar popup. Translate it for non-English pages. */
+    @property({ attribute: 'calendar-label' }) calendarLabel = 'Choose date';
+    /** Accessible name of the previous-month button. */
+    @property({ attribute: 'previous-month-label' }) previousMonthLabel = 'Previous month';
+    /** Accessible name of the next-month button. */
+    @property({ attribute: 'next-month-label' }) nextMonthLabel = 'Next month';
     @property() hint = '';
     @property() error = '';
     /** Earliest selectable date as `YYYY-MM-DD`. */
@@ -730,14 +770,14 @@ export class MfpDatePicker extends LitElement {
                 class="popup"
                 part="popup"
                 role="dialog"
-                aria-label="Choose date"
+                aria-label=${this.calendarLabel}
                 @click=${(e: Event) => e.stopPropagation()}
             >
                 <div class="nav">
                     <button
                         type="button"
                         class="nav-btn"
-                        aria-label="Previous month"
+                        aria-label=${this.previousMonthLabel}
                         @click=${() => this._navMonth(-1)}
                     >
                         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -756,7 +796,7 @@ export class MfpDatePicker extends LitElement {
                     <button
                         type="button"
                         class="nav-btn"
-                        aria-label="Next month"
+                        aria-label=${this.nextMonthLabel}
                         @click=${() => this._navMonth(1)}
                     >
                         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
