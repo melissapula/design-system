@@ -444,15 +444,6 @@ export class MfpStep extends LitElement {
                     ? html`<span class="pulse" aria-hidden="true"></span>${stepNumber}`
                     : html`${stepNumber}`;
 
-        const rowProps = this.clickable
-            ? {
-                  role: 'button',
-                  tabindex: '0',
-                  onclick: this._onActivate,
-                  onkeydown: this._onKey,
-              }
-            : {};
-
         const statusText = this._statusText();
 
         // A non-clickable row is a generic <div>, where aria-label is not
@@ -461,8 +452,8 @@ export class MfpStep extends LitElement {
         return html`
             <div
                 class="row"
-                role=${rowProps.role || nothing}
-                tabindex=${rowProps.tabindex || nothing}
+                role=${this.clickable ? 'button' : nothing}
+                tabindex=${this.clickable ? '0' : nothing}
                 aria-current=${this.status === 'current' ? 'step' : nothing}
                 aria-label=${this.clickable ? this._ariaLabel() : nothing}
                 @click=${this.clickable ? this._onActivate : null}

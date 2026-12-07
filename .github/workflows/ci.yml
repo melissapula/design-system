@@ -55,19 +55,10 @@ jobs:
             - name: Check manifests
               run: pnpm check-manifests
 
-            - name: Check llms.txt is up to date
-              run: |
-                  pnpm generate:llms
-                  git diff --exit-code llms.txt
-
-            - name: Check React wrappers are up to date
-              run: |
-                  pnpm generate:react
-                  git diff --exit-code packages/react/src
-            - name: Check Angular wrappers are up to date
-              run: |
-                  pnpm generate:angular
-                  git diff --exit-code packages/angular/src
+            # Regenerates llms.txt and the React and Angular wrappers from the
+            # manifests and fails if the committed copies differ.
+            - name: Check generated files are up to date
+              run: pnpm check-generated
 
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps

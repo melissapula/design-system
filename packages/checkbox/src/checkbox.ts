@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from 'lit';
+import { LitElement, html, css } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 
 let checkboxIdCounter = 0;
@@ -99,10 +99,6 @@ export class MfpCheckbox extends LitElement {
         }
         :host([indeterminate]) .indeterminate-mark {
             display: inline-block;
-        }
-
-        :host([invalid]) .box {
-            border-color: var(--color-status-error-solid, #dc2626);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -250,7 +246,6 @@ export class MfpCheckbox extends LitElement {
                 </span>
                 <span part="label">${this.label ? this.label : html`<slot></slot>`}</span>
             </label>
-            ${this.label === '' ? nothing : nothing}
         `;
     }
 }
