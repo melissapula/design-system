@@ -73,7 +73,15 @@ export class MfpTooltip extends LitElement {
             padding: var(--space-component-sm, 8px) var(--space-component-md, 12px);
             border-radius: var(--size-radius-sm, 4px);
             /* max-width comes from the maxWidth property, applied as an
-               inline style in render(). The 240px default lives there. */
+               inline style in render(). The 240px default lives there.
+               Without max-content an absolutely positioned bubble
+               shrink-wraps to what its offset leaves of the trigger-sized
+               host (half the trigger's width for top and bottom), so wide
+               max-widths never took effect. border-box makes max-width and
+               min-width the bubble's outer size, padding included, so the
+               viewport clamp in render() holds too. */
+            width: max-content;
+            box-sizing: border-box;
             white-space: normal;
             opacity: 0;
             pointer-events: none;

@@ -3,7 +3,17 @@
     "compilerOptions": {
         "outDir": "dist",
         "noEmit": true,
-        "types": ["vite/client", "node"]
+        "types": ["vite/client", "node"],
+        /* Story files live in packages/<name>/src, outside this app, so
+           Node resolution from there can't see this app's Storybook
+           dependencies. These paths point it here, and send
+           @mfp-design-system/<name> to source the way main.ts's Vite aliases
+           do, so a story importing both ./x.js and the package sees one
+           class, not a source and a dist copy. */
+        "paths": {
+            "@storybook/*": ["./node_modules/@storybook/*"],
+            "@mfp-design-system/*": ["../../packages/*/src/index.ts"]
+        }
     },
-    "include": [".storybook/**/*", "stories/**/*"]
+    "include": [".storybook/**/*", "stories/**/*", "../../packages/*/src/**/*.stories.ts"]
 }

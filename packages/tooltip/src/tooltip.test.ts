@@ -29,6 +29,8 @@ function expectFocused(
     ).to.equal(true);
 }
 
+/** Matches HIDE_DELAY_MS in tooltip.ts. */
+const HIDE_DELAY_MS = 150;
 /** Longer than the tooltip's hide delay. */
 const AFTER_HIDE_DELAY_MS = 300;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -110,6 +112,28 @@ describe('<mfp-tooltip>', () => {
         const bubble = el.shadowRoot!.querySelector('.bubble') as HTMLElement;
         expect(bubble.style.minWidth).to.equal('160px');
     });
+
+    it('grows long text to its maxWidth rather than the trigger width', async () => {
+        const el = await fixture<MfpTooltip>(html`
+            <mfp-tooltip
+                content="A long description that needs far more room than the small button it describes"
+                max-width="400"
+                ><button>x</button></mfp-tooltip
+            >
+        `);
+        await el.updateComplete;
+        const { width } = el.shadowRoot!.querySelector('.bubble')!.getBoundingClientRect();
+        expect(width, 'bubble width').to.be.within(399, 400);
+    });
+
+    it('keeps short text narrower than its maxWidth', async () => {
+        const el = await fixture<MfpTooltip>(html`
+            <mfp-tooltip content="Save" max-width="400"><button>x</button></mfp-tooltip>
+        `);
+        await el.updateComplete;
+        const { width } = el.shadowRoot!.querySelector('.bubble')!.getBoundingClientRect();
+        expect(width, 'bubble width').to.be.below(200);
+    });
 });
 
 describe('<mfp-tooltip> keyboard', () => {
@@ -167,6 +191,45 @@ describe('<mfp-tooltip> dismiss and hover (WCAG 1.4.13)', () => {
     function centerOf(node: Element): [number, number] {
         const r = node.getBoundingClientRect();
         return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+    }
+
+    /**
+     * Holds the tooltip's hide timer instead of letting it run. Each
+     * sendMouse is a round trip to the test runner, and under a full
+     * three-browser run one took 191ms, longer than the hide delay, so the
+     * bubble hid before the pointer reached it. `release()` restores the
+     * real timers and runs any hide that nothing cancelled.
+     */
+    function holdHideTimers() {
+        const realSetTimeout = window.setTimeout;
+        const realClearTimeout = window.clearTimeout;
+        const held = new Map<number, () => void>();
+        // Negative ids can't collide with the browser's own timer ids.
+        let nextId = -1;
+        window.setTimeout = ((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+            if (ms !== HIDE_DELAY_MS || typeof handler !== 'function') {
+                return realSetTimeout(handler, ms, ...args);
+            }
+            const id = nextId--;
+            held.set(id, () => handler(...args));
+            return id;
+        }) as typeof window.setTimeout;
+        window.clearTimeout = ((id?: number) => {
+            if (id !== undefined && held.delete(id)) return;
+            realClearTimeout(id);
+        }) as typeof window.clearTimeout;
+        return {
+            get pending() {
+                return held.size;
+            },
+            release() {
+                window.setTimeout = realSetTimeout;
+                window.clearTimeout = realClearTimeout;
+                const hides = [...held.values()];
+                held.clear();
+                hides.forEach((hide) => hide());
+            },
+        };
     }
 
     it('Escape hides a hover-opened tooltip while focus is elsewhere', async () => {
@@ -240,8 +303,15 @@ describe('<mfp-tooltip> dismiss and hover (WCAG 1.4.13)', () => {
         const gapY = Math.round(
             (trigger.getBoundingClientRect().bottom + bubble.getBoundingClientRect().top) / 2,
         );
-        await sendMouse({ type: 'move', position: [x, gapY] });
-        await sendMouse({ type: 'move', position: centerOf(bubble) });
+        const timers = holdHideTimers();
+        try {
+            await sendMouse({ type: 'move', position: [x, gapY] });
+            expect(timers.pending, 'hide scheduled after leaving the trigger').to.equal(1);
+            await sendMouse({ type: 'move', position: centerOf(bubble) });
+            expect(timers.pending, 'hide cancelled on reaching the bubble').to.equal(0);
+        } finally {
+            timers.release();
+        }
         await wait(AFTER_HIDE_DELAY_MS);
         await el.updateComplete;
         expect(isVisible(el), 'resting on the bubble').to.equal(true);

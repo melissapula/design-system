@@ -28,11 +28,11 @@ type Story = StoryObj;
 
 const themes = [
     { name: 'blue', label: 'Blue — default' },
-    { name: 'terracotta', label: 'Terracotta — fourseasonsstudio' },
-    { name: 'orange', label: 'Orange — garage-sales' },
-    { name: 'sand', label: 'Sand — lessonforge' },
-    { name: 'navy', label: 'Navy — portfolio' },
-    { name: 'emerald', label: 'Emerald — frula-homes' },
+    { name: 'terracotta', label: 'Terracotta' },
+    { name: 'orange', label: 'Orange' },
+    { name: 'sand', label: 'Sand' },
+    { name: 'navy', label: 'Navy' },
+    { name: 'emerald', label: 'Emerald' },
 ];
 
 const sampleComposition = (label: string) => html`
