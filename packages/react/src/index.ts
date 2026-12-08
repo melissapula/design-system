@@ -16,6 +16,7 @@ export { MfpFormField, type MfpFormFieldProps } from './form-field.js';
 export { MfpIconButton, type MfpIconButtonProps } from './icon-button.js';
 export { MfpInput, type MfpInputProps } from './input.js';
 export { MfpModal, type MfpModalProps } from './modal.js';
+export { MfpMultiSelect, type MfpMultiSelectProps } from './multi-select.js';
 export { MfpNavBar, type MfpNavBarProps } from './nav-bar.js';
 export { MfpNavItem, type MfpNavItemProps } from './nav-item.js';
 export { MfpProgress, type MfpProgressProps } from './progress.js';

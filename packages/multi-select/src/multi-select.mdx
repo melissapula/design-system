@@ -1,0 +1,44 @@
+import { Meta, Title, Description, Primary, Controls, Stories } from '@storybook/blocks';
+import * as MultiSelectStories from './multi-select.stories';
+
+<Meta of={MultiSelectStories} />
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+## Keyboard & ARIA
+
+`<mfp-multi-select>` follows the WAI-ARIA multi-select listbox pattern. The list stays open while you pick, so several options can be chosen in one go.
+
+| Key                     | Action                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `Tab`                   | Moves through the chip remove buttons, then the trigger.                                      |
+| `Enter` / `Space`       | On the trigger: opens or closes the list.                                                     |
+| `ArrowDown` / `ArrowUp` | On the trigger: opens the list. In the list: moves the active option, skipping disabled ones. |
+| `Home` / `End`          | In the list: first / last enabled option.                                                     |
+| `Space` / `Enter`       | In the list: selects or deselects the active option.                                          |
+| `Escape`                | Closes the list and returns focus to the trigger.                                             |
+| `Tab` (list open)       | Closes the list and moves focus on.                                                           |
+
+The tests cover opening with `ArrowDown`, skipping a disabled option, `Home`, `End`, toggling with `Space` and `Enter`, and `Escape` returning focus, in Chromium, Firefox and WebKit.
+
+### Roles and states
+
+- The trigger is a `<button>` with `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`. The `label` renders as a `<label for>` pointing at it.
+- The list is `role="listbox"` with `aria-multiselectable="true"`, named by the same label. Focus stays on the list; `aria-activedescendant` points at the active option.
+- Each option is `role="option"` with `aria-selected`; disabled options have `aria-disabled="true"`.
+- Each chip's remove button is named "Remove" plus the option's label, such as "Remove Lit".
+- The hint or error is linked to the trigger with `aria-describedby`. The error renders with `role="alert"` and sets `aria-invalid="true"`.
+- Without a `label`, an `aria-label` on the host names the trigger and the list.
+
+### Screen reader notes
+
+- The trigger announces its label, the number selected, and its hint or error.
+- Not yet checked by hand with NVDA or VoiceOver; axe passes open and closed in all three engines.
+
+<Stories />

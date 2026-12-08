@@ -18,7 +18,7 @@ import '@mfp-design-system/button';
 
 Color themes: `blue`, `terracotta`, `orange`, `sand`, `navy`, `emerald`. `dark` stacks on top of a color theme: import it after the color theme. `dark-auto` is the same, but applies only when the operating system is in dark mode; import one or the other.
 
-Component packages: `@mfp-design-system/accordion`, `@mfp-design-system/alert`, `@mfp-design-system/avatar`, `@mfp-design-system/badge`, `@mfp-design-system/button`, `@mfp-design-system/card`, `@mfp-design-system/checkbox`, `@mfp-design-system/date-picker`, `@mfp-design-system/divider`, `@mfp-design-system/footer`, `@mfp-design-system/form-field`, `@mfp-design-system/icon-button`, `@mfp-design-system/input`, `@mfp-design-system/layout`, `@mfp-design-system/modal`, `@mfp-design-system/nav`, `@mfp-design-system/progress`, `@mfp-design-system/radio`, `@mfp-design-system/select`, `@mfp-design-system/spinner`, `@mfp-design-system/stepper`, `@mfp-design-system/switch`, `@mfp-design-system/tabs`, `@mfp-design-system/textarea`, `@mfp-design-system/toast`, `@mfp-design-system/tooltip`.
+Component packages: `@mfp-design-system/accordion`, `@mfp-design-system/alert`, `@mfp-design-system/avatar`, `@mfp-design-system/badge`, `@mfp-design-system/button`, `@mfp-design-system/card`, `@mfp-design-system/checkbox`, `@mfp-design-system/date-picker`, `@mfp-design-system/divider`, `@mfp-design-system/footer`, `@mfp-design-system/form-field`, `@mfp-design-system/icon-button`, `@mfp-design-system/input`, `@mfp-design-system/layout`, `@mfp-design-system/modal`, `@mfp-design-system/multi-select`, `@mfp-design-system/nav`, `@mfp-design-system/progress`, `@mfp-design-system/radio`, `@mfp-design-system/select`, `@mfp-design-system/spinner`, `@mfp-design-system/stepper`, `@mfp-design-system/switch`, `@mfp-design-system/tabs`, `@mfp-design-system/textarea`, `@mfp-design-system/toast`, `@mfp-design-system/tooltip`.
 
 ## Rules
 
@@ -29,8 +29,8 @@ Do:
 - Read the current value from the element (`el.value`, `el.checked`) or from `event.detail` as listed under each event. Never query the native control inside the shadow root.
 - Listen for the events listed under each element, on that element. They bubble and are composed, so a listener on an ancestor also works.
 - Style through `::part()` and the listed CSS custom properties, or by changing tokens. Shadow DOM blocks every other selector.
-- Give form controls a `name` inside a `<form>`: they are form-associated, so `FormData` and native validation include them. Form-associated tags: `<mfp-button>`, `<mfp-checkbox>`, `<mfp-date-picker>`, `<mfp-icon-button>`, `<mfp-input>`, `<mfp-radio>`, `<mfp-radio-group>`, `<mfp-select>`, `<mfp-switch>`, `<mfp-textarea>`.
-- In Angular, import the form-control wrappers from `@mfp-design-system/angular` (`MfpCheckboxComponent`, `MfpDatePickerComponent`, `MfpInputComponent`, `MfpRadioComponent`, `MfpRadioGroupComponent`, `MfpSelectComponent`, `MfpSwitchComponent`, `MfpTextareaComponent`, or all of them as `MFP_FORM_CONTROLS`) and bind `formControl`, `formControlName` or `ngModel`. Every other tag has a wrapper named after its class plus `Component` (`MfpTabsComponent`, or all of them as `MFP_COMPONENTS`): import it instead of adding `CUSTOM_ELEMENTS_SCHEMA`. Bind single-word events natively (`(change)`) and kebab-case events through their camelCase output (`mfp-toggle` → `(mfpToggle)`).
+- Give form controls a `name` inside a `<form>`: they are form-associated, so `FormData` and native validation include them. Form-associated tags: `<mfp-button>`, `<mfp-checkbox>`, `<mfp-date-picker>`, `<mfp-icon-button>`, `<mfp-input>`, `<mfp-multi-select>`, `<mfp-radio>`, `<mfp-radio-group>`, `<mfp-select>`, `<mfp-switch>`, `<mfp-textarea>`.
+- In Angular, import the form-control wrappers from `@mfp-design-system/angular` (`MfpCheckboxComponent`, `MfpDatePickerComponent`, `MfpInputComponent`, `MfpMultiSelectComponent`, `MfpRadioComponent`, `MfpRadioGroupComponent`, `MfpSelectComponent`, `MfpSwitchComponent`, `MfpTextareaComponent`, or all of them as `MFP_FORM_CONTROLS`) and bind `formControl`, `formControlName` or `ngModel`. Every other tag has a wrapper named after its class plus `Component` (`MfpTabsComponent`, or all of them as `MFP_COMPONENTS`): import it instead of adding `CUSTOM_ELEMENTS_SCHEMA`. Bind single-word events natively (`(change)`) and kebab-case events through their camelCase output (`mfp-toggle` → `(mfpToggle)`).
 - In React, import the components from `@mfp-design-system/react` (`<MfpSwitch onChange={...} />`): they set props as element properties and map each event to an `on` + PascalCase prop (`change` → `onChange`, `mfp-toggle` → `onMfpToggle`).
 - In Vue, set `compilerOptions.isCustomElement: (tag) => tag.startsWith('mfp-')`.
 
@@ -406,6 +406,51 @@ CSS parts (style with ::part(name)):
 - `dialog`: The native `<dialog>`.
 - `footer`: The footer wrapper.
 - `header`: The header wrapper.
+
+### `<mfp-multi-select>`
+
+Package: `@mfp-design-system/multi-select`. Import: `import '@mfp-design-system/multi-select';`
+
+Angular form control: `MfpMultiSelectComponent` from `@mfp-design-system/angular`.
+
+`<mfp-multi-select>` lets the user pick any number of options from a list. Options are plain `<option>` children, like a native select:
+
+Attributes (each also settable as a property):
+- `disabled` (`boolean`, default `false`)
+- `error` (`string`, default `''`)
+- `hint` (`string`, default `''`)
+- `label` (`string`, default `''`)
+- `name` (`string`, default `''`)
+- `placeholder` (`string`, default `''`)
+- `required` (`boolean`, default `false`)
+- `size` (`'sm' | 'md' | 'lg'`, default `'md'`)
+
+Properties (JavaScript only):
+- `form` (`HTMLFormElement | null, read-only`): The associated `<form>`, if any.
+- `value` (`string[]`, default `[]`): The selected values, in the order they were picked. Set it as a property.
+
+Methods:
+- `checkValidity(): boolean`
+- `hide(): void`: Close the option list.
+- `reportValidity(): boolean`
+- `show(): void`: Open the option list.
+
+Events:
+- `change` (`CustomEvent<{ value: string[] }>`): Fired when the user adds or removes a value. `detail.value` is the new array.
+
+Slots:
+- default slot (no `slot` attribute): `<option>` elements.
+
+CSS parts (style with ::part(name)):
+- `chip`: One selected value.
+- `chip-remove`: The button that removes a chip's value.
+- `control`: The bordered box holding the chips and the trigger.
+- `error`: The error message.
+- `hint`: The hint text.
+- `label`: The visible label.
+- `listbox`: The popup list.
+- `option`: One option in the list.
+- `trigger`: The button that opens the list.
 
 ### `<mfp-nav-bar>`
 

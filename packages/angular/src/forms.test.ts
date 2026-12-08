@@ -11,6 +11,7 @@ import {
     MfpCheckboxComponent,
     MfpDatePickerComponent,
     MfpInputComponent,
+    MfpMultiSelectComponent,
     MfpRadioComponent,
     MfpRadioGroupComponent,
     MfpSelectComponent,
@@ -177,6 +178,49 @@ describe('Angular <mfp-select> value accessor', () => {
         select.value = 'red';
         select.dispatchEvent(new Event('change'));
         expect(fx.componentInstance.control.value).to.equal('red');
+    });
+});
+
+describe('Angular <mfp-multi-select> value accessor', () => {
+    @Component({
+        imports: [ReactiveFormsModule, MfpMultiSelectComponent],
+        template: `
+            <mfp-multi-select label="Frameworks" [formControl]="control">
+                <option value="lit">Lit</option>
+                <option value="vue">Vue</option>
+                <option value="react">React</option>
+            </mfp-multi-select>
+        `,
+    })
+    class Host {
+        control = new FormControl<string[]>(['vue'], { nonNullable: true });
+    }
+
+    it('shows the values in the model as chips', async () => {
+        const fx = await render(Host);
+        const el = query(fx, 'mfp-multi-select');
+        await el.updateComplete;
+        const chips = [...el.shadowRoot!.querySelectorAll('.chip-label')].map((c) =>
+            c.textContent!.trim(),
+        );
+        expect(chips).to.deep.equal(['Vue']);
+    });
+
+    it('updates the model when the user picks an option', async () => {
+        const fx = await render(Host);
+        const el = query(fx, 'mfp-multi-select');
+        await inner<HTMLButtonElement>(el, '.trigger').then((t) => t.click());
+        await el.updateComplete;
+        el.shadowRoot!.querySelector<HTMLElement>('[role="option"]')!.click();
+        expect(fx.componentInstance.control.value).to.deep.equal(['vue', 'lit']);
+    });
+
+    it('disables the element when the control is disabled', async () => {
+        const fx = await render(Host);
+        fx.componentInstance.control.disable();
+        await fx.whenStable();
+        const el = query<LitElement & { disabled: boolean }>(fx, 'mfp-multi-select');
+        expect(el.disabled).to.equal(true);
     });
 });
 
