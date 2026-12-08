@@ -57,8 +57,30 @@ export const Large: Story = {
     args: { size: 'lg' },
 };
 
+/**
+ * `dismissible: false` blocks Escape and backdrop clicks only; the × still
+ * closes. A dialog the user must answer hides the × and offers its own
+ * action instead.
+ */
 export const NonDismissible: Story = {
-    args: { dismissible: false, noCloseButton: false },
+    parameters: { controls: { disable: true } },
+    render: () => html`
+        <mfp-button variant="primary" onclick="this.nextElementSibling.show()">
+            Open modal
+        </mfp-button>
+        <mfp-modal .dismissible=${false} no-close-button>
+            <span slot="header">Accept the terms to continue</span>
+            <p style="margin: 0;">
+                Escape and backdrop clicks don't close this modal, and it has no close button. The
+                only way out is the action below.
+            </p>
+            <div slot="footer">
+                <mfp-button variant="primary" onclick="this.closest('mfp-modal').close()">
+                    I accept
+                </mfp-button>
+            </div>
+        </mfp-modal>
+    `,
 };
 
 export const ConfirmDelete: Story = {

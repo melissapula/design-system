@@ -5,6 +5,14 @@ import '@mfp-design-system/button';
 import '@mfp-design-system/icon-button';
 import type { TooltipPlacement } from './tooltip.js';
 
+/**
+ * Centers the trigger with room on every side, so a bubble on any placement
+ * stays inside the canvas. Left and right need the most: the bubble can be
+ * up to its 240px max-width beside the trigger.
+ */
+const CENTERED_STAGE =
+    'display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 80px 260px; box-sizing: border-box;';
+
 interface Args {
     content: string;
     placement: TooltipPlacement;
@@ -16,7 +24,7 @@ const meta: Meta<Args> = {
     argTypes: { placement: { control: 'select', options: ['top', 'bottom', 'left', 'right'] } },
     args: { content: 'Save your changes', placement: 'top' },
     render: (a) => html`
-        <div style="padding: 60px; display: inline-block;">
+        <div style=${CENTERED_STAGE}>
             <mfp-tooltip content=${a.content} placement=${a.placement}>
                 <mfp-button variant="secondary">Hover or focus me</mfp-button>
             </mfp-tooltip>
@@ -124,9 +132,7 @@ export const OnIconButton: Story = {
 export const Placements: Story = {
     parameters: { controls: { disable: true } },
     render: () => html`
-        <div
-            style="display: grid; place-items: center; gap: 40px; padding: 60px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));"
-        >
+        <div style="${CENTERED_STAGE} gap: 48px; flex-wrap: wrap;">
             ${(['top', 'bottom', 'left', 'right'] as const).map(
                 (p) => html`
                     <mfp-tooltip content="placement=${p}" placement=${p}>

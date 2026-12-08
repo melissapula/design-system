@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import './date-picker.js';
+import type { MfpDatePicker } from './date-picker.js';
 import '@mfp-design-system/button';
 
 interface Args {
@@ -121,11 +122,19 @@ export const InAForm: Story = {
                 label="Check-in"
                 placeholder="Pick check-in date"
                 required
+                @change=${(e: CustomEvent<{ value: string }>) => {
+                    const form = (e.target as HTMLElement).closest('form');
+                    const checkOut = form?.querySelector<MfpDatePicker>(
+                        'mfp-date-picker[name="check_out"]',
+                    );
+                    if (checkOut) checkOut.min = e.detail.value;
+                }}
             ></mfp-date-picker>
             <mfp-date-picker
                 name="check_out"
                 label="Check-out"
                 placeholder="Pick check-out date"
+                hint="Can't be before check-in."
                 required
             ></mfp-date-picker>
             <div style="display: flex; justify-content: flex-end;">
