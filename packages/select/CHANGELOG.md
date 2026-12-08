@@ -1,5 +1,11 @@
 # @mfp-design-system/select
 
+## 7.0.5
+
+### Patch Changes
+
+- c1d2199: The open option list of `<mfp-select>` is readable again when the operating system is in dark mode but the active theme is light, or the other way round. Options now take their background and text colors from the theme tokens, so the list no longer pairs the theme's text color with a surface picked by the OS.
+
 ## 7.0.4
 
 ### Patch Changes

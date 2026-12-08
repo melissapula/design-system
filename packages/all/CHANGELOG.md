@@ -1,5 +1,36 @@
 # @mfp-design-system/all
 
+## 6.1.0
+
+### Minor Changes
+
+- 7a8826c: New **`@mfp-design-system/multi-select`** package: `<mfp-multi-select>` lets the user pick any number of options from a popup list of checkable options, with each pick shown as a removable chip.
+
+    ```html
+    <mfp-multi-select label="Frameworks" name="frameworks">
+        <option value="lit" selected>Lit</option>
+        <option value="vue">Vue</option>
+    </mfp-multi-select>
+    ```
+
+    `value` is a `string[]` property. It is form-associated and submits one entry per selected value under `name`, like `<select multiple>`; `required`, `error`, `form.reset()` and disabled fieldsets work as on the other form controls. Keyboard: arrow keys, `Home` / `End`, `Space` / `Enter` to toggle, `Escape` to close. `change` fires with `event.detail.value`.
+
+    `@mfp-design-system/all` re-exports it, `@mfp-design-system/angular` adds `MfpMultiSelectComponent` to `MFP_FORM_CONTROLS` with a `string[]` model, and `@mfp-design-system/react` adds `MfpMultiSelect`.
+
+### Patch Changes
+
+- Updated dependencies [25ecffc]
+- Updated dependencies [aac0b8c]
+- Updated dependencies [c1d2199]
+- Updated dependencies [c023cc4]
+- Updated dependencies [7a8826c]
+    - @mfp-design-system/avatar@5.0.4
+    - @mfp-design-system/radio@5.1.4
+    - @mfp-design-system/select@7.0.5
+    - @mfp-design-system/stepper@5.2.1
+    - @mfp-design-system/multi-select@0.1.0
+    - @mfp-design-system/form-field@7.0.4
+
 ## 6.0.2
 
 ### Patch Changes

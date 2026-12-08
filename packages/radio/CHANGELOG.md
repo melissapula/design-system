@@ -1,5 +1,11 @@
 # @mfp-design-system/radio
 
+## 5.1.4
+
+### Patch Changes
+
+- aac0b8c: Calling `focus()` on `<mfp-radio-group>` now focuses the checked radio, or the first enabled one when nothing is checked, instead of doing nothing. A disabled group still takes no focus.
+
 ## 5.1.3
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @mfp-design-system/stepper
 
+## 5.2.1
+
+### Patch Changes
+
+- c023cc4: Fixes the Lit "change-in-update" development warning. The stepper now measures an orientation change before rendering, so it renders once instead of twice.
+
 ## 5.2.0
 
 ### Minor Changes
