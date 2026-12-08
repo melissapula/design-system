@@ -151,14 +151,14 @@ Themes ship with the package:
 
 Theme names are the **color** (not the project) so any app can pick any theme — `themes/navy` isn't locked to the portfolio.
 
-| Subpath               | Intended for      | Brand color                                     |
-| --------------------- | ----------------- | ----------------------------------------------- |
-| `./themes/blue`       | default           | `#2563eb` blue                                  |
-| `./themes/terracotta` | fourseasonsstudio | `#a3501f` terracotta + warm cream/brown palette |
-| `./themes/orange`     | garage-sales      | `#c2410c` orange                                |
-| `./themes/sand`       | lessonforge       | Blue accent on warm sand neutrals               |
-| `./themes/navy`       | portfolio         | `#1a2744` navy                                  |
-| `./themes/emerald`    | frula-homes       | `#177e5d` emerald                               |
+| Subpath               | Intended for | Brand color                                     |
+| --------------------- | ------------ | ----------------------------------------------- |
+| `./themes/blue`       | default      | `#2563eb` blue                                  |
+| `./themes/terracotta` | MFP Studios  | `#a3501f` terracotta + warm cream/brown palette |
+| `./themes/orange`     | garage-sales | `#c2410c` orange                                |
+| `./themes/sand`       | lessonforge  | Blue accent on warm sand neutrals               |
+| `./themes/navy`       | portfolio    | `#1a2744` navy                                  |
+| `./themes/emerald`    | frula-homes  | `#177e5d` emerald                               |
 
 ### Dark mode
 

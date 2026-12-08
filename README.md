@@ -52,7 +52,7 @@ Theme names are the **color** — any app can pick any theme; the "intended for"
 | Theme        | Intended for                              |
 | ------------ | ----------------------------------------- |
 | `blue`       | default                                   |
-| `terracotta` | fourseasonsstudio (cream / terracotta)    |
+| `terracotta` | MFP Studios (cream / terracotta)          |
 | `orange`     | garage-sales                              |
 | `sand`       | lessonforge (warm neutrals + blue accent) |
 | `navy`       | portfolio (melissapula.io)                |
@@ -206,7 +206,7 @@ Every component declares `@mfp-design-system/tokens` as an _optional_ peer depen
 The design system is consumed by Melissa's five apps:
 
 - `melissapula.github.io` (Vue 3 + Vite) — personal portfolio
-- `chrissys-studio` (Nuxt + Sanity + Stripe) — fourseasonsstudio brand
+- `chrissys-studio` (Nuxt + Sanity + Stripe) — MFP Studios brand
 - `fsbo-platform` (Nuxt, real estate) — Frula Homes
 - `garage-sales` (Nuxt + Supabase + Mapbox + Sentry)
 - `lessonforge/web` (Angular)

@@ -109,17 +109,17 @@ import '@mfp-design-system/button';
 Each consuming app can pick a brand theme that overrides the design system's default colors. Components consume semantic tokens (`--color-brand-primary`, `--color-brand-primary-hover`, etc.) so a single import re-themes every primary button, focus ring, checked state, and toggle.
 
 ```ts
-import '@mfp-design-system/tokens/themes/terracotta'; // fourseasonsstudio brand
+import '@mfp-design-system/tokens/themes/terracotta';
 ```
 
-Theme names are the **color**, not a project — `themes/navy` isn't locked to the portfolio, any app can pick any theme. Six themes ship today:
+Theme names are the **color**, not a project — `themes/navy` isn't locked to one app, any app can pick any theme. Six themes ship today:
 
 - **`blue`** — default (matches "no theme"); explicit if you want to be unambiguous
-- **`terracotta`** — for **fourseasonsstudio**; terracotta brand + cream / brown neutrals
-- **`orange`** — for **garage-sales**; Tailwind orange-700 brand (orange-500 is too light for white text)
-- **`sand`** — for **lessonforge**; warm sand neutrals with a blue accent
-- **`navy`** — for **melissapula.io** portfolio; navy brand
-- **`emerald`** — for **frula-homes** (fsbo-platform); emerald-green brand
+- **`terracotta`** — terracotta brand + cream / brown neutrals
+- **`orange`** — Tailwind orange-700 brand (orange-500 is too light for white text)
+- **`sand`** — warm sand neutrals with a blue accent
+- **`navy`** — navy brand
+- **`emerald`** — emerald-green brand
 
 In this Storybook, use the **Theme** dropdown in the toolbar at the top to flip any open story between themes. Or visit **Themes / Showcase** for a side-by-side comparison.
 

@@ -217,6 +217,13 @@ const preview: Preview = {
                 date: /Date$/i,
             },
         },
+        a11y: {
+            // Automatic axe scans were still running when a theme or mode
+            // switch tore the story down, and Storybook reloads the preview
+            // when teardown can't finish. Manual mode runs a scan only when
+            // "Run test" is pressed in the Accessibility panel.
+            manual: true,
+        },
         backgrounds: {
             default: 'light',
             values: [
@@ -243,11 +250,11 @@ const preview: Preview = {
                 icon: 'paintbrush',
                 items: [
                     { value: 'blue', title: 'Blue — default' },
-                    { value: 'terracotta', title: 'Terracotta — fourseasonsstudio' },
-                    { value: 'orange', title: 'Orange — garage-sales' },
-                    { value: 'sand', title: 'Sand — lessonforge' },
-                    { value: 'navy', title: 'Navy — portfolio' },
-                    { value: 'emerald', title: 'Emerald — frula-homes' },
+                    { value: 'terracotta', title: 'Terracotta' },
+                    { value: 'orange', title: 'Orange' },
+                    { value: 'sand', title: 'Sand' },
+                    { value: 'navy', title: 'Navy' },
+                    { value: 'emerald', title: 'Emerald' },
                 ],
                 dynamicTitle: true,
             },
