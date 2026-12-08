@@ -1,16 +1,20 @@
 /*
- * Twin Suns theme — sunset orange on desert-sand neutrals.
+ * Twin Suns theme — sunset orange and sun yellow: orange buttons with yellow
+ * text, on desert-sand neutrals.
  * Inspired by Tatooine (Star Wars).
  * Named for its colors, not its source, so the package ships no one
  * else's trademark.
+ *
+ * The orange is a shade darker than a true sunset so the yellow text on it
+ * passes 4.5:1.
  *
  * `pnpm check-contrast` guards the pairs components render.
  */
 :root {
     /* Brand */
-    --color-brand-primary: #b0521a;
+    --color-brand-primary: #a14a16;
     --color-brand-primary-hover: #8f4215;
-    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-fg: #ffe7a3;
     --color-brand-primary-subtle: #fcefe3;
     --color-brand-primary-emphasis: #6e3310;
 

@@ -1,5 +1,6 @@
 /*
- * Raven theme — deep blue with bronze brand text, on the default cool neutrals.
+ * Raven theme — deep blue and bronze: blue buttons with bronze text, bronze
+ * brand text, on the default cool neutrals.
  * Inspired by House Ravenclaw (Harry Potter).
  * Named for its colors, not its source, so the package ships no one
  * else's trademark.
@@ -10,7 +11,7 @@
     /* Brand */
     --color-brand-primary: #1f3a7a;
     --color-brand-primary-hover: #172c5e;
-    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-fg: #e0b57a;
     --color-brand-primary-subtle: #e9eef9;
     --color-brand-primary-emphasis: #0e1a40;
     --color-text-brand: #7f5a22;

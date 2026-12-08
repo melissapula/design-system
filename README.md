@@ -60,23 +60,23 @@ Theme names are the **color** — any app can pick any theme; the "intended for"
 
 Character themes are named for their colors, not the character, so the package ships no one else's trademark.
 
-| Theme        | Inspired by      | Colors                                                  |
-| ------------ | ---------------- | ------------------------------------------------------- |
-| `badger`     | House Hufflepuff | Yellow text on black buttons, cream neutrals            |
-| `raven`      | House Ravenclaw  | `#1f3a7a` blue, bronze brand text                       |
-| `lion`       | House Gryffindor | `#9b1c1c` scarlet, gold button text, parchment neutrals |
-| `serpent`    | House Slytherin  | `#1a5c36` green, silver neutrals                        |
-| `swamp-sage` | Yoda             | `#4f6b2a` sage green, tan neutrals                      |
-| `obsidian`   | Darth Vader      | `#1a1a1a` black, red brand text and focus ring          |
-| `fulcrum`    | Ahsoka Tano      | `#b34a17` burnt orange, blue brand text                 |
-| `bandolier`  | Chewbacca        | `#6b4a2e` fur brown, leather neutrals                   |
-| `astro`      | R2-D2            | `#24569e` panel blue, silver neutrals                   |
-| `sphere`     | BB-8             | `#a8500f` amber orange, silver borders                  |
-| `protocol`   | C-3PO            | `#8a6a12` gold, brass neutrals                          |
-| `amethyst`   | Mace Windu       | `#6b2fa3` purple                                        |
-| `bounty`     | Boba Fett        | `#4d5e37` olive, red brand text, worn neutrals          |
-| `forge`      | The Mandalorian  | `#4f5d69` steel, cool metal neutrals                    |
-| `twin-suns`  | Tatooine         | `#b0521a` sunset orange, desert sand neutrals           |
+| Theme        | Inspired by      | Colors                                                      |
+| ------------ | ---------------- | ----------------------------------------------------------- |
+| `badger`     | House Hufflepuff | Yellow text on black buttons, cream neutrals                |
+| `raven`      | House Ravenclaw  | `#1f3a7a` blue, bronze button and brand text                |
+| `lion`       | House Gryffindor | `#9b1c1c` scarlet, gold button text, parchment neutrals     |
+| `serpent`    | House Slytherin  | `#1a5c36` green, silver button text and neutrals            |
+| `swamp-sage` | Yoda             | `#4f6b2a` sage green, tan neutrals                          |
+| `obsidian`   | Darth Vader      | `#1a1a1a` black, red button text, brand text and focus ring |
+| `fulcrum`    | Ahsoka Tano      | `#b34a17` burnt orange, blue brand text                     |
+| `bandolier`  | Chewbacca        | `#6b4a2e` fur brown, leather neutrals                       |
+| `astro`      | R2-D2            | `#24569e` panel blue, silver neutrals                       |
+| `sphere`     | BB-8             | `#a8500f` amber orange, silver borders                      |
+| `protocol`   | C-3PO            | `#8a6a12` gold, brass neutrals                              |
+| `amethyst`   | Mace Windu       | `#6b2fa3` purple                                            |
+| `bounty`     | Boba Fett        | `#4d5e37` olive, red brand text, worn neutrals              |
+| `forge`      | The Mandalorian  | `#4f5d69` steel, cool metal neutrals                        |
+| `twin-suns`  | Tatooine         | `#a14a16` sunset orange, yellow button text, sand neutrals  |
 
 ## Using it in an app
 

@@ -1,16 +1,20 @@
 /*
- * Obsidian theme — black with a red brand text and focus ring, on the default neutrals.
+ * Obsidian theme — black and red: black buttons with red text, red brand
+ * text and focus ring, on the default neutrals.
  * Inspired by Darth Vader (Star Wars).
  * Named for its colors, not its source, so the package ships no one
  * else's trademark.
+ *
+ * The hover is a red-tinted black rather than a lighter gray, because
+ * red text drops under 4.5:1 on gray.
  *
  * `pnpm check-contrast` guards the pairs components render.
  */
 :root {
     /* Brand */
     --color-brand-primary: #1a1a1a;
-    --color-brand-primary-hover: #3a3a3a;
-    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-hover: #2a1012;
+    --color-brand-primary-fg: #ff5c5c;
     --color-brand-primary-subtle: #fbe9e9;
     --color-brand-primary-emphasis: #8f0f1b;
     --color-text-brand: #b0101e;
