@@ -5,10 +5,28 @@ import '@mfp-design-system/icon-button';
 import '@mfp-design-system/avatar';
 import '@mfp-design-system/badge';
 
+/**
+ * Stands in for an app's router. Storybook's preview page sets
+ * `<base target="_parent">`, so following a story link would load it into
+ * the outer window and replace Storybook. Instead, cancel the navigation and
+ * mark the clicked item active.
+ */
+const simulateNavigation = (e: MouseEvent): void => {
+    const isLinkClick = e.composedPath().some((node) => node instanceof HTMLAnchorElement);
+    if (!isLinkClick) return;
+    e.preventDefault();
+    const item = (e.target as Element).closest('mfp-nav-item');
+    if (!item || item.disabled) return;
+    for (const sibling of item.parentElement?.querySelectorAll(':scope > mfp-nav-item') ?? []) {
+        sibling.toggleAttribute('active', sibling === item);
+    }
+};
+
 const meta: Meta = {
     title: 'Components/Nav',
     component: 'mfp-nav-bar',
     parameters: { layout: 'fullscreen' },
+    decorators: [(story) => html`<div @click=${simulateNavigation}>${story()}</div>`],
 };
 
 export default meta;

@@ -779,6 +779,7 @@ export class MfpNavItem extends LitElement {
         :host([orientation='vertical']) a,
         :host([orientation='vertical']) button {
             display: flex;
+            box-sizing: border-box;
             width: 100%;
             justify-content: flex-start;
         }
