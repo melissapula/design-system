@@ -1,0 +1,26 @@
+/*
+ * Swamp Sage theme — muted sage green on tan, robe-colored neutrals.
+ * Inspired by Yoda (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #4f6b2a;
+    --color-brand-primary-hover: #3e5521;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #eef3e2;
+    --color-brand-primary-emphasis: #2f3f18;
+
+    /* Neutrals */
+    --color-text-default: #2b2a22;
+    --color-text-muted: #645e4f;
+    --color-text-inverse: #faf7f0;
+    --color-background-default: #faf7f0;
+    --color-background-subtle: #f2ece0;
+    --color-background-muted: #e2d8c4;
+    --color-border-default: #e2d8c4;
+    --color-border-strong: #a89a7c;
+}

@@ -1,0 +1,26 @@
+/*
+ * Serpent theme — dark green on cool silver neutrals.
+ * Inspired by House Slytherin (Harry Potter).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #1a5c36;
+    --color-brand-primary-hover: #134428;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #e7f3ec;
+    --color-brand-primary-emphasis: #0f3320;
+
+    /* Neutrals */
+    --color-text-default: #1b1f23;
+    --color-text-muted: #545d66;
+    --color-text-inverse: #f8f9fa;
+    --color-background-default: #f8f9fa;
+    --color-background-subtle: #eef0f2;
+    --color-background-muted: #dfe3e6;
+    --color-border-default: #d9dde1;
+    --color-border-strong: #8a939b;
+}

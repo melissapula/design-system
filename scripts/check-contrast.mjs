@@ -191,7 +191,8 @@ async function main() {
     for (const line of failures) console.error(`  ${line}`);
     console.error('');
     console.error('Fix: adjust the theme value (packages/tokens/src/themes/*.css) or the default');
-    console.error('token, then mirror it in apps/storybook/.storybook/preview.ts.');
+    console.error('token. A change to dark.css must also be mirrored in');
+    console.error('apps/storybook/.storybook/preview.ts.');
     console.error('');
     process.exit(1);
 }

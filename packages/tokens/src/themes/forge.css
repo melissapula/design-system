@@ -1,0 +1,26 @@
+/*
+ * Forge theme — steel gray on cool metal neutrals.
+ * Inspired by The Mandalorian (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #4f5d69;
+    --color-brand-primary-hover: #3e4a54;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #eef1f4;
+    --color-brand-primary-emphasis: #2c343b;
+
+    /* Neutrals */
+    --color-text-default: #1d2328;
+    --color-text-muted: #56616b;
+    --color-text-inverse: #f7f9fa;
+    --color-background-default: #f7f9fa;
+    --color-background-subtle: #edf0f3;
+    --color-background-muted: #dce1e6;
+    --color-border-default: #d6dce2;
+    --color-border-strong: #8c97a1;
+}

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
+import { THEMES } from '../.storybook/themes';
 
 // Register all the components we'll showcase
 import '@mfp-design-system/button';
@@ -26,14 +27,7 @@ export default meta;
 
 type Story = StoryObj;
 
-const themes = [
-    { name: 'blue', label: 'Blue — default' },
-    { name: 'terracotta', label: 'Terracotta' },
-    { name: 'orange', label: 'Orange' },
-    { name: 'sand', label: 'Sand' },
-    { name: 'navy', label: 'Navy' },
-    { name: 'emerald', label: 'Emerald' },
-];
+const themes = THEMES;
 
 const sampleComposition = (label: string) => html`
     <div
@@ -78,7 +72,7 @@ const sampleComposition = (label: string) => html`
 `;
 
 /**
- * Five themes side-by-side. Each cell is wrapped in its own `[data-theme]`
+ * Every theme side-by-side. Each cell is wrapped in its own `[data-theme]`
  * container so the theme styles cascade only to that subtree.
  */
 export const AllThemes: Story = {

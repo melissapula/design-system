@@ -1,0 +1,26 @@
+/*
+ * Bandolier theme — fur brown on warm leather neutrals.
+ * Inspired by Chewbacca (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #6b4a2e;
+    --color-brand-primary-hover: #553a23;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #f4ece3;
+    --color-brand-primary-emphasis: #3f2b19;
+
+    /* Neutrals */
+    --color-text-default: #2a1f15;
+    --color-text-muted: #6b5a48;
+    --color-text-inverse: #fcf9f5;
+    --color-background-default: #fcf9f5;
+    --color-background-subtle: #f5eee5;
+    --color-background-muted: #e6d9c8;
+    --color-border-default: #e6d9c8;
+    --color-border-strong: #a68e72;
+}

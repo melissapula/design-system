@@ -1,0 +1,25 @@
+/*
+ * Astro theme — panel blue on bright silver neutrals.
+ * Inspired by R2-D2 (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #24569e;
+    --color-brand-primary-hover: #1c4580;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #e8eefa;
+    --color-brand-primary-emphasis: #142e5c;
+
+    /* Neutrals */
+    --color-text-default: #1c2430;
+    --color-text-muted: #56606e;
+    --color-background-default: #ffffff;
+    --color-background-subtle: #f3f5f8;
+    --color-background-muted: #e2e6ec;
+    --color-border-default: #dde2e9;
+    --color-border-strong: #9aa4b2;
+}

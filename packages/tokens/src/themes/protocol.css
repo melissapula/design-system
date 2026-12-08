@@ -1,0 +1,29 @@
+/*
+ * Protocol theme — polished gold on brass-tinted neutrals.
+ * Inspired by C-3PO (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * The gold is darker than the character so white text on it passes
+ * 4.5:1; a brighter gold drops under it.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #8a6a12;
+    --color-brand-primary-hover: #6f550e;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #fbf3dc;
+    --color-brand-primary-emphasis: #5a4409;
+
+    /* Neutrals */
+    --color-text-default: #2a2412;
+    --color-text-muted: #665d42;
+    --color-text-inverse: #fffdf7;
+    --color-background-default: #fffdf7;
+    --color-background-subtle: #faf5e8;
+    --color-background-muted: #ece2c6;
+    --color-border-default: #ece2c6;
+    --color-border-strong: #a8996d;
+}
