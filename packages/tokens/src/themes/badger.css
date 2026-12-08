@@ -1,0 +1,32 @@
+/*
+ * Badger theme — canary yellow on black, with warm cream neutrals.
+ * Inspired by House Hufflepuff (Harry Potter).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * Yellow is the text color, not the button color: black text on a
+ * yellow button would work, but a yellow primary is under 3:1
+ * against the page, so input borders, checked boxes and the focus
+ * ring would disappear. Black buttons with yellow text keep both.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #1f1b16;
+    --color-brand-primary-hover: #3d362b;
+    --color-brand-primary-fg: #f5c518;
+    --color-brand-primary-subtle: #fff4c2;
+    --color-brand-primary-emphasis: #5c4a00;
+    --color-text-brand: #7a5d00;
+
+    /* Neutrals */
+    --color-text-default: #1f1b16;
+    --color-text-muted: #5f5641;
+    --color-text-inverse: #fffdf5;
+    --color-background-default: #fffdf5;
+    --color-background-subtle: #fdf6dc;
+    --color-background-muted: #f0e6c0;
+    --color-border-default: #eadfb8;
+    --color-border-strong: #a8955a;
+}

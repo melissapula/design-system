@@ -1,0 +1,23 @@
+/*
+ * Sphere theme — amber orange on white, with silver borders.
+ * Inspired by BB-8 (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #a8500f;
+    --color-brand-primary-hover: #8a410b;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #fff1e5;
+    --color-brand-primary-emphasis: #6b3208;
+
+    /* Neutrals */
+    --color-background-default: #ffffff;
+    --color-background-subtle: #f5f6f7;
+    --color-background-muted: #e6e8eb;
+    --color-border-default: #e1e4e8;
+    --color-border-strong: #a3a9b1;
+}

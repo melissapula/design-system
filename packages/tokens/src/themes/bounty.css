@@ -1,0 +1,27 @@
+/*
+ * Bounty theme — weathered olive armor with red brand text, on worn neutrals.
+ * Inspired by Boba Fett (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #4d5e37;
+    --color-brand-primary-hover: #3c4a2b;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #eef1e6;
+    --color-brand-primary-emphasis: #2e3a20;
+    --color-text-brand: #9c2a22;
+
+    /* Neutrals */
+    --color-text-default: #23241d;
+    --color-text-muted: #5e5f52;
+    --color-text-inverse: #fbfaf6;
+    --color-background-default: #fbfaf6;
+    --color-background-subtle: #f2f0e8;
+    --color-background-muted: #e0ddd0;
+    --color-border-default: #e0ddd0;
+    --color-border-strong: #9b9785;
+}

@@ -1,0 +1,17 @@
+/*
+ * Fulcrum theme — burnt orange with blue brand text, on the default neutrals.
+ * Inspired by Ahsoka Tano (Star Wars).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #b34a17;
+    --color-brand-primary-hover: #923c12;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #fdeee4;
+    --color-brand-primary-emphasis: #6e2c0c;
+    --color-text-brand: #1f4e8c;
+}

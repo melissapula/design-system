@@ -1,0 +1,27 @@
+/*
+ * Lion theme — scarlet with gold text on it, on parchment neutrals.
+ * Inspired by House Gryffindor (Harry Potter).
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #9b1c1c;
+    --color-brand-primary-hover: #7a1515;
+    --color-brand-primary-fg: #ffe9a8;
+    --color-brand-primary-subtle: #fdf0e0;
+    --color-brand-primary-emphasis: #740001;
+    --color-text-brand: #8a6414;
+
+    /* Neutrals */
+    --color-text-default: #2a1d14;
+    --color-text-muted: #6b5a48;
+    --color-text-inverse: #fffbf3;
+    --color-background-default: #fffbf3;
+    --color-background-subtle: #f9f1e2;
+    --color-background-muted: #ecdfc6;
+    --color-border-default: #ecdfc6;
+    --color-border-strong: #a98f68;
+}

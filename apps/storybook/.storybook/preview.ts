@@ -1,6 +1,7 @@
 import type { Preview } from '@storybook/web-components';
 import { setCustomElementsManifest } from '@storybook/web-components';
 import '@mfp-design-system/tokens/css';
+import { THEMES } from './themes';
 
 /**
  * Args tables and docs come from the components' Custom Elements Manifests.
@@ -25,86 +26,31 @@ if (!customElementsManifest) {
 setCustomElementsManifest(customElementsManifest);
 
 /**
- * Theme stylesheets injected once at startup, scoped to `[data-theme="X"]`
- * on <html>. The toolbar (globalTypes.theme below) flips the dataset
- * attribute; the corresponding rules win via specificity over the default
- * :root tokens.
- *
- * These are duplicates of packages/tokens/src/themes/*.css with the :root
- * selector replaced by the data-theme attribute selector. Keep them in sync
- * with the source files if values change.
+ * Color themes, read from packages/tokens/src/themes/*.css so Storybook
+ * shows exactly what the package ships. Each file is one :root block; the
+ * selector is swapped for [data-theme="<name>"] on <html>, which the toolbar
+ * (globalTypes.theme below) sets. dark.css is left out: the dark block
+ * below scopes it to [data-mode="dark"] and adds canvas rules.
+ */
+const themeSources = import.meta.glob<string>('../../../packages/tokens/src/themes/*.css', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+});
+const colorThemeStyles = THEMES.map(({ name }) => {
+    const source = themeSources[`../../../packages/tokens/src/themes/${name}.css`];
+    if (!source) throw new Error(`packages/tokens/src/themes/${name}.css is missing`);
+    return source.replace(/^:root \{/m, `[data-theme='${name}'] {`);
+}).join('\n');
+
+/**
+ * The dark theme and Storybook canvas rules. The dark block duplicates
+ * packages/tokens/src/themes/dark.css with :root replaced by
+ * [data-mode="dark"]; keep it in sync if values change. It comes after
+ * the color themes so it wins at equal specificity.
  */
 const themeStyles = `
-[data-theme='blue'] {
-    --color-brand-primary: #2563eb;
-    --color-brand-primary-hover: #1d4ed8;
-    --color-brand-primary-fg: #ffffff;
-    --color-brand-primary-subtle: #eff6ff;
-    --color-brand-primary-emphasis: #1e40af;
-}
-
-[data-theme='terracotta'] {
-    --color-brand-primary: #a3501f;
-    --color-brand-primary-hover: #87421a;
-    --color-brand-primary-fg: #fcfaf7;
-    --color-brand-primary-subtle: #f5e6d8;
-    --color-brand-primary-emphasis: #7a5c12;
-
-    --color-text-default: #2c2416;
-    --color-text-muted: #6b5d4f;
-    --color-text-inverse: #fcfaf7;
-    --color-text-brand: #8b6914;
-
-    --color-background-default: #fcfaf7;
-    --color-background-subtle: #f5f0e8;
-    --color-background-muted: #e4d8c4;
-
-    --color-border-default: #e4d8c4;
-    --color-border-strong: #a89470;
-}
-
-[data-theme='orange'] {
-    --color-brand-primary: #c2410c;
-    --color-brand-primary-hover: #9a3412;
-    --color-brand-primary-fg: #ffffff;
-    --color-brand-primary-subtle: #fff7ed;
-    --color-brand-primary-emphasis: #7c2d12;
-}
-
-[data-theme='sand'] {
-    --color-brand-primary: #2563eb;
-    --color-brand-primary-hover: #1d4ed8;
-    --color-brand-primary-fg: #ffffff;
-    --color-brand-primary-subtle: #eff6ff;
-    --color-brand-primary-emphasis: #1e40af;
-
-    --color-text-default: #1f2937;
-    --color-text-muted: #6b6963;
-    --color-text-inverse: #fafaf7;
-
-    --color-background-default: #fafaf7;
-    --color-background-subtle: #f4f3ef;
-    --color-background-muted: #e5e3df;
-
-    --color-border-default: #e5e3df;
-    --color-border-strong: #cbd5e1;
-}
-
-[data-theme='navy'] {
-    --color-brand-primary: #1a2744;
-    --color-brand-primary-hover: #2c4068;
-    --color-brand-primary-fg: #ffffff;
-    --color-brand-primary-subtle: #eef1f7;
-    --color-brand-primary-emphasis: #0f1729;
-}
-
-[data-theme='emerald'] {
-    --color-brand-primary: #177e5d;
-    --color-brand-primary-hover: #125f46;
-    --color-brand-primary-fg: #ffffff;
-    --color-brand-primary-subtle: #e8f7f1;
-    --color-brand-primary-emphasis: #0d4634;
-}
+${colorThemeStyles}
 
 [data-mode='dark'] {
     --color-text-default: var(--color-neutral-50);
@@ -248,14 +194,7 @@ const preview: Preview = {
             toolbar: {
                 title: 'Theme',
                 icon: 'paintbrush',
-                items: [
-                    { value: 'blue', title: 'Blue — default' },
-                    { value: 'terracotta', title: 'Terracotta' },
-                    { value: 'orange', title: 'Orange' },
-                    { value: 'sand', title: 'Sand' },
-                    { value: 'navy', title: 'Navy' },
-                    { value: 'emerald', title: 'Emerald' },
-                ],
+                items: THEMES.map(({ name, label }) => ({ value: name, title: label })),
                 dynamicTitle: true,
             },
         },
