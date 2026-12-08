@@ -1,5 +1,14 @@
 # @mfp-design-system/react
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [058252b]
+- Updated dependencies [39381bc]
+    - @mfp-design-system/nav@5.3.1
+    - @mfp-design-system/tooltip@5.0.5
+
 ## 0.2.0
 
 ### Minor Changes

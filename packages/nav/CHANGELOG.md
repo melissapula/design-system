@@ -1,5 +1,11 @@
 # @mfp-design-system/nav
 
+## 5.3.1
+
+### Patch Changes
+
+- 058252b: `mfp-side-nav` no longer shows a horizontal scrollbar when its items fit. Vertical nav items are now `box-sizing: border-box`, so their padding stays inside the full-width row instead of making each item 24px wider than the column.
+
 ## 5.3.0
 
 ### Minor Changes
