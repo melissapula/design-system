@@ -1,5 +1,6 @@
 /*
- * Serpent theme — dark green on cool silver neutrals.
+ * Serpent theme — dark green and silver: green buttons with silver text, on
+ * cool silver neutrals.
  * Inspired by House Slytherin (Harry Potter).
  * Named for its colors, not its source, so the package ships no one
  * else's trademark.
@@ -10,7 +11,7 @@
     /* Brand */
     --color-brand-primary: #1a5c36;
     --color-brand-primary-hover: #134428;
-    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-fg: #dfe3e6;
     --color-brand-primary-subtle: #e7f3ec;
     --color-brand-primary-emphasis: #0f3320;
 
