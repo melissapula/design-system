@@ -1,5 +1,11 @@
 # @mfp-design-system/tokens
 
+## 1.3.0
+
+### Minor Changes
+
+- 3cd6997: Add fifteen character themes, named for their colors: `badger`, `raven`, `lion`, `serpent`, `swamp-sage`, `obsidian`, `fulcrum`, `bandolier`, `astro`, `sphere`, `protocol`, `amethyst`, `bounty`, `forge` and `twin-suns`. Import one the same way as any other theme, such as `@mfp-design-system/tokens/themes/badger`. Every one meets WCAG AA contrast in light and dark mode.
+
 ## 1.2.0
 
 ### Minor Changes
