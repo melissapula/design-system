@@ -120,6 +120,16 @@ export class MfpSelect extends LitElement {
             color-scheme: light dark;
         }
 
+        /* The open list draws its surface from color-scheme, which follows
+           the OS, while option text inherits the theme's text color. Set
+           both from the theme so the list stays readable when the OS and
+           the active theme disagree about light and dark. */
+        option,
+        optgroup {
+            background-color: var(--color-background-default, #ffffff);
+            color: var(--color-text-default, #111827);
+        }
+
         select:disabled {
             cursor: not-allowed;
         }
