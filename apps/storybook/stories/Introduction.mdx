@@ -33,6 +33,7 @@ Each component:
 - `mfp-input` — single-line text (text / email / password / number / search / tel / url)
 - `mfp-textarea` — multi-line text
 - `mfp-select` — wraps native `<select>` for free a11y
+- `mfp-multi-select` — pick several options from a popup list; picks show as removable chips
 - `mfp-checkbox` — with `indeterminate` state
 - `mfp-switch` — toggle, `role="switch"`
 - `mfp-radio` — single radio; siblings sharing `name` auto-deselect
@@ -124,10 +125,11 @@ In this Storybook, use the **Theme** dropdown in the toolbar at the top to flip 
 
 ## Forms
 
-Seven components participate in native HTML form submission via `ElementInternals`:
+Eight components participate in native HTML form submission via `ElementInternals`:
 
 - `mfp-button` (type=submit/reset triggers form.requestSubmit / .reset)
 - `mfp-input`, `mfp-textarea`, `mfp-select` (value submitted under `name`)
+- `mfp-multi-select` (one entry per selected value under `name`, read with `formData.getAll()`)
 - `mfp-checkbox`, `mfp-switch`, `mfp-radio` (value submitted when checked/on)
 
 Inside a `<form>`, `new FormData(form).get('email')` Just Works. `required` triggers native validation. `error` becomes a custom validity message.

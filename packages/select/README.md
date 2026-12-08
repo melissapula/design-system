@@ -82,4 +82,4 @@ Same as the rest of the suite — Vue/Nuxt need `isCustomElement`, Angular needs
 
 ## Known limitations
 
-- Single-select only. Multi-select via the native `<select multiple>` UI is uglier than most teams want — multi-select is on the roadmap as a separate component (`<mfp-multi-select>`) with a checkbox-list pattern.
+- Single-select only. For several values, use [`@mfp-design-system/multi-select`](../multi-select), a checkbox list with removable chips.

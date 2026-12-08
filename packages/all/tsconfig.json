@@ -26,6 +26,7 @@
             "@mfp-design-system/input": ["../input/src/index.ts"],
             "@mfp-design-system/layout": ["../layout/src/index.ts"],
             "@mfp-design-system/modal": ["../modal/src/index.ts"],
+            "@mfp-design-system/multi-select": ["../multi-select/src/index.ts"],
             "@mfp-design-system/nav": ["../nav/src/index.ts"],
             "@mfp-design-system/progress": ["../progress/src/index.ts"],
             "@mfp-design-system/radio": ["../radio/src/index.ts"],
