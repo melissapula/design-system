@@ -1,0 +1,22 @@
+/*
+ * Ultramarine theme — ultramarine buttons with yellow text, on the
+ * default neutrals.
+ * Inspired by the colors of the U.S. Air Force.
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark, seal, emblem or motto.
+ *
+ * Colors: the Air Force names Ultramarine Blue (Pantone Reflex Blue) and
+ * Air Force Yellow (Pantone 116). #001489 and #ffcd00 are Pantone's sRGB
+ * values for those two; no published Air Force hex could be read.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #001489;
+    --color-brand-primary-hover: #1a2fa3;
+    --color-brand-primary-fg: #ffcd00;
+    --color-brand-primary-subtle: #e8ebfa;
+    --color-brand-primary-emphasis: #00106e;
+    --color-text-brand: #001489;
+}

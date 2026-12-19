@@ -1,0 +1,25 @@
+/*
+ * Crimson Blue theme — blue buttons with white text, red brand text and
+ * focus ring, on the default neutrals.
+ * Inspired by the colors of the U.S. Coast Guard.
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark, seal, emblem or motto.
+ *
+ * Colors: the Coast Guard defines its blue as Pantone 307 C and its red
+ * as Pantone 179 C (USCG Trademark and Licensing Program). #006ba6 and
+ * #e03c31 are Pantone's sRGB values for those two. The brand text is a
+ * darker red, because #e03c31 is 4.32:1 on white; the focus ring keeps
+ * #e03c31, which only needs 3:1.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #006ba6;
+    --color-brand-primary-hover: #00578a;
+    --color-brand-primary-fg: #ffffff;
+    --color-brand-primary-subtle: #e5f1f8;
+    --color-brand-primary-emphasis: #004a73;
+    --color-text-brand: #c0281e;
+    --focus-ring-color: #e03c31;
+}

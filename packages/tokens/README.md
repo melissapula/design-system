@@ -180,6 +180,17 @@ Character themes are named for their colors, not the character, so the package s
 | `./themes/forge`      | The Mandalorian  | `#4f5d69` steel, cool metal neutrals                        |
 | `./themes/twin-suns`  | Tatooine         | `#a14a16` sunset orange, yellow button text, sand neutrals  |
 
+Service branch themes are named for their colors, not the service, so the package ships no service name, seal, emblem or motto. Each file's header says where its colors came from.
+
+| Subpath                  | Inspired by       | Colors                                                      |
+| ------------------------ | ----------------- | ----------------------------------------------------------- |
+| `./themes/onyx-gold`     | U.S. Army         | `#030000` black, gold button text, field-tan neutrals       |
+| `./themes/scarlet-gold`  | U.S. Marine Corps | `#a50d28` scarlet, gold button text                         |
+| `./themes/midnight-gold` | U.S. Navy         | `#003b4f` deep sea blue, gold button and brand text         |
+| `./themes/ultramarine`   | U.S. Air Force    | `#001489` ultramarine, yellow button text                   |
+| `./themes/graphite`      | U.S. Space Force  | `#1c1d21` black, silver button text and borders, cool grays |
+| `./themes/crimson-blue`  | U.S. Coast Guard  | `#006ba6` blue, red brand text and focus ring               |
+
 ### Dark mode
 
 Dark mode stacks on top of any brand theme. It changes text, backgrounds, borders, status colors and shadows, and leaves the brand color alone. Import it after the brand theme so its rules win. Pick one of two files:
@@ -196,6 +207,22 @@ import '@mfp-design-system/tokens/themes/dark-auto';
 ```
 
 `dark-auto.css` is generated from `dark.css` at build time, wrapped in `@media (prefers-color-scheme: dark)`, so edit `src/themes/dark.css` only.
+
+### Switching themes at runtime (scoped files)
+
+Every color theme also ships as a scoped file, `./themes/scoped/<name>`, whose block is `:root[data-theme="<name>"]` instead of `:root`. Load the scoped files for every theme a user can pick, then switch by setting `data-theme` on `<html>`. Nothing downloads at the moment of switching, and with no `data-theme` the default tokens apply.
+
+```ts
+import '@mfp-design-system/tokens/css';
+import '@mfp-design-system/tokens/themes/scoped/ultramarine';
+import '@mfp-design-system/tokens/themes/scoped/crimson-blue';
+
+document.documentElement.dataset.theme = 'crimson-blue'; // delete it for the default
+```
+
+In an Angular app, list the files in the `styles` array of `angular.json` rather than importing them from a component, so the selectors are not scoped to that component.
+
+The scoped files are generated from `src/themes/*.css` at build time, so edit those only. `dark` has no scoped file. Don't combine scoped themes with `./themes/dark` or `./themes/dark-auto` yet: `:root[data-theme]` outranks dark's `:root`, so a scoped theme's text, background and brand text stay light.
 
 ### Authoring a new theme
 

@@ -72,6 +72,36 @@ async function copyThemes() {
         console.log(`✔ ${cssFiles.length} theme${cssFiles.length === 1 ? '' : 's'} copied`);
     }
     if (cssFiles.includes(DARK_THEME_FILE)) await writeDarkAuto(srcDir, destDir);
+    await writeScopedThemes(
+        srcDir,
+        cssFiles.filter((file) => file !== DARK_THEME_FILE),
+    );
+}
+
+const SCOPED_DIR = 'build/themes/scoped';
+const ROOT_BLOCK = /^:root \{/gm;
+
+/**
+ * Writes build/themes/scoped/<name>.css for every color theme: the same
+ * file with `:root {` replaced by `:root[data-theme="<name>"] {`, so an app
+ * can load several themes and switch by setting data-theme on <html>.
+ * dark is left out: it stacks on a color theme rather than replacing one.
+ */
+async function writeScopedThemes(srcDir, files) {
+    await mkdir(SCOPED_DIR, { recursive: true });
+    for (const file of files) {
+        const name = file.replace(/\.css$/, '');
+        const css = await readFile(join(srcDir, file), 'utf-8');
+        const blocks = css.match(ROOT_BLOCK)?.length ?? 0;
+        if (blocks !== 1) {
+            throw new Error(
+                `${file} must have exactly one ":root {" block to build a scoped theme; found ${blocks}`,
+            );
+        }
+        const scoped = css.replace(ROOT_BLOCK, `:root[data-theme="${name}"] {`);
+        await writeFile(join(SCOPED_DIR, file), scoped);
+    }
+    console.log(`✔ ${files.length} scoped theme${files.length === 1 ? '' : 's'} generated`);
 }
 
 const DARK_THEME_FILE = 'dark.css';

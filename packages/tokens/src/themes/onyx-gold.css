@@ -1,0 +1,36 @@
+/*
+ * Onyx Gold theme — black buttons with gold text, on field-tan neutrals.
+ * Inspired by the colors of the U.S. Army.
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark, seal, emblem or motto.
+ *
+ * Colors: black #030000 is the Army Black hex in an Army-hosted brand
+ * document (U.S. Army Brand Guidelines, 2023). Gold #ffcc01 is a common
+ * rendering of Army Gold, not confirmed against the guidelines, whose
+ * color page could not be read.
+ *
+ * Gold is the text color, not the button color, as in `badger`: a gold
+ * primary is under 3:1 against the page, so input borders, checked boxes
+ * and the focus ring would disappear.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #030000;
+    --color-brand-primary-hover: #2e2921;
+    --color-brand-primary-fg: #ffcc01;
+    --color-brand-primary-subtle: #fff5cc;
+    --color-brand-primary-emphasis: #5c4600;
+    --color-text-brand: #7a5c00;
+
+    /* Neutrals */
+    --color-text-default: #1f1c16;
+    --color-text-muted: #5d5646;
+    --color-text-inverse: #fcfaf4;
+    --color-background-default: #fcfaf4;
+    --color-background-subtle: #f5f0e3;
+    --color-background-muted: #e6dcc4;
+    --color-border-default: #e6dcc4;
+    --color-border-strong: #a3967a;
+}

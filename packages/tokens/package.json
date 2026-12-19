@@ -49,8 +49,15 @@
         "./themes/bounty": "./build/themes/bounty.css",
         "./themes/forge": "./build/themes/forge.css",
         "./themes/twin-suns": "./build/themes/twin-suns.css",
+        "./themes/onyx-gold": "./build/themes/onyx-gold.css",
+        "./themes/scarlet-gold": "./build/themes/scarlet-gold.css",
+        "./themes/midnight-gold": "./build/themes/midnight-gold.css",
+        "./themes/ultramarine": "./build/themes/ultramarine.css",
+        "./themes/graphite": "./build/themes/graphite.css",
+        "./themes/crimson-blue": "./build/themes/crimson-blue.css",
         "./themes/dark": "./build/themes/dark.css",
-        "./themes/dark-auto": "./build/themes/dark-auto.css"
+        "./themes/dark-auto": "./build/themes/dark-auto.css",
+        "./themes/scoped/*": "./build/themes/scoped/*.css"
     },
     "main": "./build/js/tokens.js",
     "module": "./build/js/tokens.js",
