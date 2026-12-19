@@ -1,0 +1,34 @@
+/*
+ * Graphite theme — black buttons with silver text, silver borders and
+ * cool gray neutrals.
+ * Inspired by the colors of the U.S. Space Force.
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark, seal, emblem or motto.
+ *
+ * Colors: the Space Force's colors are black, silver, gray, dark blue
+ * and white, but its style guide is not public and no hex value could be
+ * read, so these are renderings. Silver #a7a8aa (Pantone Cool Gray 6)
+ * draws the strong borders; button text is a lighter silver so it stays
+ * over 4.5:1 on the hovered button.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #1c1d21;
+    --color-brand-primary-hover: #35373d;
+    --color-brand-primary-fg: #d0d2d5;
+    --color-brand-primary-subtle: #eceef1;
+    --color-brand-primary-emphasis: #22252b;
+    --color-text-brand: #3a4150;
+
+    /* Neutrals */
+    --color-text-default: #16181c;
+    --color-text-muted: #565b64;
+    --color-text-inverse: #f7f8fa;
+    --color-background-default: #f7f8fa;
+    --color-background-subtle: #eef0f3;
+    --color-background-muted: #dfe2e6;
+    --color-border-default: #dfe2e6;
+    --color-border-strong: #a7a8aa;
+}

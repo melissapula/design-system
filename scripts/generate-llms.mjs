@@ -28,6 +28,8 @@ const ANGULAR_PUBLIC_API = join(ROOT, 'packages', 'angular', 'src', 'public-api.
 const ANGULAR_PACKAGE = '@mfp-design-system/angular';
 const REACT_PACKAGE = '@mfp-design-system/react';
 const THEME_EXPORT_PREFIX = './themes/';
+// Every color theme again as :root[data-theme="<name>"], for switching at runtime.
+const SCOPED_THEME_EXPORT = './themes/scoped/*';
 const STACKABLE_THEME = 'dark';
 // The same dark theme, applied only when the OS is in dark mode.
 const STACKABLE_AUTO_THEME = 'dark-auto';
@@ -40,8 +42,13 @@ const TYPE_NAME_PATTERN = /\b[A-Z]\w*\b/g;
 async function readThemes() {
     const pkg = JSON.parse(await readFile(TOKENS_PACKAGE_JSON, 'utf-8'));
     return Object.keys(pkg.exports)
-        .filter((path) => path.startsWith(THEME_EXPORT_PREFIX))
+        .filter((path) => path.startsWith(THEME_EXPORT_PREFIX) && path !== SCOPED_THEME_EXPORT)
         .map((path) => path.slice(THEME_EXPORT_PREFIX.length));
+}
+
+async function hasScopedThemes() {
+    const pkg = JSON.parse(await readFile(TOKENS_PACKAGE_JSON, 'utf-8'));
+    return SCOPED_THEME_EXPORT in pkg.exports;
 }
 
 /** Maps an element class name (MfpRadioGroup) to its Angular form-control wrapper. */
@@ -172,7 +179,7 @@ function functionSection(fn) {
     ];
 }
 
-function header({ elements, themes, formControlTags, angularFormControls }) {
+function header({ elements, themes, scopedThemes, formControlTags, angularFormControls }) {
     const colorThemes = themes.filter(
         (theme) => theme !== STACKABLE_THEME && theme !== STACKABLE_AUTO_THEME,
     );
@@ -198,6 +205,12 @@ function header({ elements, themes, formControlTags, angularFormControls }) {
         '',
         `Color themes: ${colorThemes.map(code).join(', ')}.${themes.includes(STACKABLE_THEME) ? ` ${code(STACKABLE_THEME)} stacks on top of a color theme: import it after the color theme.` : ''}${themes.includes(STACKABLE_AUTO_THEME) ? ` ${code(STACKABLE_AUTO_THEME)} is the same, but applies only when the operating system is in dark mode; import one or the other.` : ''}`,
         '',
+        ...(scopedThemes
+            ? [
+                  'To let users switch themes without a reload, import `@mfp-design-system/tokens/themes/scoped/<name>` for each theme offered instead of one unscoped theme, then set `data-theme="<name>"` on `<html>` (remove it for the default). Don\'t combine scoped themes with `dark` or `dark-auto`: the scoped selector outranks them.',
+                  '',
+              ]
+            : []),
         `Component packages: ${packages.map(code).join(', ')}.`,
         '',
         '## Rules',
@@ -233,13 +246,14 @@ async function main() {
     );
     const { functions } = manifests;
     const themes = await readThemes();
+    const scopedThemes = await hasScopedThemes();
     const angularFormControls = await readAngularFormControls();
     const formControlTags = elements
         .filter((e) => e.properties.some((p) => p.name === 'form'))
         .map((e) => e.tagName);
 
     const lines = [
-        ...header({ elements, themes, formControlTags, angularFormControls }),
+        ...header({ elements, themes, scopedThemes, formControlTags, angularFormControls }),
         '## Elements',
         '',
         ...elements.flatMap((element) => elementSection(element, angularFormControls)),

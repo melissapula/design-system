@@ -1,0 +1,23 @@
+/*
+ * Scarlet Gold theme — scarlet buttons with gold text, on the default
+ * neutrals.
+ * Inspired by the colors of the U.S. Marine Corps.
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark, seal, emblem or motto.
+ *
+ * Colors: scarlet and gold are the Corps' official colors (Marine Corps
+ * Order No. 4, 1925), but no published hex or Pantone value could be
+ * read, so these are renderings. The scarlet is darker than the common
+ * #ba0c2f, on which gold text is only 4.33:1.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #a50d28;
+    --color-brand-primary-hover: #850a20;
+    --color-brand-primary-fg: #ffc72c;
+    --color-brand-primary-subtle: #fdecef;
+    --color-brand-primary-emphasis: #7a0a1e;
+    --color-text-brand: #a50d28;
+}

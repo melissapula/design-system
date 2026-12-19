@@ -25,4 +25,10 @@ export const THEMES = [
     { name: 'bounty', label: 'Bounty' },
     { name: 'forge', label: 'Forge' },
     { name: 'twin-suns', label: 'Twin Suns' },
+    { name: 'onyx-gold', label: 'Onyx Gold' },
+    { name: 'scarlet-gold', label: 'Scarlet Gold' },
+    { name: 'midnight-gold', label: 'Midnight Gold' },
+    { name: 'ultramarine', label: 'Ultramarine' },
+    { name: 'graphite', label: 'Graphite' },
+    { name: 'crimson-blue', label: 'Crimson Blue' },
 ] as const;

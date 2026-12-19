@@ -1,0 +1,23 @@
+/*
+ * Midnight Gold theme — deep sea blue buttons with gold text and gold
+ * brand text, on the default neutrals.
+ * Inspired by the colors of the U.S. Navy.
+ * Named for its colors, not its source, so the package ships no one
+ * else's trademark, seal, emblem or motto. (`navy` was already taken by
+ * the portfolio theme.)
+ *
+ * Colors: blue #003b4f and yellow #e8b00f are "Navy Blue" and "Yellow"
+ * in the Navy Design Guide's color palette (usnavy.github.io). The brand
+ * text is a darker gold, because #e8b00f is under 2:1 on white.
+ *
+ * `pnpm check-contrast` guards the pairs components render.
+ */
+:root {
+    /* Brand */
+    --color-brand-primary: #003b4f;
+    --color-brand-primary-hover: #0b4d66;
+    --color-brand-primary-fg: #e8b00f;
+    --color-brand-primary-subtle: #e6f0f3;
+    --color-brand-primary-emphasis: #002a39;
+    --color-text-brand: #7a5a00;
+}

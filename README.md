@@ -78,6 +78,17 @@ Character themes are named for their colors, not the character, so the package s
 | `forge`      | The Mandalorian  | `#4f5d69` steel, cool metal neutrals                        |
 | `twin-suns`  | Tatooine         | `#a14a16` sunset orange, yellow button text, sand neutrals  |
 
+Service branch themes are named for their colors, not the service, so the package ships no service name, seal, emblem or motto. Each file's header says where its colors came from.
+
+| Theme           | Inspired by       | Colors                                                      |
+| --------------- | ----------------- | ----------------------------------------------------------- |
+| `onyx-gold`     | U.S. Army         | `#030000` black, gold button text, field-tan neutrals       |
+| `scarlet-gold`  | U.S. Marine Corps | `#a50d28` scarlet, gold button text                         |
+| `midnight-gold` | U.S. Navy         | `#003b4f` deep sea blue, gold button and brand text         |
+| `ultramarine`   | U.S. Air Force    | `#001489` ultramarine, yellow button text                   |
+| `graphite`      | U.S. Space Force  | `#1c1d21` black, silver button text and borders, cool grays |
+| `crimson-blue`  | U.S. Coast Guard  | `#006ba6` blue, red brand text and focus ring               |
+
 ## Using it in an app
 
 ```sh
