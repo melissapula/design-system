@@ -10,6 +10,14 @@ Supports Angular 21 and 22. Importing a wrapper registers its custom element.
 npm install @mfp-design-system/angular @mfp-design-system/tokens
 ```
 
+## Bundle size
+
+An app bundles only the wrappers it imports, and only the element packages those wrappers register. Imports from `@mfp-design-system/angular` are tree-shaken by bundlers that honor the package's `"sideEffects": false`, including the Angular CLI.
+
+Each element package also has its own entry point, which loads no other element package whatever the bundler: `@mfp-design-system/angular/input`, `@mfp-design-system/angular/tabs` (tabs, tab and tab panel), `@mfp-design-system/angular/nav` (nav bar, nav item and side nav), and so on, named after the element package. These need TypeScript's `moduleResolution` set to `bundler` or `node16`.
+
+`MFP_FORM_CONTROLS` and `MFP_COMPONENTS` reference every wrapper in their group, so using either one bundles all of those element packages.
+
 ## Usage
 
 ```ts
