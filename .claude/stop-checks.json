@@ -1,0 +1,15 @@
+{
+    "checks": [
+        {
+            "name": "typecheck",
+            "cmd": "pnpm typecheck",
+            "ext": [".ts", ".tsx", ".mts", ".cts"],
+            "timeoutSec": 300
+        },
+        {
+            "name": "lint",
+            "cmd": "pnpm exec eslint --max-warnings=0 --no-warn-ignored {files}",
+            "ext": [".ts", ".tsx", ".mts", ".cts", ".js", ".mjs", ".cjs"]
+        }
+    ]
+}
