@@ -37,3 +37,8 @@ coverage/
 
 # Storybook's merged Custom Elements Manifest (scripts/merge-storybook-manifest.mjs)
 apps/storybook/.storybook/custom-elements.generated.json
+
+# Claude Code (personal, not shared)
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

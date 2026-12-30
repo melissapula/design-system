@@ -9,7 +9,7 @@
         "directory": "packages/angular"
     },
     "type": "module",
-    "sideEffects": true,
+    "sideEffects": false,
     "files": [
         "dist/fesm2022",
         "dist/types",
@@ -19,6 +19,118 @@
         ".": {
             "types": "./dist/types/mfp-design-system-angular.d.ts",
             "default": "./dist/fesm2022/mfp-design-system-angular.mjs"
+        },
+        "./accordion": {
+            "types": "./dist/types/mfp-design-system-angular-accordion.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-accordion.mjs"
+        },
+        "./alert": {
+            "types": "./dist/types/mfp-design-system-angular-alert.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-alert.mjs"
+        },
+        "./avatar": {
+            "types": "./dist/types/mfp-design-system-angular-avatar.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-avatar.mjs"
+        },
+        "./badge": {
+            "types": "./dist/types/mfp-design-system-angular-badge.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-badge.mjs"
+        },
+        "./button": {
+            "types": "./dist/types/mfp-design-system-angular-button.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-button.mjs"
+        },
+        "./card": {
+            "types": "./dist/types/mfp-design-system-angular-card.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-card.mjs"
+        },
+        "./checkbox": {
+            "types": "./dist/types/mfp-design-system-angular-checkbox.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-checkbox.mjs"
+        },
+        "./date-picker": {
+            "types": "./dist/types/mfp-design-system-angular-date-picker.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-date-picker.mjs"
+        },
+        "./divider": {
+            "types": "./dist/types/mfp-design-system-angular-divider.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-divider.mjs"
+        },
+        "./footer": {
+            "types": "./dist/types/mfp-design-system-angular-footer.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-footer.mjs"
+        },
+        "./form-field": {
+            "types": "./dist/types/mfp-design-system-angular-form-field.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-form-field.mjs"
+        },
+        "./icon-button": {
+            "types": "./dist/types/mfp-design-system-angular-icon-button.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-icon-button.mjs"
+        },
+        "./input": {
+            "types": "./dist/types/mfp-design-system-angular-input.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-input.mjs"
+        },
+        "./layout": {
+            "types": "./dist/types/mfp-design-system-angular-layout.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-layout.mjs"
+        },
+        "./modal": {
+            "types": "./dist/types/mfp-design-system-angular-modal.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-modal.mjs"
+        },
+        "./multi-select": {
+            "types": "./dist/types/mfp-design-system-angular-multi-select.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-multi-select.mjs"
+        },
+        "./nav": {
+            "types": "./dist/types/mfp-design-system-angular-nav.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-nav.mjs"
+        },
+        "./progress": {
+            "types": "./dist/types/mfp-design-system-angular-progress.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-progress.mjs"
+        },
+        "./radio": {
+            "types": "./dist/types/mfp-design-system-angular-radio.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-radio.mjs"
+        },
+        "./select": {
+            "types": "./dist/types/mfp-design-system-angular-select.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-select.mjs"
+        },
+        "./spinner": {
+            "types": "./dist/types/mfp-design-system-angular-spinner.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-spinner.mjs"
+        },
+        "./stepper": {
+            "types": "./dist/types/mfp-design-system-angular-stepper.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-stepper.mjs"
+        },
+        "./switch": {
+            "types": "./dist/types/mfp-design-system-angular-switch.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-switch.mjs"
+        },
+        "./tabs": {
+            "types": "./dist/types/mfp-design-system-angular-tabs.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-tabs.mjs"
+        },
+        "./textarea": {
+            "types": "./dist/types/mfp-design-system-angular-textarea.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-textarea.mjs"
+        },
+        "./toast": {
+            "types": "./dist/types/mfp-design-system-angular-toast.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-toast.mjs"
+        },
+        "./tooltip": {
+            "types": "./dist/types/mfp-design-system-angular-tooltip.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-tooltip.mjs"
+        },
+        "./value-accessor": {
+            "types": "./dist/types/mfp-design-system-angular-value-accessor.d.ts",
+            "default": "./dist/fesm2022/mfp-design-system-angular-value-accessor.mjs"
         }
     },
     "module": "./dist/fesm2022/mfp-design-system-angular.mjs",

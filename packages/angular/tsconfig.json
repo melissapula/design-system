@@ -15,5 +15,5 @@
             "@mfp-design-system/*": ["../*/src/index.ts"]
         }
     },
-    "include": ["src/**/*"]
+    "include": ["src/**/*", "*/src/**/*"]
 }

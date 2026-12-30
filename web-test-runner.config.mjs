@@ -19,6 +19,20 @@ const reactNodeEnv = {
         return { body: context.body.replaceAll('process.env.NODE_ENV', '"development"') };
     },
 };
+// The Angular wrappers' root entry point re-exports each secondary entry point
+// by package name ('@mfp-design-system/angular/nav'). Node resolution would
+// follow the package's exports into packages/angular/dist/, so the tests would
+// run against the last build instead of the source. Serve each entry point's
+// source instead, matching the typecheck paths in packages/angular/tsconfig.json.
+const ANGULAR_ENTRY = /^@mfp-design-system\/angular\/([a-z-]+)$/;
+const angularEntrySources = {
+    name: 'angular-entry-sources',
+    resolveImport({ source }) {
+        const entry = source.match(ANGULAR_ENTRY)?.[1];
+        return entry ? `/packages/angular/${entry}/src/index.ts` : undefined;
+    },
+};
+
 const commonjs = fromRollup(rollupCommonjs);
 const reactCommonjs = commonjs({
     include: REACT_PACKAGES.map((name) => `**/node_modules/${name}/**/*`),
@@ -33,6 +47,7 @@ export default {
         exportConditions: ['browser', 'development'],
     },
     plugins: [
+        angularEntrySources,
         esbuildPlugin({
             ts: true,
             target: 'es2022',
